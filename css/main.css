@@ -315,6 +315,8 @@ b {
 .section {
   position: relative;
   padding-block: var(--space-section);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .section--alt {
@@ -699,11 +701,15 @@ textarea.field__input {
   color: var(--bg);
   font-weight: 700;
   text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
   transform: translateY(-200%);
-  transition: transform var(--dur) var(--ease-out);
+  transition: transform var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
 }
 
 .skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
 }
 
@@ -915,6 +921,11 @@ textarea.field__input {
 
 body.menu-open {
   overflow: hidden;
+}
+
+body.menu-open .site-header {
+  background: var(--surface);
+  border-block-end-color: var(--border);
 }
 
 @media (min-width: 40em) {
@@ -1168,24 +1179,23 @@ body.menu-open {
 .hero__bg::after {
   content: "";
   position: absolute;
-  inline-size: min(60vw, 38rem);
+  inline-size: min(75vw, 44rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(70px);
-  will-change: transform;
+  pointer-events: none;
 }
 
 .hero__bg::before {
-  inset-block-start: -10%;
-  inset-inline-start: -10%;
-  background: radial-gradient(circle, var(--glow-1), transparent 65%);
+  inset-block-start: -15%;
+  inset-inline-start: -12%;
+  background: radial-gradient(circle, var(--glow-1) 0%, transparent 68%);
   animation: aurora-a 18s var(--ease-in-out) infinite alternate;
 }
 
 .hero__bg::after {
-  inset-block-end: -5%;
-  inset-inline-end: -10%;
-  background: radial-gradient(circle, var(--glow-2), transparent 65%);
+  inset-block-end: -10%;
+  inset-inline-end: -12%;
+  background: radial-gradient(circle, var(--glow-2) 0%, transparent 68%);
   animation: aurora-b 22s var(--ease-in-out) infinite alternate;
 }
 
@@ -1333,11 +1343,10 @@ body.menu-open {
 .portrait__frame::before {
   content: "";
   position: absolute;
-  inset: 12% -8% -6%;
+  inset: 6% -12% -12%;
   z-index: var(--z-below);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--glow-1), transparent 70%);
-  filter: blur(40px);
+  background: radial-gradient(circle, var(--glow-1) 0%, transparent 68%);
 }
 
 .portrait__img {
@@ -1357,9 +1366,7 @@ body.menu-open {
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-m);
-  background: var(--surface-glass);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
   box-shadow: var(--shadow-m);
   font-size: var(--step--2);
   line-height: 1.35;

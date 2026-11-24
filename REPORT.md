@@ -1,0 +1,213 @@
+# REPORT.md — Portfolio v2 Upgrade & Verification
+
+> **Branch:** `upgrade/portfolio-v2` (branched off `origin/main` at `e46034d`, not pushed to `main`)
+> **Workspace:** `D:\donwloads\Lokeshloki.in-main\Lokeshloki.in-main`
+> **Baseline audit:** [AUDIT.md](AUDIT.md) · **Design tokens:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)
+> **Date:** 2026-11-24
+
+---
+
+## 1. Before / After Scores & Verification Evidence
+
+### 1.1 Lighthouse (Chromium, throttled mobile & desktop, analytics blocked)
+
+| Metric | v1 Mobile (live) | v2 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v2 Desktop (local Vercel-equiv.) |
+|---|---:|---:|---|---:|---:|
+| **Performance** | **16** | **95** | ≥ 90 | **68** | **100** |
+| **Accessibility** | **79** | **100** | ≥ 95 | **79** | **100** |
+| **Best Practices** | 100 | **100** | ≥ 95 | 100 | **100** |
+| **SEO** | **92** | **100** | ≥ 95 | **92** | **100** |
+| **LCP** | 17.0 s | **0.9 s** | < 2.5 s | 4.0 s | **0.6 s** |
+| **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.000** |
+| **FCP** | 3.1 s | **0.9 s** | — | 1.2 s | **0.3 s** |
+| **Speed Index** | 8.0 s | **2.0 s** | — | 3.7 s | **0.8 s** |
+| **TBT** | 2,480 ms | **260 ms** | — | 10 ms | **40 ms** |
+| **Transfer weight** | 3,196 KiB | **206 KiB** (−93.6%) | — | 3,061 KiB | **192 KiB** (−93.7%) |
+
+> Note: v2 was served locally with Brotli/Gzip compression and exact `vercel.json` security/cache headers (`serve.mjs`). Re-run Lighthouse on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live TTFB & edge caching.
+
+### 1.2 Accessibility (`@axe-core/playwright`, WCAG 2.1 Level A & AA)
+
+| Page | Dark Theme | Light Theme |
+|---|---:|---:|
+| `index.html` | **0 violations** | **0 violations** |
+| `resume.html` | **0 violations** | **0 violations** |
+| `review/index.html` | **0 violations** | **0 violations** |
+| `404.html` | **0 violations** | **0 violations** |
+
+### 1.3 Cross-Viewport & Cross-Engine Matrix (Playwright)
+
+- **Chromium — `index.html` (14 viewports):** `320×640`, `360×740`, `375×667`, `390×844`, `412×915`, `768×1024`, `820×1180`, `1024×768`, `1280×800`, `1366×768`, `1440×900`, `1920×1080`, `2560×1440`, `844×390` (landscape phone).
+  - Result: **0 horizontal scroll**, **0 out-of-viewport elements**, **0.000 CLS**, **0 broken images**, **0 console/page errors**, **0 missing `alt` or `width/height`**, **0 unsafe `target="_blank"`**.
+- **Firefox & WebKit — `index.html` (5 viewports each: `320`, `390`, `768`, `844×390`, `1440`):** **0 failures across all 10 runs.**
+- **Secondary pages (`resume.html`, `review/index.html`, `404.html`) — 5 viewports × dark & light (30 runs):** **0 failures.**
+- **Resume A4 Print (`emulateMedia('print')` + `page.pdf({ format: 'A4' })`):** Clean **2-page** print layout; toolbar/callout hidden; crisp borders and black-on-white typography.
+- **Interactive checks (keyboard + click/touch):**
+  - Mobile menu: opens with `aria-expanded="true"`, marks `#main` + `footer` `inert`, traps `Tab` / `Shift+Tab`, closes on `Escape` (restoring focus to `.menu-toggle`) and closes on anchor click.
+  - Theme toggle: switches `data-theme`, saves in `localStorage`, persists across reload with zero flash of wrong theme, respects `prefers-color-scheme` when unset.
+  - Filters: Skills (`All` 18 / `AI / ML` 4) and Projects (`All` 6 / `AI & ML` 2) update `aria-pressed` and visibility cleanly.
+  - Certifications: `View All Certificates` expands 6 → 9; lightbox (`<dialog>`) opens, cycles slides with `ArrowRight`/`ArrowLeft`, closes on `Escape` / backdrop click and restores focus.
+  - Copy email button: copies to clipboard (with legacy `execCommand` fallback) and shows toast.
+  - Review form: keyboard arrow-key star selection (`input[name="rating"]`) and inline validation errors (`aria-invalid="true"`) on empty submit.
+
+### 1.4 Admin / CMS / Reviews / Contact / Tracking / Ad-Blocker E2E Suite
+
+Tested end-to-end across live multi-tab browser contexts using an in-memory + `localStorage` + `BroadcastChannel` Firestore mock (never touching production Firebase): **17 / 17 passed, 0 page errors, 0 console errors**.
+
+- Admin login + PIN → Dashboard opens cleanly (`skillsList` ReferenceError and `msg-count` TypeError fixed).
+- CMS → Site live sync: adding Skill (auto-reveals "More" filter), Project (both links + `noopener`), Certificate, hiding/showing Timeline live without reload, deleting a CMS project live.
+- Opt-in Home/About CMS text override (`toggle-cms-text` off by default → static HTML preserved; turned on → live update with HTML sanitizer stripping `<img onerror=…>`).
+- Reviews: empty state → submit on `/review/` → renders live in site carousel (stars + `#clients-counter`) → admin edit syncs live → admin delete returns site to empty state; malicious XSS payloads escaped on **both** public site and admin panel.
+- Contact form: inline empty validation → happy path saves to Firestore + calls Formspree + escapes in admin Messages → honeypot (`_gotcha`) drops bot silently.
+- Tracking: writes visitor doc (`analytics/visitors/list/{id}`), `analytics/stats`, and `pageTimes`.
+- Ad-blocker mode (all Firebase & `ipapi.co` requests aborted): 0 page errors, 0 app console errors, review skeletons cleared to empty state, contact form falls back to Formspree only.
+
+---
+
+## 2. What Changed Per Section & Page
+
+| Area | Key Upgrades |
+|---|---|
+| **Design System** (`css/main.css`) | Replaced 5,340 lines of conflicting inline CSS (95 `!important`, 38 `.light-mode` patches) with a single mobile-first BEM stylesheet: CSS custom properties for color, fluid `clamp()` typography (self-hosted Inter + Space Grotesk variable WOFF2), spacing, radii, shadows, z-index, and motion tokens; dark/light themes with no-flash inline bootstrap; `prefers-reduced-motion` safety net. |
+| **Sticky Navbar** | Fixed the 769–900 px dead-zone where both menu and hamburger disappeared. Semantic `<header>` + `<nav>`, `IntersectionObserver` active-section highlighting, Resume download CTA, accessible theme toggle, and focus-trapped/inert mobile menu drawer. |
+| **Hero** | Removed the 3.2 s blocking intro overlay and 3.2 s main-thread tsParticles library. Crisp editorial layout with subtle CSS grid + smooth radial gradients (zero heavy GPU blur filters), accessible vanilla typing role animation (no Typed.js CDN, zero CLS), primary CTAs (View Projects, Download Resume, Hire Me, View online résumé), labeled social icons, and AVIF/WebP/JPEG responsive portrait (`fetchpriority="high"`, 30 KB AVIF vs 1.88 MB PNG). |
+| **About** | Preserved full bio verbatim, optimized square portrait with sticky desktop framing, structured quick-facts `<dl>` (Location, Education, Focus, Availability), 4 highlight cards, and responsive 2×2 → 4×1 stat counters (final numbers in HTML for no-JS/SEO). |
+| **Achievements** | Preserved all 3 cards verbatim (PropCare NW UK ₹40K, FutureAI Global Hackathon Organizer, NIT National Ideathon 1st Prize) with WCAG AA chips, deliverables strip, company badges, and keyboard-accessible certificate preview button opening the lightbox. |
+| **Experience & Education** | Static semantic `<ol>` timeline (removed JS-only rendering & fixed marker overflow caused by list reset specificity). Preserved all 4 entries verbatim. |
+| **Skills** | Self-hosted all 14 official skill SVGs (`image/skills/`) + sprite icons for AI/ML skills (zero third-party icon CDNs). Fixed edge-to-edge padding and ellipsis truncation (`LLMs (Large Language Models)`, `Prompt Engineering`, `GCP (Google Cloud)` now display in full). Proper `role="group"` + `aria-pressed` filter bar. |
+| **Projects** | Self-hosted & cropped all 6 project previews to AVIF/WebP/JPEG (`16:10`), eliminating fragile Pinterest hot-links. Made Live / GitHub links **always visible** (fixing B3 where links were invisible on mobile/keyboard). Added category filters (`All`, `AI & ML`, `Web Apps`), tech tags, and upgraded "View All Projects" to a proper `<button>` with skeleton loading, session cache, and rate-limit fallback. |
+| **Certifications** | Deduplicated the repeated NIT Ideathon entry (10 → 9 unique). Removed fabricated "VERIFIED / SECURE ID: LM-xxxx / ACTIVE" badges. Responsive grid with AVIF/WebP/JPEG `srcset`, "View All Certificates" toggle button, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
+| **Services** | Added "What I Do" section grounded strictly in existing portfolio & review-form data (Web Development with SEO, Website Deployment, Final Year Projects). |
+| **Reviews** | Restored the missing Testimonials section with a zero-dependency CSS scroll-snap accessible carousel, skeleton placeholders (no layout jump), previous/next buttons + keyboard arrow support, live rating summary, empty state, and "Leave a review" CTA linking to `/review/`. |
+| **Contact** | Accessible `<label for>` form with inline validation, `aria-invalid`, `_gotcha` honeypot spam protection, dual submission (Firestore + Formspree with graceful fallback if either fails), click-to-copy email button + toast, and labeled WhatsApp/LinkedIn/GitHub/Instagram links. Removed anti-right-click / print / select-all blocking scripts. |
+| **Footer & Extras** | Semantic `<footer>` with Quick Links, socials, contact info, dynamic copyright year, back-to-top link + floating button, top scroll-progress bar (`transform: scaleX`), scroll-reveal animations (`transform`/`opacity` only), and custom `404.html`. |
+| **`resume.html`** | Rebuilt to match the v2 design system (dark & light themes) with every original fact preserved verbatim, sticky toolbar (Back, View PDF, Download PDF, Print, Theme), non-blocking PDF callout banner, optimized circular portrait, and A4 `@media print` styling (clean 2-page PDF). |
+| **`review/index.html` + `js/review.js`** | Restyled to v2 design system, extracted module script to `js/review.js` (strict CSP), accessible `<fieldset>` keyboard-operable star rating, inline validation replacing `alert()`, honeypot, and `noindex`. Exact Firestore `reviews` schema preserved. |
+| **`js/cms.js` + `js/tracking.js` + `js/firebase-config.js`** | Lazy-loaded after first interaction or idle (zero render blocking). Fixed `js/cms.js` Firestore paths to match `admin/index.html` (`skills`, `projects`, `certificates`, `reviews`, `cms/config`, `cms/home`, `cms/about`), added opt-in `useCmsText` flag so stale CMS text doesn't overwrite curated HTML unintentionally, sanitized rich text, removed unused `gtag/js?id=undefined` load, silenced Firestore SDK logs & guarded all network calls so ad-blockers cause zero errors. |
+| **`admin/index.html`** | Escaped all untrusted Firestore text rendered via `innerHTML` (visitors, messages, reviews, CMS lists), replaced inline `onclick` user-data strings with event listeners, fixed `skillsList` ReferenceError & `msg-count` null guard & map top-level `lat`/`lon` support, added `toggle-cms-text` control, added `noindex, nofollow` & `no-referrer`. **Login/PIN flow untouched** pending your approval. |
+| **SEO, Security & Caching** | Canonical `https://www.lokeshloki.in/` across pages + `sitemap.xml`, `robots.txt`, JSON-LD `Person` schema, 1200×630 Open Graph card (`og-image.jpg`), complete favicon set + `site.webmanifest`, and `vercel.json` with strict hash-based CSP, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and 1-year immutable asset caching. |
+
+---
+
+## 3. Files Added, Modified, Removed & Retained
+
+### Added
+- `AUDIT.md`, `REPORT.md`, `README.md`, `docs/DESIGN-SYSTEM.md`
+- `404.html`, `robots.txt`, `vercel.json`, `site.webmanifest`, `favicon.ico`
+- `css/main.css`, `css/main.min.css`, `css/pages.css`, `css/pages.min.css`
+- `js/main.js`, `js/main.min.js`, `js/review.js`
+- `fonts/inter-var-latin.woff2`, `fonts/space-grotesk-var-latin.woff2`, `fonts/LICENSE.txt`
+- `image/icons.svg` (67 symbols: Lucide ISC + FA Free Brands CC BY 4.0)
+- `image/skills/*.svg` (14 self-hosted tech logos)
+- `image/favicon/` (`favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)
+- `image/optimized/` (hero, about, resume, logo, 6 projects, 9 certs in AVIF/WebP/JPEG + `og-image.jpg`)
+
+### Modified
+- `index.html`, `resume.html`, `review/index.html`, `admin/index.html`
+- `js/firebase-config.js`, `js/cms.js`, `js/tracking.js`
+- `sitemap.xml`
+
+### Removed
+- `image/certifications image/new_cert_.jpg` — byte-identical duplicate of `new_cert_3.jpg` (same MD5 hash, unreferenced anywhere).
+
+### Preserved Untouched (Safe Defaults — Review Before Deleting)
+- **Required originals kept:** `CNAME`, `google07696b887e8b8105.html`, `google10725fbe58f87508.html`, `RESUME.pdf`, `My Resume.pdf`, `image/RESUME.pdf`, root `cms.js`, root `tracking.js`, `css/style.css`, all original images in root & `image/`, and `videos/shop.mp4` (19.5 MB).
+- **36 unreferenced legacy media files (~40 MB total)** are still in the repository so nothing of yours was deleted without permission:
+  - `videos/shop.mp4` (19.5 MB)
+  - Wallpapers: `image/vivid-blurred-colorful-wallpaper-background.jpg` (3.8 MB), `image/1106.jpg` (3.5 MB), `image/27269.jpg` (1.5 MB), `image/blue 4.webp`, `image/contact2.jpg`
+  - Unused photos: `aboutlokesh11.png` (1.8 MB), `image/lokeshM1.jpg`, `image/lokeshm.jpg`, `lokeshm.jpg`, `loki.jpg`, `me3.jpg`, `lokesh1213.jpg`, `image/WhatsApp Image 2025-03-08 at 10.20.49_72ca303e.jpg`, `image/Whats certfi.jpg`, `image/tamil_meme.png`
+  - Unused project screenshots: `image/svhec.png`, `image/quize.png`, `image/lokesh portfolio.png`, `image/lokeshloki.site.png`, `image/lokeshloki.site(1).png`, `image/learnpro.png`, `image/WEATHER.png`, `image/xyntra.png`, `image/real time chat.png`, `image/stock analyzer.png`, `image/ssvms.JPG`
+  - Unused cert photo: `image/certifications image/certfication kongu hackathon.jpg` (likely belongs to *Kongu Hackathon* or *Gen-AI with Cloud* — see §4)
+  - Legacy icon bitmaps: `github.png`, `insta.jpg`, `gmail1.jpg`, `linkedin1.webp`, `whatsapp.png`, `x-logo.webp`, `html5.jpg`, `css 8.jpeg`, `java 3.png`, `py1.jpg`, `mysql11.png`
+  - Legacy root files: `cms.js`, `tracking.js`, `css/style.css`, `My Resume.pdf`, `image/RESUME.pdf`
+
+---
+
+## 4. Content Inconsistencies & Optional Fields for You to Fill In
+
+No facts were invented or altered. Please confirm the right values and update either `index.html` or `resume.html`:
+
+| Item | Currently in `index.html` | Currently in `resume.html` | Action |
+|---|---|---|---|
+| **Phone number** | `+91 80728 94184` | `9655865777` | Confirm which number should be on both pages |
+| **HSC score** | `90%` (Timeline) | `62/100` (Education) | Align to your official marksheet |
+| **NIT/TCS internship dates** | `MAY 2026 – Present` (Timeline) / past tense in About | `May 2026 – June 2026` | Align tense and end date |
+| **CodeTech internship dates** | `June 2025 – July 2025` | `June 2025 - August 2025` (cert says 20 Jun – 20 Jul 2025) | Align to certificate dates |
+| **FutureAI Hackathon count** | `350+ participants` (bio) vs `450+ Teams` (highlight card) | `350+ participants and 20+ industry judges` | Reconcile participants vs teams |
+| **Year of study** | `Final-year B.Tech student` (About) | `Currently in pre-final year` (Timeline) | Update Timeline to match current year |
+| **Kongu certificates** | Both *Hackathon (Mar 2025)* and *Gen-AI with Cloud (Oct 2024)* show `kongu-certificate` | — | Check `image/optimized/certs/kongu-hackathon-960.jpg` — if that's the Mar 2025 Hackathon cert, swap `cert-kongu-hackathon` to use `kongu-hackathon` |
+| **SV Academy description** | Admissions/gallery/notices portal linking to `quiz.lokeshloki.in` | Quiz / academic management platform | Clarify description if desired |
+| **Certificate verify links** | No external verification URLs | — | Optional: add Oracle / Credly verification URLs (`<a class="cert__verify">`) to Oracle certificates |
+| **Project GitHub / Live pairs** | Each featured project has either Live or GitHub (not both) | — | Optional: add GitHub links to SV Academy / AI-Agro or Live links to the GitHub-only projects |
+
+---
+
+## 5. Decisions Needing Your Approval (Security & Cleanup)
+
+### 5.1 🚨 High-Priority Security Actions (Admin & Firebase)
+1. **Change your password immediately** if the password hard-coded in `admin/index.html:1418` is reused on your Gmail or any other service (it has been public in git history).
+2. **Approve removing hard-coded admin auth:** Once you create your admin email/password in **Firebase Console → Authentication → Users**, let me remove the hard-coded password check, the client-side `SECRET_PIN`, and the `catch` fallback that opens the dashboard even when Firebase Auth fails.
+3. **Lock down Firestore security rules** in **Firebase Console → Firestore Database → Rules** (otherwise visitor IPs and contact messages may be publicly readable). Suggested starter rules (replace `YOUR_ADMIN_UID` with your Firebase Auth UID):
+   ```javascript
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       function isAdmin() {
+         return request.auth != null && request.auth.uid == "YOUR_ADMIN_UID";
+       }
+       // Public read for CMS & reviews; admin-only write
+       match /cms/{doc} { allow read: if true; allow write: if isAdmin(); }
+       match /skills/{doc} { allow read: if true; allow write: if isAdmin(); }
+       match /projects/{doc} { allow read: if true; allow write: if isAdmin(); }
+       match /certificates/{doc} { allow read: if true; allow write: if isAdmin(); }
+       match /reviews/{doc} {
+         allow read: if true;
+         allow create: if request.resource.data.keys().hasAll(['name','rating','service','text','timestamp'])
+           && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+           && request.resource.data.name is string && request.resource.data.name.size() <= 80
+           && request.resource.data.text is string && request.resource.data.text.size() <= 1200;
+         allow update, delete: if isAdmin();
+       }
+       // Contact messages: public create, admin-only read/delete
+       match /messages/{doc} {
+         allow create: if request.resource.data.name is string && request.resource.data.email is string && request.resource.data.message is string;
+         allow read, update, delete: if isAdmin();
+       }
+       // Visitor analytics: public write, admin-only read
+       match /analytics/{document=**} {
+         allow write: if true;
+         allow read: if isAdmin();
+       }
+     }
+   }
+   ```
+4. **Restrict your Firebase web API key** in Google Cloud Console → Credentials → HTTP referrers: allow `https://www.lokeshloki.in/*`, `https://lokeshloki.in/*`, `https://lokeshloki-in.vercel.app/*`, and `http://localhost:*`.
+
+### 5.2 Other Decisions Awaiting Approval
+- **Delete the 36 unused legacy media files (~40 MB)** listed in §3 (and optionally replace the 6 project cards with your own local screenshots like `image/quize.png`, `image/learnpro.png`, `image/real time chat.png`).
+- **Delete unused root `cms.js`, `tracking.js`, `css/style.css`** and older PDFs (`My Resume.pdf`, `image/RESUME.pdf`) once confirmed.
+- **Remove `admin/index.html`'s DevTools window-size wipe** (lines ~2415–2435) which can falsely trigger on docked browser sidebars or zoom.
+- **Update or remove `CNAME`** (`lokeshloki.site` does not resolve; Vercel uses its dashboard domain settings for `www.lokeshloki.in`).
+- **Privacy note for visitor IP/geo tracking:** `js/tracking.js` logs visitor IP, city, and coordinates to Firestore; consider adding a short privacy note in the footer or switching to country-only logging.
+
+---
+
+## 6. How to Deploy to Vercel
+
+Nothing has been pushed to `main`. To preview and go live:
+
+```bash
+# 1. Push the upgrade branch to GitHub (Vercel automatically creates a Preview URL)
+git push -u origin upgrade/portfolio-v2
+
+# 2. Open the Vercel Preview URL from your GitHub PR / Vercel dashboard and verify:
+#    - Dark & light themes, mobile menu, contact form submission, /resume.html, /review/, /admin/, and a random 404 URL
+#    - Run PageSpeed Insights (https://pagespeed.web.dev/) on the preview URL
+
+# 3. When satisfied, merge the PR into main (or merge locally):
+git checkout main
+git merge --no-ff upgrade/portfolio-v2
+git push origin main
+```
+
+In **Vercel Project Settings → Domains**, confirm `www.lokeshloki.in` is the primary domain (with `lokeshloki.in` redirecting 308 → `www.lokeshloki.in`, matching `<link rel="canonical">` and `sitemap.xml`).

@@ -75,7 +75,7 @@
     <!-- ===================== HEADER ===================== -->
     <header class="site-header" id="top">
         <div class="container site-header__inner">
-            <a href="#home" class="brand" aria-label="Lokesh M — back to top">
+            <a href="#home" class="brand">
                 <picture>
                     <source type="image/webp" srcset="image/optimized/logo-64.webp 1x, image/optimized/logo-128.webp 2x">
                     <img class="brand__logo" src="image/optimized/logo-64.png" alt="" width="36" height="37">
@@ -84,6 +84,7 @@
                     <span class="brand__name">Lokesh<span>.M</span></span>
                     <span class="brand__role">AI Engineer</span>
                 </span>
+                <span class="sr-only"> — back to top</span>
             </a>
 
             <nav class="nav" aria-label="Primary">
@@ -922,7 +923,7 @@
 
                 <div class="carousel" id="reviews-carousel" aria-roledescription="carousel"
                     aria-labelledby="reviews-title">
-                    <div class="carousel__viewport" id="reviews-track" tabindex="0" aria-label="Reviews — scroll or use the previous and next buttons">
+                    <div class="carousel__viewport" id="reviews-track" role="region" tabindex="0" aria-label="Reviews — scroll or use the previous and next buttons">
                         <!-- Rendered from Firestore "reviews" by js/cms.js. Skeletons reserve space (no layout jump). -->
                         <div class="review review--skeleton" aria-hidden="true"></div>
                         <div class="review review--skeleton" aria-hidden="true"></div>
@@ -1036,9 +1037,10 @@
     <footer class="site-footer">
         <div class="container site-footer__grid">
             <div class="site-footer__brand">
-                <a href="#home" class="brand" aria-label="Lokesh M — back to top">
+                <a href="#home" class="brand">
                     <img class="brand__logo" src="image/optimized/logo-64.png" alt="" width="36" height="37" loading="lazy">
                     <span class="brand__name">Lokesh<span>.M</span></span>
+                    <span class="sr-only"> — back to top</span>
                 </a>
                 <p>AI &amp; Full-Stack Developer</p>
                 <ul class="socials" role="list" aria-label="Social profiles">

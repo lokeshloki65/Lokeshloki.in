@@ -81,3 +81,4 @@ Vercel auto-deploys static files from the connected GitHub branch:
 1. Merge `upgrade/portfolio-v2` into `main` (or push the branch to get a Preview URL first).
 2. Vercel reads `vercel.json` automatically for security/cache headers and serves `404.html` on unknown routes.
 3. Ensure your custom domain (`www.lokeshloki.in`) is set as the primary domain in Vercel Project Settings → Domains.
+

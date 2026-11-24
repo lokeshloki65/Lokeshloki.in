@@ -96,18 +96,26 @@
 .resume-header__photo {
   position: relative;
   inline-size: 8.5rem;
-  aspect-ratio: 1;
+  block-size: 8.5rem;
+  flex: none;
   padding: 3px;
   border-radius: 50%;
   background: var(--brand-gradient);
   box-shadow: var(--shadow-m);
+  overflow: hidden;
+}
+
+.resume-header__photo picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 .resume-header__photo img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: top;
+  object-position: center 18%;
   border-radius: 50%;
   background: var(--surface-2);
 }
@@ -557,6 +565,7 @@
 
   .resume-header__photo {
     inline-size: 56pt;
+    block-size: 56pt;
     padding: 0;
     background: none;
     box-shadow: none;
@@ -663,3 +672,4 @@
     content: "";
   }
 }
+

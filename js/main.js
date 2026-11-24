@@ -499,15 +499,18 @@
       if (!btn) return;
       var text = btn.getAttribute('data-copy');
       var done = function () { toast('Copied: ' + text); };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done, function () { toast(text); });
-      } else {
+      var legacyCopy = function () {
         var ta = el('textarea', { readonly: true, class: 'sr-only' });
         ta.value = text;
         doc.body.appendChild(ta);
         ta.select();
         try { doc.execCommand('copy'); done(); } catch (err) { toast(text); }
         ta.remove();
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, legacyCopy);
+      } else {
+        legacyCopy();
       }
     });
   }

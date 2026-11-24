@@ -46,9 +46,10 @@
             </div>
 
             <header class="review-header">
-                <a class="brand" href="../" aria-label="Lokesh M — home">
+                <a class="brand" href="../">
                     <img class="brand__logo" src="../image/optimized/logo-64.png" alt="" width="36" height="37">
                     <span class="brand__name">Lokesh<span>.M</span></span>
+                    <span class="sr-only"> — home</span>
                 </a>
                 <h1 class="review-header__title">Share Your Experience</h1>
                 <p class="review-header__lede">Your feedback helps me improve and grow. Please take a moment to share
@@ -70,24 +71,29 @@
                             <legend>Rating *</legend>
                             <div class="star-group" id="starRating">
                                 <input class="star-group__input" type="radio" name="rating" id="star5" value="5" required>
-                                <label class="star-group__label" for="star5" aria-label="5 stars">
+                                <label class="star-group__label" for="star5">
                                     <svg class="icon" aria-hidden="true"><use href="../image/icons.svg#i-star"></use></svg>
+                                    <span class="sr-only">5 stars</span>
                                 </label>
                                 <input class="star-group__input" type="radio" name="rating" id="star4" value="4">
-                                <label class="star-group__label" for="star4" aria-label="4 stars">
+                                <label class="star-group__label" for="star4">
                                     <svg class="icon" aria-hidden="true"><use href="../image/icons.svg#i-star"></use></svg>
+                                    <span class="sr-only">4 stars</span>
                                 </label>
                                 <input class="star-group__input" type="radio" name="rating" id="star3" value="3">
-                                <label class="star-group__label" for="star3" aria-label="3 stars">
+                                <label class="star-group__label" for="star3">
                                     <svg class="icon" aria-hidden="true"><use href="../image/icons.svg#i-star"></use></svg>
+                                    <span class="sr-only">3 stars</span>
                                 </label>
                                 <input class="star-group__input" type="radio" name="rating" id="star2" value="2">
-                                <label class="star-group__label" for="star2" aria-label="2 stars">
+                                <label class="star-group__label" for="star2">
                                     <svg class="icon" aria-hidden="true"><use href="../image/icons.svg#i-star"></use></svg>
+                                    <span class="sr-only">2 stars</span>
                                 </label>
                                 <input class="star-group__input" type="radio" name="rating" id="star1" value="1">
-                                <label class="star-group__label" for="star1" aria-label="1 star">
+                                <label class="star-group__label" for="star1">
                                     <svg class="icon" aria-hidden="true"><use href="../image/icons.svg#i-star"></use></svg>
+                                    <span class="sr-only">1 star</span>
                                 </label>
                             </div>
                             <p class="field__error" id="reviewRating-err"></p>
