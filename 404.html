@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Page not found — Lokesh M</title>
+    <meta name="description" content="The page you are looking for could not be found.">
+    <meta name="robots" content="noindex">
+    <meta name="icons-path" content="/image/icons.svg">
+
+    <!-- Theme bootstrap: runs before CSS paints so there is no flash of the wrong theme. -->
+    <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" href="/image/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/main.min.css?v=2.0.0">
+    <link rel="stylesheet" href="/css/pages.min.css?v=2.0.0">
+    <script src="/js/main.min.js?v=2.0.0" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <main class="page-shell" id="main">
+        <div class="page-card">
+            <div class="review-top">
+                <a class="brand" href="/" aria-label="Lokesh M — home">
+                    <img class="brand__logo" src="/image/optimized/logo-64.png" alt="" width="36" height="37">
+                    <span class="brand__name">Lokesh<span>.M</span></span>
+                </a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">
+                    <svg class="icon icon--sun" aria-hidden="true"><use href="/image/icons.svg#i-sun"></use></svg>
+                    <svg class="icon icon--moon" aria-hidden="true"><use href="/image/icons.svg#i-moon"></use></svg>
+                </button>
+            </div>
+
+            <section class="card" aria-labelledby="error-heading">
+                <div class="card__body error-card__body">
+                    <p class="error-code text-gradient" aria-hidden="true">404</p>
+                    <h1 class="error-title" id="error-heading">Page not found</h1>
+                    <p class="error-text">The link you followed may be broken or the page may have moved. Here are a few
+                        places to go next.</p>
+                    <div class="cluster error-actions">
+                        <a class="btn btn--primary" href="/">
+                            <svg class="icon" aria-hidden="true"><use href="/image/icons.svg#i-house"></use></svg>
+                            Back to home
+                        </a>
+                        <a class="btn" href="/#projects">View projects</a>
+                        <a class="btn btn--ghost" href="/#contact">Contact</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

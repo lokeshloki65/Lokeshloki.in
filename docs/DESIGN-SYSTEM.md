@@ -53,3 +53,4 @@ only where content sits over imagery (sticky header).
 ## Icons
 Inline SVG sprite `image/icons.svg` (Lucide, ISC; Font Awesome Free brands, CC BY 4.0):
 `<svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-github"/></svg>` (add `icon--fill` for brand glyphs).
+

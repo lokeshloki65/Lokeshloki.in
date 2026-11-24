@@ -1,12 +1,9 @@
-// Import the functions you need from the SDKs you need
+// Firebase initialisation shared by the public site (index, review) — loaded lazily.
+// NOTE: a Firebase web apiKey is not a secret; access is controlled by Firestore
+// security rules + API-key HTTP-referrer restrictions (see REPORT.md -> Security).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+import { getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// TODO: Replace the following with your app's Firebase project configuration
-// You can get this from Firebase Console -> Project Settings -> General -> "Your apps" section
 const firebaseConfig = {
   apiKey: "AIzaSyCOBCwwbE7xjtVDEJQxSkX7pLZdInN8ggs",
   authDomain: "admin--portfolio.firebaseapp.com",
@@ -16,18 +13,23 @@ const firebaseConfig = {
   appId: "1:241041092728:web:39bec82f069cd8d1efbd8d"
 };
 
-// Initialize Firebase
-let app, auth, db, storage, analytics;
+let app = null;
+let db = null;
 
 try {
-    app = initializeApp(firebaseConfig);
-    analytics = getAnalytics(app);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
-    console.log("Firebase Initialized Successfully");
+  setLogLevel("silent");
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
 } catch (error) {
-    console.error("Firebase Initialization Failed. Please check your firebase-config.js credentials.", error);
+  console.debug("[portfolio] Firebase init failed:", error && error.message);
 }
 
-export { auth, db, storage, analytics };
+// Only load Firebase Analytics (GA4) when a measurementId is configured, avoiding
+// wasted gtag/js?id=undefined requests and ad-blocker fetch errors.
+const analytics = firebaseConfig.measurementId
+  ? import("https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js")
+    .then(async (mod) => ((app && (await mod.isSupported())) ? mod.getAnalytics(app) : null))
+    .catch(() => null)
+  : Promise.resolve(null);
+
+export { app, db, analytics };

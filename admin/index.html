@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Private</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1143,7 +1145,12 @@ input[type='file'] {
                                 <span>Certifications</span>
                                 <input type="checkbox" id="toggle-certs" checked>
                             </label>
+                            <label class="toggle-row">
+                                <span>Use CMS text for Home &amp; About</span>
+                                <input type="checkbox" id="toggle-cms-text">
+                            </label>
                         </div>
+                        <p style="font-size:0.75rem; color:#aaa; margin-top:6px;">Off = the site keeps the text written in index.html. Turn on only after checking the Home/About fields above.</p>
                         <button id="save-toggles-btn" class="btn-primary" style="margin-top:10px;">Save Changes</button>
                     </div>
                 </div>
@@ -1317,6 +1324,18 @@ const loginForm = document.getElementById('login-form');
 const pinForm = document.getElementById('pin-form');
 const logoutBtn = document.getElementById('logout-btn');
 
+
+// Escapes untrusted text (visitor/reviewer/sender input) before it is placed in innerHTML.
+const esc = (value) => String(value ?? '').replace(/[&<>"'`]/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+}[c]));
+// Only allow http(s) and site-relative URLs in src/href built from stored data.
+const safeUrl = (value) => {
+    try {
+        const u = new URL(String(value || ''), location.href);
+        return /^https?:$/.test(u.protocol) ? u.href : '';
+    } catch (e) { return ''; }
+};
 
 const SECRET_PIN = "8362";
 let isPinVerified = false;
@@ -1535,22 +1554,23 @@ function initAnalytics() {
             if (!devicesAgg[osKey]) devicesAgg[osKey] = 0;
             devicesAgg[osKey]++;
 
-            // Generate Row Inline (Old Code Style)
-            let detailedModel = data.device || "Unknown";
+            // Generate Row Inline (escaped for XSS safety)
+            let detailedModelText = data.device || "Unknown";
+            let detailedModelHtml = esc(detailedModelText);
             if (data.renderer && data.renderer !== 'Unknown GPU') {
-                let gpu = data.renderer.replace(/ANGLE \(/, '').replace(/\)/, '');
-                if (gpu.includes('Apple GPU')) detailedModel = `${data.device} (Apple Silicon)`;
-                else if (gpu.includes('Adreno')) detailedModel = `${data.device} (Snapdragon)`;
-                else detailedModel = `${data.device} <small style="color:#aaa">(${gpu.substring(0, 15)}...)</small>`;
+                let gpu = String(data.renderer).replace(/ANGLE \(/, '').replace(/\)/, '');
+                if (gpu.includes('Apple GPU')) detailedModelHtml = `${esc(data.device)} (Apple Silicon)`;
+                else if (gpu.includes('Adreno')) detailedModelHtml = `${esc(data.device)} (Snapdragon)`;
+                else detailedModelHtml = `${esc(data.device)} <small style="color:#aaa">(${esc(gpu.substring(0, 15))}...)</small>`;
             } else if (data.os) {
-                detailedModel = `${data.device} (${data.os})`;
+                detailedModelHtml = `${esc(data.device)} (${esc(data.os)})`;
             }
 
             let timeStr = "";
             if (data.pageTimes) {
                 const sortedPages = Object.entries(data.pageTimes).sort((a, b) => b[1] - a[1]);
                 sortedPages.slice(0, 2).forEach(([p, t]) => {
-                    timeStr += `<span class="badge" style="margin-right:4px;">${p}: ${Math.round(t)}s</span> `;
+                    timeStr += `<span class="badge" style="margin-right:4px;">${esc(p)}: ${Math.round(Number(t) || 0)}s</span> `;
                 });
             } else { timeStr = "-"; }
 
@@ -1574,31 +1594,34 @@ function initAnalytics() {
                 : `<span class="badge badge-offline">Offline</span>`;
 
             let deviceIcon = 'fa-desktop';
-            if (detailedModel.includes('Mobile') || detailedModel.includes('Android') || detailedModel.includes('iPhone')) deviceIcon = 'fa-mobile-alt';
+            if (String(detailedModelText).includes('Mobile') || String(data.os || '').includes('Android') || String(data.os || '').includes('iOS')) deviceIcon = 'fa-mobile-alt';
+
+            const countryCode = String(data.country || 'us').toLowerCase().replace(/[^a-z]/g, '').substring(0, 2);
+            const flagCode = countryCode === 'uk' ? 'gb' : (countryCode || 'us');
 
             const row = `
                 <tr class="fade-in-row">
                     <td>${statusBadge}</td>
                     <td>
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <img src="https://flagcdn.com/24x18/${(data.country || 'us').toLowerCase().substring(0, 2) === 'uk' ? 'gb' : (data.country || 'us').substring(0, 2).toLowerCase()}.png" 
+                            <img src="https://flagcdn.com/24x18/${flagCode}.png" alt=""
                                  onerror="this.style.display='none'" style="border-radius:2px;">
                             <div>
-                                <div style="font-weight:600;">${data.city || 'Unknown'}</div>
-                                <div style="font-size:0.75rem; color:var(--text-muted);">${data.country || 'Unknown'}</div>
+                                <div style="font-weight:600;">${esc(data.city || 'Unknown')}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">${esc(data.country || 'Unknown')}</div>
                             </div>
                         </div>
                     </td>
                     <td>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <i class="fas ${deviceIcon}" style="opacity:0.6;"></i>
-                            <span>${detailedModel.replace(/ \(.+\)/, '')}</span> 
+                            <span>${detailedModelHtml.replace(/ \(.+\)/, '')}</span> 
                         </div>
-                        <small style="color:var(--text-muted); font-size:0.75rem;">${data.browser || ''}</small>
+                        <small style="color:var(--text-muted); font-size:0.75rem;">${esc(data.browser || '')}</small>
                     </td>
                     <td>${timeStr}</td>
                     <td style="font-size:0.85rem; font-family:'monospace'; color:var(--primary);">
-                        ${relativeTime}
+                        ${esc(relativeTime)}
                     </td>
                 </tr>`;
             tbody.innerHTML += row;
@@ -1608,13 +1631,14 @@ function initAnalytics() {
 
         // Populate Page Analytics (Cards)
         if (pageStatsGrid) {
+            pageStatsGrid.innerHTML = '';
             for (let [p, stats] of Object.entries(pageTimeAgg)) {
                 const avg = Math.round(stats.total / stats.count);
                 const totalViews = stats.count;
                 pageStatsGrid.innerHTML += `
                 <div class="page-stat-card" >
                         <i class="fas fa-chart-pie icon-watermark"></i>
-                        <h4>${p.toUpperCase()}</h4>
+                        <h4>${esc(p.toUpperCase())}</h4>
                         <div class="time-val">${avg}<small>s</small></div>
                         <div class="meta-info">
                             <i class="fas fa-eye"></i> ${totalViews} visits
@@ -1627,7 +1651,7 @@ function initAnalytics() {
         for (let [os, count] of Object.entries(devicesAgg)) {
             deviceList.innerHTML += `
                 <div style = "display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);" >
-                    <span style="display:flex; align-items:center; gap:8px;"><i class="fas fa-mobile-alt"></i> ${os}</span>
+                    <span style="display:flex; align-items:center; gap:8px;"><i class="fas fa-mobile-alt"></i> ${esc(os)}</span>
                     <span style="background:rgba(255,255,255,0.1); padding:2px 8px; border-radius:10px;">${count}</span>
                 </div > `;
         }
@@ -1670,10 +1694,12 @@ function initAnalytics() {
         markersLayer.clearLayers();
 
         data.forEach(v => {
-            if (v.loc && v.loc.lat && v.loc.lon) {
+            const rawLat = (v.loc && v.loc.lat != null) ? v.loc.lat : v.lat;
+            const rawLon = (v.loc && v.loc.lon != null) ? v.loc.lon : v.lon;
+            if (rawLat && rawLon) {
                 // Ensure lat/lon are valid numbers
-                const lat = parseFloat(v.loc.lat);
-                const lon = parseFloat(v.loc.lon);
+                const lat = parseFloat(rawLat);
+                const lon = parseFloat(rawLon);
                 if (isNaN(lat) || isNaN(lon)) return;
 
                 const isOnline = v.online; // Simplified check or reuse detailed logic
@@ -1688,7 +1714,7 @@ function initAnalytics() {
                 });
 
                 L.marker([lat, lon], { icon: customIcon })
-                    .bindPopup(`<b> ${v.city || 'Unknown'}</b > <br>${v.device || 'User'}`)
+                    .bindPopup(`<b>${esc(v.city || 'Unknown')}</b><br>${esc(v.device || 'User')}`)
                     .addTo(markersLayer);
             }
         });
@@ -1931,14 +1957,16 @@ function initCMS() {
     });
 
     // B. SKILLS
+    const skillsList = document.getElementById('cms-skills-list');
     onSnapshot(collection(db, "skills"), (snap) => {
+        if (!skillsList) return;
         skillsList.innerHTML = '';
         snap.forEach(docSnap => {
             const skill = docSnap.data();
             const div = document.createElement('div');
             div.className = 'skill-item';
             div.innerHTML = `
-                <div class="item-info"><strong>${skill.name}</strong> (${skill.level})</div>
+                <div class="item-info"><strong>${esc(skill.name)}</strong> (${esc(skill.level)})</div>
                 <button class="btn-sm" style="background:var(--danger)">Del</button>
                 `;
             div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "skills", docSnap.id)));
@@ -1971,9 +1999,10 @@ function initCMS() {
             const p = docSnap.data();
             const div = document.createElement('div');
             div.className = 'project-item';
+            const imgSrc = safeUrl(p.imageUrl);
             div.innerHTML = `
-                <img src="${p.imageUrl}" alt="img">
-                    <div class="item-info"><strong>${p.title}</strong></div>
+                ${imgSrc ? `<img src="${esc(imgSrc)}" alt="">` : ''}
+                    <div class="item-info"><strong>${esc(p.title)}</strong></div>
                     <button class="btn-sm" style="background:var(--danger)">Del</button>
                     `;
             div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "projects", docSnap.id)));
@@ -2052,9 +2081,10 @@ function initCMS() {
             const c = docSnap.data();
             const div = document.createElement('div');
             div.className = 'project-item';
+            const certSrc = safeUrl(c.img);
             div.innerHTML = `
-                    <img src="${c.img}" alt="img">
-                        <div class="item-info"><strong>${c.title}</strong><br><small>${c.issuer}</small></div>
+                    ${certSrc ? `<img src="${esc(certSrc)}" alt="">` : ''}
+                        <div class="item-info"><strong>${esc(c.title)}</strong><br><small>${esc(c.issuer)}</small></div>
                         <button class="btn-sm" style="background:var(--danger)">Del</button>
                         `;
             div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "certificates", docSnap.id)));
@@ -2102,14 +2132,18 @@ function initCMS() {
             document.getElementById('toggle-stats').checked = data.showStats !== false;
             document.getElementById('toggle-timeline').checked = data.showTimeline !== false;
             document.getElementById('toggle-certs').checked = data.showCerts !== false;
+            const cmsTextEl = document.getElementById('toggle-cms-text');
+            if (cmsTextEl) cmsTextEl.checked = data.useCmsText === true;
         }
     });
 
     document.getElementById('save-toggles-btn').addEventListener('click', async () => {
+        const cmsTextEl = document.getElementById('toggle-cms-text');
         await setDoc(configRef, {
             showStats: document.getElementById('toggle-stats').checked,
             showTimeline: document.getElementById('toggle-timeline').checked,
-            showCerts: document.getElementById('toggle-certs').checked
+            showCerts: document.getElementById('toggle-certs').checked,
+            useCmsText: cmsTextEl ? cmsTextEl.checked : false
         }, { merge: true });
         alert("Visibility settings saved!");
     });
@@ -2132,19 +2166,22 @@ function initMessages() {
             div.className = 'message-card';
             div.innerHTML = `
                         <div class="message-header">
-                            <strong>${msg.name} (${msg.email})</strong>
-                            <span>${date}</span>
+                            <strong>${esc(msg.name)} (${esc(msg.email)})</strong>
+                            <span>${esc(date)}</span>
                         </div>
-                        <p>${msg.message}</p>
+                        <p>${esc(msg.message)}</p>
                         <div style="margin-top: 10px; display: flex; gap: 10px;">
-                            <button class="btn-sm" style="background:var(--primary); color:#000;" onclick="openReply('${msg.email}', '${msg.name}')">
+                            <button class="btn-sm js-reply-btn" style="background:var(--primary); color:#000;">
                                 <i class="fas fa-reply"></i> Reply
                             </button>
-                            <button class="btn-sm" style="background:var(--danger)">Delete</button>
+                            <button class="btn-sm js-delete-btn" style="background:var(--danger)">Delete</button>
                         </div>
                         `;
-            // Delete Logic - Targeting the button with 'Delete' text specifically
-            const deleteBtn = Array.from(div.querySelectorAll('button')).find(b => b.textContent.includes('Delete'));
+            const replyBtn = div.querySelector('.js-reply-btn');
+            if (replyBtn) {
+                replyBtn.addEventListener('click', () => window.openReply(msg.email || '', msg.name || ''));
+            }
+            const deleteBtn = div.querySelector('.js-delete-btn');
             if (deleteBtn) {
                 deleteBtn.addEventListener('click', async () => {
                     if (confirm('Delete this message?')) {
@@ -2155,7 +2192,8 @@ function initMessages() {
             }
             msgContainer.appendChild(div);
         });
-        document.getElementById('msg-count').innerText = count;
+        const msgCountEl = document.getElementById('msg-count');
+        if (msgCountEl) msgCountEl.innerText = count;
     });
 }
 
@@ -2276,25 +2314,27 @@ function initReviews() {
             uList.innerHTML = currentReviews.map(r => `
             <div class="admin-review-card">
                 <span class="review-type-badge badge-user">Firebase</span>
-                <div class="review-avatar">${r.avatar || (r.name ? r.name.charAt(0).toUpperCase() : 'U')}</div>
+                <div class="review-avatar">${esc(r.avatar || (r.name ? String(r.name).charAt(0).toUpperCase() : 'U'))}</div>
                 <div class="review-body">
                     <div class="review-meta">
-                        <span class="review-name">${r.name || 'Anonymous'}</span>
-                        <span class="review-date">${r.date || 'Recent'}</span>
+                        <span class="review-name">${esc(r.name || 'Anonymous')}</span>
+                        <span class="review-date">${esc(r.date || 'Recent')}</span>
                     </div>
                     <div class="review-stars">${renderStars(r.rating || 5)}</div>
-                    <div class="review-text-content">"${r.text || ''}"</div>
-                    <span class="review-service"><i class="fas fa-briefcase"></i> ${r.service || 'General'}</span>
+                    <div class="review-text-content">"${esc(r.text || '')}"</div>
+                    <span class="review-service"><i class="fas fa-briefcase"></i> ${esc(r.service || 'General')}</span>
                     <div class="review-actions">
-                        <button class="btn-action" onclick="window.openEdit('${r.id}')"><i class="fas fa-edit"></i> Edit</button>
-                        <button class="btn-action btn-delete" onclick="window.deleteReview('${r.id}')"><i class="fas fa-trash-alt"></i> Delete</button>
+                        <button class="btn-action js-edit-review" data-id="${esc(r.id)}"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="btn-action btn-delete js-delete-review" data-id="${esc(r.id)}"><i class="fas fa-trash-alt"></i> Delete</button>
                     </div>
                 </div>
             </div>`).join('');
+            uList.querySelectorAll('.js-edit-review').forEach(btn => btn.addEventListener('click', () => window.openEdit(btn.dataset.id)));
+            uList.querySelectorAll('.js-delete-review').forEach(btn => btn.addEventListener('click', () => window.deleteReview(btn.dataset.id)));
         }
     }, (error) => {
         console.error("Error fetching reviews:", error);
-        uList.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i><p>Error loading reviews: ${error.message}</p></div>`;
+        uList.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i><p>Error loading reviews: ${esc(error.message)}</p></div>`;
     });
 
     // Edit Review Save Button Listener

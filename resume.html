@@ -1,887 +1,374 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume | Lokesh M</title>
-
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
-    <style>
-        :root {
-            --bg-color: #01010b;
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --primary-color: #00a6ff;
-            --accent-color: #7000ff;
-            --text-color: #ffffff;
-            --text-secondary: #b3b3b3;
-            --border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            overflow-x: hidden;
-            line-height: 1.6;
-        }
-
-        /* Background Animation */
-        .bg-animation {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background:
-                radial-gradient(circle at 10% 20%, rgba(0, 166, 255, 0.1) 0%, transparent 20%),
-                radial-gradient(circle at 90% 80%, rgba(112, 0, 255, 0.1) 0%, transparent 20%);
-        }
-
-        /* Container */
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        /* Header / Profile Section */
-        header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            margin-bottom: 4rem;
-            position: relative;
-        }
-
-        .profile-img-container {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            margin-bottom: 1.5rem;
-        }
-
-        .profile-img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid var(--bg-color);
-            box-shadow: 0 0 20px rgba(0, 166, 255, 0.5);
-            position: relative;
-            z-index: 2;
-        }
-
-        .profile-glow {
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            right: -10px;
-            bottom: -10px;
-            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
-            border-radius: 50%;
-            z-index: 1;
-            animation: spin 4s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, #fff, var(--primary-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .subtitle {
-            font-size: 1.1rem;
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-            letter-spacing: 1px;
-        }
-
-        .contact-info {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 1.5rem;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: color 0.3s;
-        }
-
-        .contact-item:hover {
-            color: var(--primary-color);
-        }
-
-        .contact-item i {
-            color: var(--primary-color);
-        }
-
-        .contact-item a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        /* Sections */
-        .section {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 2.5rem;
-            margin-bottom: 2.5rem;
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .section:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            border-color: rgba(0, 166, 255, 0.3);
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .section-title::after {
-            content: '';
-            flex-grow: 1;
-            height: 1px;
-            background: linear-gradient(to right, var(--primary-color), transparent);
-        }
-
-        /* Summary */
-        .summary-text {
-            color: var(--text-secondary);
-            line-height: 1.8;
-            font-size: 1rem;
-        }
-
-        /* Skills */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .skill-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem;
-            text-align: center;
-            transition: all 0.3s;
-        }
-
-        .skill-item:hover {
-            background: var(--primary-color);
-            color: #fff;
-            transform: scale(1.05);
-            box-shadow: 0 0 15px var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        .skill-item i {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-
-        /* Timeline (Education & Experience) */
-        .timeline-item {
-            position: relative;
-            border-left: 2px solid var(--border-color);
-            padding-left: 2rem;
-            padding-bottom: 2rem;
-        }
-
-        .timeline-item:last-child {
-            padding-bottom: 0;
-            border-left: 2px solid transparent;
-        }
-
-        .timeline-dot {
-            position: absolute;
-            left: -6px;
-            top: 0;
-            width: 10px;
-            height: 10px;
-            background: var(--primary-color);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--primary-color);
-        }
-
-        .timeline-content h3 {
-            font-size: 1.2rem;
-            color: #fff;
-            margin-bottom: 0.3rem;
-        }
-
-        .timeline-content h4 {
-            font-size: 1rem;
-            color: var(--primary-color);
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-
-        .timeline-date {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.8rem;
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 2px 8px;
-            border-radius: 4px;
-        }
-
-        .timeline-desc {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-        }
-
-        .timeline-desc li {
-            margin-bottom: 0.5rem;
-            list-style-position: inside;
-        }
-
-        /* Projects */
-        .project-card {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border-color);
-            transition: 0.3s;
-        }
-
-        .project-card:hover {
-            border-color: var(--primary-color);
-            transform: translateX(10px);
-        }
-
-        .project-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .project-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .project-tags span {
-            font-size: 0.75rem;
-            color: var(--text-color);
-            background: var(--primary-color);
-            padding: 2px 8px;
-            border-radius: 10px;
-            margin-left: 5px;
-        }
-
-        /* Actions */
-        .actions {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            z-index: 100;
-        }
-
-        .action-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            border: none;
-            background: var(--primary-color);
-            color: white;
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(0, 166, 255, 0.4);
-            transition: all 0.3s;
-            text-decoration: none;
-        }
-
-        .action-btn:hover {
-            transform: scale(1.1);
-            background: #fff;
-            color: var(--primary-color);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .container {
-                padding: 1rem;
-            }
-
-            h1 {
-                font-size: 2rem;
-            }
-
-            .contact-info {
-                flex-direction: column;
-                gap: 0.8rem;
-            }
-
-            .section {
-                padding: 1.5rem;
-            }
-        }
-
-        /* Auto-Popup Resume Toast */
-        .resume-toast {
-            position: fixed;
-            bottom: 10.5rem;
-            right: 2rem;
-            width: 320px;
-            background: rgba(1, 1, 11, 0.85);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.2rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 166, 255, 0.25);
-            z-index: 101;
-            cursor: pointer;
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease;
-            transform: translateX(120%);
-            opacity: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
-        }
-
-        .resume-toast.show {
-            transform: translateX(0);
-            opacity: 1;
-        }
-
-        .resume-toast:hover {
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 166, 255, 0.45);
-            border-color: rgba(0, 166, 255, 0.4);
-        }
-
-        .resume-toast-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-right: 1.5rem;
-        }
-
-        .resume-toast-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .resume-toast-sub {
-            font-size: 0.78rem;
-            color: var(--text-secondary);
-            line-height: 1.3;
-            transition: color 0.3s;
-        }
-
-        .resume-toast-close {
-            position: absolute;
-            top: 0.8rem;
-            right: 0.8rem;
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            cursor: pointer;
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: background 0.3s, color 0.3s;
-            z-index: 102;
-        }
-
-        .resume-toast-close:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-        }
-
-        /* Choices inside toast */
-        .resume-toast-choices {
-            display: flex;
-            gap: 0.8rem;
-            margin-top: 0.8rem;
-            animation: toast-fadeIn 0.3s ease;
-        }
-
-        .toast-choice-btn {
-            flex: 1;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.3s ease;
-        }
-
-        .toast-choice-btn.view-btn {
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-        }
-
-        .toast-choice-btn.view-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: #fff;
-        }
-
-        .toast-choice-btn.download-btn {
-            background: var(--primary-color);
-            color: #fff;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 10px rgba(0, 166, 255, 0.3);
-        }
-
-        .toast-choice-btn.download-btn:hover {
-            background: #fff;
-            color: var(--primary-color);
-            border-color: #fff;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
-        }
-
-        /* Bouncing Arrow pointer */
-        .toast-arrow-bounce {
-            position: absolute;
-            bottom: -25px;
-            right: 35px;
-            color: var(--primary-color);
-            font-size: 1.3rem;
-            animation: toast-bounce 1.5s infinite;
-            text-shadow: 0 0 10px rgba(0, 166, 255, 0.8);
-            z-index: 102;
-            pointer-events: none;
-        }
-
-        @keyframes toast-bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(6px); }
-        }
-
-        @keyframes toast-fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Responsive behavior for toast */
-        @media (max-width: 768px) {
-            .resume-toast {
-                bottom: 10.5rem;
-                right: 1.5rem;
-                left: 1.5rem;
-                width: calc(100% - 3rem);
-            }
-            .toast-arrow-bounce {
-                right: 35px;
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Resume — Lokesh M | AI &amp; Full-Stack Developer</title>
+    <meta name="description"
+        content="Resume of Lokesh M — B.Tech Artificial Intelligence &amp; Data Science student, NIT Trichy AI/ML intern, AI for ALL Ideathon 2026 winner, and web developer.">
+    <meta name="author" content="Lokesh M">
+    <link rel="canonical" href="https://www.lokeshloki.in/resume.html">
+
+    <!-- Theme bootstrap: runs before CSS paints so there is no flash of the wrong theme. -->
+    <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Lokesh M">
+    <meta property="og:url" content="https://www.lokeshloki.in/resume.html">
+    <meta property="og:title" content="Resume — Lokesh M | AI &amp; Full-Stack Developer">
+    <meta property="og:description"
+        content="Education, internships, projects, achievements and certifications of Lokesh M.">
+    <meta property="og:image" content="https://www.lokeshloki.in/image/optimized/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Resume — Lokesh M">
+    <meta name="twitter:image" content="https://www.lokeshloki.in/image/optimized/og-image.jpg">
+
+    <!-- Icons & manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" href="/image/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Fonts & Styles -->
+    <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/main.min.css?v=2.0.0">
+    <link rel="stylesheet" href="css/pages.min.css?v=2.0.0">
+    <script src="js/main.min.js?v=2.0.0" defer></script>
 </head>
 
 <body>
-    <div class="bg-animation"></div>
+    <a class="skip-link" href="#main">Skip to resume</a>
 
-    <div class="container">
-        <!-- Header -->
-        <header data-aos="fade-down">
-            <div class="profile-img-container">
-                <div class="profile-glow"></div>
-                <img src="lokesh1213.png" alt="Lokesh M" class="profile-img">
-            </div>
-            <h1>LOKESH M</h1>
-            <div class="subtitle">Artificial Intelligence & Data Science Student</div>
-
-            <div class="contact-info">
-                <div class="contact-item"><i class="fas fa-map-marker-alt"></i> Vellore, Tamil Nadu</div>
-                <div class="contact-item"><i class="fas fa-phone"></i> <a href="tel:9655865777">9655865777</a></div>
-                <div class="contact-item"><i class="fas fa-envelope"></i> <a
-                        href="mailto:Lokesh152005@gmail.com">Lokesh152005@gmail.com</a></div>
-                <div class="contact-item"><i class="fab fa-github"></i> <a href="https://github.com/lokeshloki65"
-                        target="_blank">github.com/lokeshloki65</a></div>
-                <div class="contact-item"><i class="fab fa-linkedin"></i> <a
-                        href="https://linkedin.com/in/lokesh-m-265b832b3/" target="_blank">linkedin.com/lokesh-m</a>
-                </div>
-                <div class="contact-item"><i class="fas fa-globe"></i> <a href="https://lokeshloki.in"
-                        target="_blank">lokeshloki.in</a></div>
-            </div>
-        </header>
-
-        <!-- Summary -->
-        <div class="section" data-aos="fade-up">
-            <h2 class="section-title"><i class="fas fa-user"></i> Professional Summary</h2>
-            <p class="summary-text">
-                Motivated B.Tech student in Artificial Intelligence & Data Science with a strong foundation in computer
-                science. Passionate about software and web development, eager to apply academic knowledge to real-world
-                projects, and committed to continuous learning and professional growth.
-            </p>
-        </div>
-
-        <!-- Skills -->
-        <div class="section" data-aos="fade-up" data-aos-delay="100">
-            <h2 class="section-title"><i class="fas fa-laptop-code"></i> Technical Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-item"><i class="fab fa-python"></i>Python</div>
-                <div class="skill-item"><i class="fab fa-js"></i>JavaScript</div>
-                <div class="skill-item"><i class="fab fa-html5"></i>HTML</div>
-                <div class="skill-item"><i class="fab fa-css3-alt"></i>CSS</div>
-                <div class="skill-item"><i class="fab fa-react"></i>React.js</div>
-                <div class="skill-item"><i class="fab fa-node-js"></i>Node.js</div>
-                <div class="skill-item"><i class="fas fa-database"></i>MongoDB</div>
-                <div class="skill-item"><i class="fas fa-database"></i>MySQL</div>
-                <div class="skill-item"><i class="fas fa-fire"></i>Firebase</div>
+    <div class="resume-bar">
+        <div class="container resume-bar__inner">
+            <a class="resume-bar__back" href="index.html">
+                <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-chevron-left"></use></svg>
+                Back to Portfolio
+            </a>
+            <div class="resume-bar__actions">
+                <a class="btn btn--sm" href="RESUME.pdf" target="_blank" rel="noopener noreferrer">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-eye"></use></svg>
+                    View PDF<span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <a class="btn btn--sm btn--primary" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
+                    Download PDF
+                </a>
+                <button class="icon-btn" type="button" data-print aria-label="Print resume">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-printer"></use></svg>
+                </button>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">
+                    <svg class="icon icon--sun" aria-hidden="true"><use href="image/icons.svg#i-sun"></use></svg>
+                    <svg class="icon icon--moon" aria-hidden="true"><use href="image/icons.svg#i-moon"></use></svg>
+                </button>
             </div>
         </div>
-
-        <!-- Experience -->
-
-        <div class="section" data-aos="fade-up" data-aos-delay="200">
-            <h2 class="section-title"><i class="fas fa-briefcase"></i> Experience</h2>
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>AI & Machine Learning Intern</h3>
-                    <h4>Tata Centre for AI & ML, NIT Tiruchirappalli (TCS Foundation)</h4>
-                    <span class="timeline-date">May 2026 – June 2026</span>
-                    <ul class="timeline-desc">
-                        <li>Built AI-driven agriculture solutions leveraging Machine Learning, LLMs, and Generative AI; optimized LLM prompt pipelines reducing advisory response time by 40%.</li>
-                        <li>Delivered 3 production-ready features for AI Agro Assistant supporting smart farming and agricultural decision-making within a 4-week internship cycle.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>Web Development Intern</h3>
-                    <h4>Codetech IT Solutions, Hyderabad, Telangana</h4>
-                    <span class="timeline-date">June 2025 - August 2025</span>
-                    <ul class="timeline-desc">
-                        <li>Built responsive and dynamic web applications using HTML, CSS, and JavaScript, improving
-                            user experience.</li>
-                        <li>Designed and implemented scalable features and collaborated in Agile sprints using Git
-                            version control.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Achievements -->
-        <div class="section" data-aos="fade-up" data-aos-delay="250">
-            <h2 class="section-title"><i class="fas fa-trophy"></i> Achievements</h2>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>First Prize – AI for ALL Ideathon (NIT Trichy) 2026</h3>
-                    <h4>National Level, in collaboration with TCS Foundation</h4>
-                    <span class="timeline-date">February 2026</span>
-                    <ul class="timeline-desc">
-                        <li>Won First Prize for developing an AI-driven solution addressing real-world agricultural challenges, competing against participants from top engineering institutions across India.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>International Client Delivery – PropCare NW, UK</h3>
-                    <h4>Freelance / Independent Project</h4>
-                    <span class="timeline-date">2026</span>
-                    <ul class="timeline-desc">
-                        <li>Delivered a ₹40,000 complete digital growth package — Website Design, Custom Domain, Technical SEO, Google Ads Management & Lead Generation — for a UK-based property maintenance company (propcarenw.co.uk), growing their online presence from zero to live with measurable lead generation results.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>Organizer & Host – FutureAI Global Hackathon</h3>
-                    <h4>futureai.lokeshloki.in (Conducted on DevPost)</h4>
-                    <span class="timeline-date">2026</span>
-                    <ul class="timeline-desc">
-                        <li>Organized and hosted a global-level hackathon with 350+ participants and 20+ industry judges from Google, Amazon, Meta, IBM, AWS, Netflix, Deloitte & Visa.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Projects -->
-        <div class="section" data-aos="fade-up" data-aos-delay="300">
-            <h2 class="section-title"><i class="fas fa-project-diagram"></i> Projects</h2>
-
-            <div class="project-card">
-                <div class="project-header">
-                    <div class="project-title">AI AGRO-ASSISTANT</div>
-                    <div class="project-tags"><span>AI</span> <span>Web App</span></div>
-                </div>
-                <p class="summary-text">
-                    Developed an AI-powered Agriculture Assistant web app with real-time weather forecasting, crop
-                    disease detection, AI crop planning, market price tracking, and an integrated buy/sell platform for
-                    farmers.
-                </p>
-            </div>
-
-            <div class="project-card">
-                <div class="project-header">
-                    <div class="project-title">SV Academy (Quiz)</div>
-                    <div class="project-tags"><span>EdTech</span> <span>Platform</span></div>
-                </div>
-                <p class="summary-text">
-                    Developed a comprehensive web-based academic management platform with Admin/student dashboards,
-                    online assessments, performance analytics, and leaderboards. Enabled bulk data handling, detailed
-                    reporting, and real-time student engagement in live sessions.
-                </p>
-            </div>
-        </div>
-
-        <!-- Education -->
-        <div class="section" data-aos="fade-up" data-aos-delay="400">
-            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Education</h2>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>B.TECH - Artificial Intelligence & Data Science</h3>
-                    <h4>Shree Venkateshwara Hi-Tech Engineering College</h4>
-                    <span class="timeline-date">2023 - 2027</span>
-                    <p class="timeline-desc">CGPA: 8.26/10</p>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>Higher Secondary Certificate</h3>
-                    <h4>Sri Saraswathi Vidyalaya Matric Hr. Sec. School</h4>
-                    <span class="timeline-date">2022 - 2023</span>
-                    <p class="timeline-desc">Percentage: 62/100</p>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    <h3>Secondary School Leaving Certificate</h3>
-                    <h4>Sri Saraswathi Vidyalaya Matric Hr. Sec. School</h4>
-                    <span class="timeline-date">2020 - 2021</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Certifications -->
-        <div class="section" data-aos="fade-up" data-aos-delay="500">
-            <h2 class="section-title"><i class="fas fa-certificate"></i> Hackathons & Certifications</h2>
-            <ul class="timeline-desc" style="padding-left: 20px;">
-                <li><strong>First Prize – AI for ALL Ideathon(NIT) 2026</strong>: Developed an AI-driven solution for
-                    real-world agricultural
-                    challenges (NIT Trichy)</li>
-                <li><strong>National Level Hackathon Participant</strong>: E-Commerce stream at Shree Devi Institute of
-                    Technology, Bangalore.</li>
-                <li><strong>Oracle Certified</strong>: Oracle APEX Cloud Developer, AI Association Foundation, AI Agent
-                    Studio.</li>
-                <li><strong>National Level Hackathon Participant</strong>: Chatbot for farm2bag at Kongu Engineering
-                    College, Erode.</li>
-                <li><strong>National Level Project Competition 2K25</strong>: AI-AGRO ASSISTANT At Velammal Institute of
-                    Technology, Chennai.</li>
-            </ul>
-        </div>
-
     </div>
 
-    <!-- Floating Actions -->
-    <div class="actions">
-        <a href="RESUME.pdf" download="Lokesh_M_Resume.pdf" class="action-btn" id="downloadActionBtn" title="Download PDF"><i
-                class="fas fa-download"></i></a>
-        <a href="index.html" class="action-btn" title="Back to Home"><i class="fas fa-arrow-left"></i></a>
-    </div>
+    <main class="resume-main" id="main">
+        <div class="container container--narrow resume-sheet">
+            <aside class="resume-callout" aria-label="PDF resume download">
+                <p class="resume-callout__text">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-file-text"></use></svg>
+                    Prefer the PDF version? View or download my full CV / Resume PDF.
+                </p>
+                <div class="cluster">
+                    <a class="btn btn--sm" href="RESUME.pdf" target="_blank" rel="noopener noreferrer">View<span class="sr-only"> PDF (opens in a new tab)</span></a>
+                    <a class="btn btn--sm btn--primary" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">Download</a>
+                </div>
+            </aside>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init({
-            duration: 1000,
-            once: true
-        });
+            <!-- Header -->
+            <header class="resume-header">
+                <div class="resume-header__photo">
+                    <picture>
+                        <source type="image/avif"
+                            srcset="image/optimized/resume-lokesh-240.avif 240w, image/optimized/resume-lokesh-480.avif 480w"
+                            sizes="136px">
+                        <source type="image/webp"
+                            srcset="image/optimized/resume-lokesh-240.webp 240w, image/optimized/resume-lokesh-480.webp 480w"
+                            sizes="136px">
+                        <img src="image/optimized/resume-lokesh-240.jpg"
+                            srcset="image/optimized/resume-lokesh-240.jpg 240w, image/optimized/resume-lokesh-480.jpg 480w"
+                            sizes="136px" alt="Portrait of Lokesh M" width="240" height="301" fetchpriority="high"
+                            decoding="async">
+                    </picture>
+                </div>
+                <div class="resume-header__info">
+                    <h1 class="resume-header__name">LOKESH M</h1>
+                    <p class="resume-header__subtitle">Artificial Intelligence &amp; Data Science Student</p>
+                    <ul class="resume-contact" role="list">
+                        <li class="resume-contact__item">
+                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-map-pin"></use></svg>
+                            Vellore, Tamil Nadu
+                        </li>
+                        <li class="resume-contact__item">
+                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-phone"></use></svg>
+                            <a href="tel:9655865777">9655865777</a>
+                        </li>
+                        <li class="resume-contact__item">
+                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-mail"></use></svg>
+                            <a href="mailto:Lokesh152005@gmail.com">Lokesh152005@gmail.com</a>
+                        </li>
+                        <li class="resume-contact__item">
+                            <svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>
+                            <a href="https://github.com/lokeshloki65" target="_blank" rel="noopener noreferrer">github.com/lokeshloki65<span class="sr-only"> (opens in a new tab)</span></a>
+                        </li>
+                        <li class="resume-contact__item">
+                            <svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg>
+                            <a href="https://linkedin.com/in/lokesh-m-265b832b3/" target="_blank" rel="noopener noreferrer">linkedin.com/lokesh-m<span class="sr-only"> (opens in a new tab)</span></a>
+                        </li>
+                        <li class="resume-contact__item">
+                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-globe"></use></svg>
+                            <a href="https://www.lokeshloki.in" target="_blank" rel="noopener noreferrer">lokeshloki.in<span class="sr-only"> (opens in a new tab)</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </header>
 
-        // Auto-Popup Toast Notification
-        document.addEventListener('DOMContentLoaded', () => {
-            const mainDownloadBtn = document.getElementById('downloadActionBtn');
-            let autoDismissTimeout;
+            <!-- Summary -->
+            <section class="resume-section" aria-labelledby="res-summary">
+                <h2 class="resume-section__title" id="res-summary">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-user"></use></svg>
+                    Professional Summary
+                </h2>
+                <p class="resume-summary">
+                    Motivated B.Tech student in Artificial Intelligence &amp; Data Science with a strong foundation in
+                    computer science. Passionate about software and web development, eager to apply academic knowledge
+                    to real-world projects, and committed to continuous learning and professional growth.
+                </p>
+            </section>
 
-            function showChoiceToast(immediateChoices = false) {
-                let toast = document.getElementById('resumeToast');
-                
-                if (!toast) {
-                    toast = document.createElement('div');
-                    toast.className = 'resume-toast';
-                    toast.id = 'resumeToast';
-                    
-                    toast.innerHTML = `
-                        <button class="resume-toast-close" id="closeToastBtn" aria-label="Close notification">&times;</button>
-                        <div class="resume-toast-header">
-                            <div class="resume-toast-title">📄 Open my CV / Resume PDF</div>
-                        </div>
-                        <div class="resume-toast-sub">Click here to view or download my full CV / Resume PDF ⬇️</div>
-                        <div class="resume-toast-choices" id="toastChoices" style="display: none;">
-                            <button class="toast-choice-btn view-btn" id="toastViewBtn"><i class="fas fa-eye"></i> View</button>
-                            <button class="toast-choice-btn download-btn" id="toastDownloadBtn"><i class="fas fa-download"></i> Download</button>
-                        </div>
-                        <div class="toast-arrow-bounce"><i class="fas fa-arrow-down"></i></div>
-                    `;
-                    
-                    document.body.appendChild(toast);
-                    
-                    // Trigger show class for transition
-                    setTimeout(() => {
-                        toast.classList.add('show');
-                    }, 100);
-                    
-                    // Handle manual dismissal
-                    const closeBtn = toast.querySelector('#closeToastBtn');
-                    closeBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        dismissToast();
-                    });
-                    
-                    // View button logic
-                    const viewBtn = toast.querySelector('#toastViewBtn');
-                    viewBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        window.open('RESUME.pdf', '_blank');
-                        dismissToast();
-                    });
+            <!-- Technical Skills -->
+            <section class="resume-section" aria-labelledby="res-skills">
+                <h2 class="resume-section__title" id="res-skills">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-code"></use></svg>
+                    Technical Skills
+                </h2>
+                <ul class="resume-skills" role="list">
+                    <li class="resume-skills__item"><img src="image/skills/python.svg" alt="" width="18" height="18" loading="lazy">Python</li>
+                    <li class="resume-skills__item"><img src="image/skills/javascript.svg" alt="" width="18" height="18" loading="lazy">JavaScript</li>
+                    <li class="resume-skills__item"><img src="image/skills/html5.svg" alt="" width="18" height="18" loading="lazy">HTML</li>
+                    <li class="resume-skills__item"><img src="image/skills/css3.svg" alt="" width="18" height="18" loading="lazy">CSS</li>
+                    <li class="resume-skills__item"><img src="image/skills/react.svg" alt="" width="18" height="18" loading="lazy">React.js</li>
+                    <li class="resume-skills__item"><img src="image/skills/nodejs.svg" alt="" width="18" height="18" loading="lazy">Node.js</li>
+                    <li class="resume-skills__item"><img src="image/skills/mongodb.svg" alt="" width="18" height="18" loading="lazy">MongoDB</li>
+                    <li class="resume-skills__item"><img src="image/skills/mysql.svg" alt="" width="18" height="18" loading="lazy">MySQL</li>
+                    <li class="resume-skills__item"><img src="image/skills/firebase.svg" alt="" width="18" height="18" loading="lazy">Firebase</li>
+                </ul>
+            </section>
 
-                    // Download button logic
-                    const downloadBtn = toast.querySelector('#toastDownloadBtn');
-                    downloadBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const downloadLink = document.createElement('a');
-                        downloadLink.href = 'RESUME.pdf';
-                        downloadLink.download = 'Lokesh_M_Resume.pdf';
-                        document.body.appendChild(downloadLink);
-                        downloadLink.click();
-                        document.body.removeChild(downloadLink);
-                        dismissToast();
-                    });
-                    
-                    // Handle click on toast to show choices
-                    toast.addEventListener('click', (e) => {
-                        if (e.target.closest('#closeToastBtn') || e.target.closest('.toast-choice-btn')) {
-                            return;
-                        }
-                        clearTimeout(autoDismissTimeout);
-                        showChoices();
-                    });
-                } else {
-                    toast.classList.add('show');
-                }
-                
-                function showChoices() {
-                    const choices = toast.querySelector('#toastChoices');
-                    const subText = toast.querySelector('.resume-toast-sub');
-                    if (choices && choices.style.display === 'none') {
-                        choices.style.display = 'flex';
-                        if (subText) {
-                            subText.innerHTML = 'Select an action to proceed:';
-                        }
-                    }
-                }
-                
-                function dismissToast() {
-                    clearTimeout(autoDismissTimeout);
-                    toast.classList.remove('show');
-                    setTimeout(() => {
-                        toast.remove();
-                    }, 500);
-                }
-                
-                if (immediateChoices) {
-                    clearTimeout(autoDismissTimeout);
-                    showChoices();
-                } else {
-                    clearTimeout(autoDismissTimeout);
-                    autoDismissTimeout = setTimeout(() => {
-                        dismissToast();
-                    }, 20000);
-                }
-            }
-            
-            // Auto popup after 2 seconds
-            setTimeout(() => {
-                showChoiceToast(false);
-            }, 2000);
-            
-            // Intercept floating download button click to show the choices
-            if (mainDownloadBtn) {
-                mainDownloadBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    showChoiceToast(true);
-                });
-            }
-        });
-    </script>
+            <!-- Experience -->
+            <section class="resume-section" aria-labelledby="res-exp">
+                <h2 class="resume-section__title" id="res-exp">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-briefcase"></use></svg>
+                    Experience
+                </h2>
+                <ul class="resume-entries" role="list">
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">AI &amp; Machine Learning Intern</h3>
+                                <time class="resume-entry__date">May 2026 – June 2026</time>
+                            </div>
+                            <p class="resume-entry__org">Tata Centre for AI &amp; ML, NIT Tiruchirappalli (TCS Foundation)</p>
+                            <ul class="resume-entry__list">
+                                <li>Built AI-driven agriculture solutions leveraging Machine Learning, LLMs, and
+                                    Generative AI; optimized LLM prompt pipelines reducing advisory response time by
+                                    40%.</li>
+                                <li>Delivered 3 production-ready features for AI Agro Assistant supporting smart farming
+                                    and agricultural decision-making within a 4-week internship cycle.</li>
+                            </ul>
+                        </article>
+                    </li>
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">Web Development Intern</h3>
+                                <time class="resume-entry__date">June 2025 - August 2025</time>
+                            </div>
+                            <p class="resume-entry__org">Codetech IT Solutions, Hyderabad, Telangana</p>
+                            <ul class="resume-entry__list">
+                                <li>Built responsive and dynamic web applications using HTML, CSS, and JavaScript,
+                                    improving user experience.</li>
+                                <li>Designed and implemented scalable features and collaborated in Agile sprints using
+                                    Git version control.</li>
+                            </ul>
+                        </article>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Achievements -->
+            <section class="resume-section" aria-labelledby="res-ach">
+                <h2 class="resume-section__title" id="res-ach">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-trophy"></use></svg>
+                    Achievements
+                </h2>
+                <ul class="resume-entries" role="list">
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">First Prize – AI for ALL Ideathon (NIT Trichy) 2026</h3>
+                                <time class="resume-entry__date">February 2026</time>
+                            </div>
+                            <p class="resume-entry__org">National Level, in collaboration with TCS Foundation</p>
+                            <ul class="resume-entry__list">
+                                <li>Won First Prize for developing an AI-driven solution addressing real-world
+                                    agricultural challenges, competing against participants from top engineering
+                                    institutions across India.</li>
+                            </ul>
+                        </article>
+                    </li>
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">International Client Delivery – PropCare NW, UK</h3>
+                                <time class="resume-entry__date">2026</time>
+                            </div>
+                            <p class="resume-entry__org">Freelance / Independent Project</p>
+                            <ul class="resume-entry__list">
+                                <li>Delivered a ₹40,000 complete digital growth package — Website Design, Custom Domain,
+                                    Technical SEO, Google Ads Management &amp; Lead Generation — for a UK-based property
+                                    maintenance company (propcarenw.co.uk), growing their online presence from zero to
+                                    live with measurable lead generation results.</li>
+                            </ul>
+                        </article>
+                    </li>
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">Organizer &amp; Host – FutureAI Global Hackathon</h3>
+                                <time class="resume-entry__date">2026</time>
+                            </div>
+                            <p class="resume-entry__org">futureai.lokeshloki.in (Conducted on DevPost)</p>
+                            <ul class="resume-entry__list">
+                                <li>Organized and hosted a global-level hackathon with 350+ participants and 20+
+                                    industry judges from Google, Amazon, Meta, IBM, AWS, Netflix, Deloitte &amp;
+                                    Visa.</li>
+                            </ul>
+                        </article>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Projects -->
+            <section class="resume-section" aria-labelledby="res-projects">
+                <h2 class="resume-section__title" id="res-projects">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-layers"></use></svg>
+                    Projects
+                </h2>
+                <ul class="resume-projects" role="list">
+                    <li class="resume-project">
+                        <article>
+                            <div class="resume-project__head">
+                                <h3 class="resume-project__title">AI AGRO-ASSISTANT</h3>
+                                <div class="cluster">
+                                    <span class="chip chip--violet">AI</span>
+                                    <span class="chip chip--accent">Web App</span>
+                                </div>
+                            </div>
+                            <p class="resume-summary">
+                                Developed an AI-powered Agriculture Assistant web app with real-time weather
+                                forecasting, crop disease detection, AI crop planning, market price tracking, and an
+                                integrated buy/sell platform for farmers.
+                            </p>
+                        </article>
+                    </li>
+                    <li class="resume-project">
+                        <article>
+                            <div class="resume-project__head">
+                                <h3 class="resume-project__title">SV Academy (Quiz)</h3>
+                                <div class="cluster">
+                                    <span class="chip chip--accent">EdTech</span>
+                                    <span class="chip">Platform</span>
+                                </div>
+                            </div>
+                            <p class="resume-summary">
+                                Developed a comprehensive web-based academic management platform with Admin/student
+                                dashboards, online assessments, performance analytics, and leaderboards. Enabled bulk
+                                data handling, detailed reporting, and real-time student engagement in live sessions.
+                            </p>
+                        </article>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Education -->
+            <section class="resume-section" aria-labelledby="res-edu">
+                <h2 class="resume-section__title" id="res-edu">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-graduation-cap"></use></svg>
+                    Education
+                </h2>
+                <ul class="resume-entries" role="list">
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">B.TECH - Artificial Intelligence &amp; Data Science</h3>
+                                <time class="resume-entry__date">2023 - 2027</time>
+                            </div>
+                            <p class="resume-entry__org">Shree Venkateshwara Hi-Tech Engineering College</p>
+                            <p class="resume-entry__note">CGPA: 8.26/10</p>
+                        </article>
+                    </li>
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">Higher Secondary Certificate</h3>
+                                <time class="resume-entry__date">2022 - 2023</time>
+                            </div>
+                            <p class="resume-entry__org">Sri Saraswathi Vidyalaya Matric Hr. Sec. School</p>
+                            <p class="resume-entry__note">Percentage: 62/100</p>
+                        </article>
+                    </li>
+                    <li class="resume-entry">
+                        <article>
+                            <div class="resume-entry__head">
+                                <h3 class="resume-entry__title">Secondary School Leaving Certificate</h3>
+                                <time class="resume-entry__date">2020 - 2021</time>
+                            </div>
+                            <p class="resume-entry__org">Sri Saraswathi Vidyalaya Matric Hr. Sec. School</p>
+                        </article>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Hackathons & Certifications -->
+            <section class="resume-section" aria-labelledby="res-certs">
+                <h2 class="resume-section__title" id="res-certs">
+                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-award"></use></svg>
+                    Hackathons &amp; Certifications
+                </h2>
+                <ul class="resume-certs">
+                    <li><strong>First Prize – AI for ALL Ideathon(NIT) 2026</strong>: Developed an AI-driven solution
+                        for real-world agricultural challenges (NIT Trichy)</li>
+                    <li><strong>National Level Hackathon Participant</strong>: E-Commerce stream at Shree Devi Institute
+                        of Technology, Bangalore.</li>
+                    <li><strong>Oracle Certified</strong>: Oracle APEX Cloud Developer, AI Association Foundation, AI
+                        Agent Studio.</li>
+                    <li><strong>National Level Hackathon Participant</strong>: Chatbot for farm2bag at Kongu Engineering
+                        College, Erode.</li>
+                    <li><strong>National Level Project Competition 2K25</strong>: AI-AGRO ASSISTANT At Velammal
+                        Institute of Technology, Chennai.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <button class="icon-btn to-top" type="button" aria-label="Back to top">
+        <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-arrow-up"></use></svg>
+    </button>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
-
 
 </html>

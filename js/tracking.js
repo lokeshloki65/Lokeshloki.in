@@ -1,208 +1,167 @@
-import { db, analytics } from "./firebase-config.js";
-import { doc, setDoc, updateDoc, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+// Visitor analytics → Firestore (read by admin/index.html "Overview" & "Visitors" tabs).
+// Loaded lazily by js/main.js after first interaction or once the page is idle, so it
+// never blocks rendering. Every network call is guarded: with an ad-blocker or offline,
+// tracking silently stops (no console errors, no retry storms).
+//
+// Data schema is unchanged from v1 so historical admin data stays compatible:
+//   analytics/visitors/list/{visitorId} { visitorId, ip, country, city, device, os, browser,
+//       renderer, lat, lon, screen, lastActive, online, firstVisit?, pageTimes.<sectionId> }
+//   analytics/stats  { totalVisitors }
+//   analytics/pages  { <sectionId>: seconds, <sectionId>_views: count }
+import { db } from "./firebase-config.js";
+import {
+  doc, setDoc, updateDoc, serverTimestamp, increment
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// --- Utility: Generate UUID ---
-function generateUUID() {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
+const HEARTBEAT_MS = 10000;
+let visitorRef = null;
+let disabled = false;
+let heartbeat = null;
+
+function store(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, value);
+  } catch (e) { /* storage blocked */ }
+  return null;
+}
+
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+function systemInfo() {
+  const ua = navigator.userAgent;
+  let os = "Unknown OS";
+  let device = "Desktop";
+  if (ua.includes("Win")) os = "Windows";
+  if (ua.includes("Mac")) os = "MacOS";
+  if (ua.includes("Linux")) os = "Linux";
+  if (ua.includes("Android")) { os = "Android"; device = "Mobile"; }
+  if (ua.includes("like Mac")) { os = "iOS"; device = "Mobile"; }
+  if (os === "Windows") {
+    if (/Windows NT 10.0/.test(ua)) os = "Windows 10/11";
+    else if (/Windows NT 6.3/.test(ua)) os = "Windows 8.1";
+    else if (/Windows NT 6.2/.test(ua)) os = "Windows 8";
+    else if (/Windows NT 6.1/.test(ua)) os = "Windows 7";
+  }
+  let browser = "Unknown";
+  if (ua.includes("Firefox")) browser = "Firefox";
+  else if (ua.includes("SamsungBrowser")) browser = "Samsung Internet";
+  else if (ua.includes("Opera") || ua.includes("OPR")) browser = "Opera";
+  else if (ua.includes("Edg")) browser = "Edge";
+  else if (ua.includes("Chrome")) browser = "Chrome";
+  else if (ua.includes("Safari")) browser = "Safari";
+  return { os, device, browser };
+}
+
+async function ipInfo() {
+  const controller = "AbortController" in window ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+  try {
+    const res = await fetch("https://ipapi.co/json/", controller ? { signal: controller.signal } : {});
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json();
+  } catch (e) {
+    return {};
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/** Fire-and-forget write; disables tracking on the first permission/network failure. */
+function write(promiseFactory) {
+  if (disabled || !visitorRef) return Promise.resolve();
+  return promiseFactory().catch((err) => {
+    disabled = true;
+    if (heartbeat) clearInterval(heartbeat);
+    console.debug("[portfolio] tracking disabled:", err && (err.code || err.message));
+  });
+}
+
+function trackSections() {
+  if (!("IntersectionObserver" in window)) return;
+  let current = "home";
+  let since = Date.now();
+  const flush = () => {
+    const seconds = (Date.now() - since) / 1000;
+    since = Date.now();
+    if (seconds < 1 || disabled) return;
+    const section = current;
+    write(() => updateDoc(visitorRef, { [`pageTimes.${section}`]: increment(seconds) }));
+    const pagesRef = doc(db, "analytics", "pages");
+    updateDoc(pagesRef, { [section]: increment(seconds), [`${section}_views`]: increment(1) })
+      .catch((e) => (e && e.code === "not-found"
+        ? setDoc(pagesRef, { [section]: seconds, [`${section}_views`]: 1 }).catch(() => { })
+        : null));
+  };
+  // A section is "current" while it crosses the vertical centre of the viewport
+  // (works for sections taller than the screen, unlike a 50% threshold).
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && entry.target.id && entry.target.id !== current) {
+        flush();
+        current = entry.target.id;
+      }
     });
+  }, { rootMargin: "-50% 0px -50% 0px" });
+  document.querySelectorAll("main section[id]").forEach((s) => io.observe(s));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 }
 
-// --- 1. Visitor Identification ---
-let visitorId = localStorage.getItem('visitorId');
-if (!visitorId) {
-    visitorId = generateUUID();
-    localStorage.setItem('visitorId', visitorId);
-}
+let started = false;
+export async function startTracking() {
+  if (started || !db) return;
+  started = true;
 
-// --- 2. Advanced Device & OS Detection ---
-const getSystemInfo = () => {
-    const ua = navigator.userAgent;
-    let os = "Unknown OS";
-    let device = "Desktop";
+  let visitorId = store("visitorId");
+  if (!visitorId) { visitorId = uuid(); store("visitorId", visitorId); }
+  visitorRef = doc(db, "analytics", "visitors", "list", visitorId);
 
-    // OS Detection
-    if (ua.indexOf("Win") !== -1) os = "Windows";
-    if (ua.indexOf("Mac") !== -1) os = "MacOS";
-    if (ua.indexOf("Linux") !== -1) os = "Linux";
-    if (ua.indexOf("Android") !== -1) { os = "Android"; device = "Mobile"; }
-    if (ua.indexOf("like Mac") !== -1) { os = "iOS"; device = "Mobile"; }
+  const [geo, sys] = [await ipInfo(), systemInfo()];
+  const data = {
+    visitorId,
+    ip: geo.ip || "Unknown",
+    country: geo.country_name || "Unknown",
+    city: geo.city || "Unknown",
+    device: sys.device,
+    os: sys.os,
+    browser: sys.browser,
+    renderer: "Unknown",
+    lat: geo.latitude || 0,
+    lon: geo.longitude || 0,
+    screen: `${window.screen.width}x${window.screen.height}`,
+    lastActive: serverTimestamp(),
+    online: true
+  };
+  if (!store("visitedBefore")) {
+    data.firstVisit = serverTimestamp();
+    store("visitedBefore", "true");
+  }
 
-    // Windows Version Check
-    if (os === "Windows") {
-        if (/Windows NT 10.0/.test(ua)) os = "Windows 10/11";
-        if (/Windows NT 6.3/.test(ua)) os = "Windows 8.1";
-        if (/Windows NT 6.2/.test(ua)) os = "Windows 8";
-        if (/Windows NT 6.1/.test(ua)) os = "Windows 7";
+  await write(() => setDoc(visitorRef, data, { merge: true }));
+  if (disabled) return;
+
+  const statsRef = doc(db, "analytics", "stats");
+  updateDoc(statsRef, { totalVisitors: increment(1) })
+    .catch((e) => (e && e.code === "not-found" ? setDoc(statsRef, { totalVisitors: 1 }).catch(() => { }) : null));
+
+  heartbeat = setInterval(() => {
+    if (document.visibilityState === "visible") {
+      write(() => updateDoc(visitorRef, { lastActive: serverTimestamp(), online: true }));
     }
+  }, HEARTBEAT_MS);
 
-    // Browser Detection
-    let browser = "Unknown";
-    if (ua.indexOf("Firefox") > -1) browser = "Firefox";
-    else if (ua.indexOf("SamsungBrowser") > -1) browser = "Samsung Internet";
-    else if (ua.indexOf("Opera") > -1 || ua.indexOf("OPR") > -1) browser = "Opera";
-    else if (ua.indexOf("Trident") > -1) browser = "Internet Explorer";
-    else if (ua.indexOf("Edge") > -1) browser = "Edge";
-    else if (ua.indexOf("Chrome") > -1) browser = "Chrome";
-    else if (ua.indexOf("Safari") > -1) browser = "Safari";
+  const setOffline = () => write(() => updateDoc(visitorRef, { online: false, lastActive: serverTimestamp() }));
+  window.addEventListener("pagehide", setOffline);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") setOffline();
+    else write(() => updateDoc(visitorRef, { online: true, lastActive: serverTimestamp() }));
+  });
 
-    return { os, device, browser };
-    // GPU/Renderer Detection (to guess model like 'iPhone 13' vs 'iPhone 11' if possible, mostly just 'Apple GPU')
-    let renderer = "Unknown GPU";
-    try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (gl) {
-            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-            if (debugInfo) {
-                renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
-            }
-        }
-    } catch (e) { }
-
-    return { os, device, browser, renderer };
-};
-
-// --- 3. Geo Location (Free API) ---
-async function getIpInfo() {
-    try {
-        const response = await fetch('https://ipapi.co/json/');
-        return await response.json(); // Returns { ip, city, region, country_name, latitude, longitude, org }
-    } catch (e) {
-        console.warn("Failed to fetch IP info", e);
-        return { country_name: 'Unknown', city: 'Unknown', ip: 'Unknown', latitude: 0, longitude: 0 };
-    }
+  trackSections();
 }
-
-// --- 4. Main Tracking Function ---
-async function initTracking() {
-    const ipInfo = await getIpInfo();
-    const sysInfo = getSystemInfo();
-    const screenRes = `${window.screen.width}x${window.screen.height}`;
-
-    const visitorRef = doc(db, "analytics", "visitors", "list", visitorId);
-
-    // Initial Visitor Log
-    const visitorData = {
-        visitorId: visitorId,
-        ip: ipInfo.ip || 'Unknown',
-        country: ipInfo.country_name || 'Unknown',
-        city: ipInfo.city || 'Unknown',
-        device: sysInfo.device,
-        os: sysInfo.os,
-        browser: sysInfo.browser,
-        renderer: sysInfo.renderer || 'Unknown',
-        lat: ipInfo.latitude || 0,
-        lon: ipInfo.longitude || 0,
-        screen: screenRes,
-        lastActive: serverTimestamp(),
-        online: true,
-        // Using setDoc with merge: true to avoid overwriting "firstVisit" if it exists
-    };
-
-    // We only set firstVisit if it's a new document/first time
-    // But since we can't easily check 'exists' without a read (which saves quota), 
-    // we'll just set it. If we want to be strict about "First Visit Time", we can use a local flag.
-    if (!localStorage.getItem('visitedBefore')) {
-        visitorData.firstVisit = serverTimestamp();
-        localStorage.setItem('visitedBefore', 'true');
-    }
-
-    try {
-        await setDoc(visitorRef, visitorData, { merge: true });
-        // Update stats aggregate
-        const statsRef = doc(db, "analytics", "stats");
-        await updateDoc(statsRef, {
-            totalVisitors: increment(1)
-        }).catch(async (err) => {
-            // If stats doc doesn't exist, create it
-            if (err.code === 'not-found') await setDoc(statsRef, { totalVisitors: 1 });
-        });
-
-        console.log("Visitor tracked:", visitorId);
-    } catch (e) {
-        console.error("Tracking Error:", e);
-    }
-
-    // --- Heartbeat for "Online" Status (Every 30s) ---
-    setInterval(() => {
-        updateDoc(visitorRef, {
-            lastActive: serverTimestamp(),
-            online: true
-        });
-    }, 30000);
-
-    // Cleanup on close
-    window.addEventListener('beforeunload', () => {
-        // Beacon API is better for close events as they might not finish async calls
-        const data = new Blob([JSON.stringify({ online: false })], { type: 'application/json' });
-        navigator.sendBeacon('/api/close-tracking', data); // Note: pure Client-side Firestore can't easily use Beacon API directly to Firestore URL. 
-        // We will try a best-effort update
-        updateDoc(visitorRef, { online: false });
-    });
-}
-
-// --- 5. Page Time Tracking (Section based) ---
-function initPageTimeTracking() {
-    let currentSection = 'home';
-    let sectionStartTime = Date.now();
-
-    // Observer for sections
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
-                const newSection = entry.target.id;
-                if (newSection !== currentSection) {
-                    // Log time for previous section
-                    const timeSpent = (Date.now() - sectionStartTime) / 1000; // seconds
-                    logPageTime(currentSection, timeSpent);
-
-                    // Reset
-                    currentSection = newSection;
-                    sectionStartTime = Date.now();
-                }
-            }
-        });
-    }, { threshold: 0.5 });
-
-    document.querySelectorAll('section').forEach(section => {
-        observer.observe(section);
-    });
-}
-
-async function logPageTime(pageName, seconds) {
-    if (seconds < 1) return; // Ignore quick scrolls
-    const visitorRef = doc(db, "analytics", "visitors", "list", visitorId);
-
-    try {
-        // Store page views as an object map in the visitor doc: pages: { home: 120, about: 50 }
-        // Note: Firestore field paths with variables need specific handling or aggregation
-        // Simpler approach: update a dedicated subcollection or just an array of logs
-
-        // For this requirement: "Time stayed on each page" - let's Aggregate in the visitor doc
-        // We need to read first to increment locally or use map updates (dot notation)
-
-        const updateField = `pageTimes.${pageName}`;
-        await updateDoc(visitorRef, {
-            [updateField]: increment(seconds)
-        });
-
-        // Also update global aggregate for that page
-        const globalPageRef = doc(db, "analytics", "pages");
-        await updateDoc(globalPageRef, {
-            [pageName]: increment(seconds),
-            [`${pageName}_views`]: increment(1)
-        }).catch(async (e) => {
-            if (e.code === 'not-found') await setDoc(globalPageRef, { [pageName]: seconds, [`${pageName}_views`]: 1 });
-        });
-
-    } catch (e) {
-        console.error("Page Log Error", e);
-    }
-}
-
-// Start
-initTracking();
-// Wait for DOM
-document.addEventListener('DOMContentLoaded', initPageTimeTracking);
