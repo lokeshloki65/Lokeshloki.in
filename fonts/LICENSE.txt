@@ -1,0 +1,19 @@
+Fonts in this directory
+=======================
+
+inter-var-latin.woff2
+  Inter (variable, wght 100-900, latin subset, normal style)
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  License: SIL Open Font License, Version 1.1
+  Source: https://github.com/rsms/inter
+  Packaged via @fontsource-variable/inter v5.3.0 (https://fontsource.org/fonts/inter)
+
+space-grotesk-var-latin.woff2
+  Space Grotesk (variable, wght 300-700, latin subset, normal style)
+  Copyright (c) 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+  License: SIL Open Font License, Version 1.1
+  Source: https://github.com/floriankarsten/space-grotesk
+  Packaged via @fontsource-variable/space-grotesk v5.3.0 (https://fontsource.org/fonts/space-grotesk)
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1.
+Full license text: https://openfontlicense.org/open-font-license-official-text/
