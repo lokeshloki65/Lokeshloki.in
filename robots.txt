@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /review/
+
+Sitemap: https://www.lokeshloki.in/sitemap.xml
