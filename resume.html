@@ -10,8 +10,8 @@
     <meta name="author" content="Lokesh M">
     <link rel="canonical" href="https://www.lokeshloki.in/resume.html">
 
-    <!-- Theme bootstrap: runs before CSS paints so there is no flash of the wrong theme. -->
-    <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+    <!-- Theme bootstrap: always defaults to dark mode; switches to light only when toggled by the visitor. -->
+    <script>(function(){var d=document.documentElement,t='dark';d.classList.add('js');try{if(localStorage.getItem('theme')==='light')t='light'}catch(e){}d.setAttribute('data-theme',t)})();</script>
 
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">

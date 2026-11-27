@@ -112,11 +112,11 @@ function renderSkills(snapshot) {
     const s = d.data();
     if (!s || !s.name) return;
     added++;
-    grid.appendChild(el("li", { class: "skill", "data-category": "other", "data-source": "cms" }, [
-      el("span", { class: "skill__icon", "aria-hidden": "true" }, [icon("code")]),
-      el("span", null, [
-        s.name,
-        s.level ? el("span", { class: "sr-only", text: ` — ${s.level}` }) : null
+    grid.appendChild(el("li", { class: "card spotlight skill", "data-category": "other", "data-source": "cms" }, [
+      el("span", { class: "skill__pedestal skill__icon", "aria-hidden": "true" }, [icon("code")]),
+      el("span", { class: "skill__info" }, [
+        el("span", { class: "skill__name", text: s.name }),
+        el("span", { class: "skill__cat", text: s.level || "Skill" })
       ])
     ]));
   });
@@ -138,10 +138,10 @@ function renderProjects(snapshot) {
     const links = [];
     if (live) links.push(el("a", { class: "btn btn--sm btn--primary", href: live, target: "_blank", rel: "noopener noreferrer" },
       [icon("external-link"), "Live Demo", el("span", { class: "sr-only", text: ` of ${p.title} (opens in a new tab)` })]));
-    if (gh) links.push(el("a", { class: "btn btn--sm", href: gh, target: "_blank", rel: "noopener noreferrer" },
+    if (gh) links.push(el("a", { class: "btn btn--sm btn--surface", href: gh, target: "_blank", rel: "noopener noreferrer" },
       [icon("github", "icon--fill"), "GitHub", el("span", { class: "sr-only", text: `: ${p.title} (opens in a new tab)` })]));
     grid.appendChild(el("li", { class: "project", "data-category": "other", "data-source": "cms" }, [
-      el("article", { class: "card card--interactive project__card" }, [
+      el("article", { class: "card spotlight card--interactive project__card" }, [
         img && !/via\.placeholder\.com/.test(img)
           ? el("div", { class: "project__media" }, [
             el("img", { src: img, alt: `${p.title} preview`, width: "480", height: "300", loading: "lazy", decoding: "async" })
@@ -167,12 +167,12 @@ function renderCertificates(snapshot) {
     const img = safeUrl(c && c.img);
     if (!c || !c.title || !img || /via\.placeholder\.com/.test(img)) return;
     grid.appendChild(el("li", {
-      class: "cert", "data-cert": true, "data-source": "cms",
+      class: "card spotlight cert", "data-cert": true, "data-source": "cms",
       "data-title": c.title, "data-issuer": c.issuer || "", "data-full": img
     }, [
       el("button", { class: "cert__thumb", type: "button", "aria-label": `View certificate: ${c.title}` }, [
         el("img", { src: img, alt: "", width: "480", height: "360", loading: "lazy", decoding: "async" }),
-        el("span", { class: "cert__zoom", "aria-hidden": "true" }, [icon("zoom-in")])
+        el("span", { class: "cert__overlay", "aria-hidden": "true" }, [icon("zoom-in"), " Inspect"])
       ]),
       el("div", { class: "cert__info" }, [
         el("h3", { class: "cert__title", text: c.title }),

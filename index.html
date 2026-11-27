@@ -4,18 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Lokesh M — AI &amp; Full-Stack Developer | Portfolio</title>
+    <title>Lokesh M — AI &amp; Full-Stack Developer</title>
     <meta name="description"
         content="Lokesh M is an AI &amp; Full-Stack Developer from Vellore, India — B.Tech AI &amp; Data Science student, NIT Trichy AI/ML intern and AI for ALL Ideathon 2026 winner building LLM, RAG and web applications.">
     <meta name="author" content="Lokesh M">
     <link rel="canonical" href="https://www.lokeshloki.in/">
 
-    <!-- Theme bootstrap: runs before CSS paints so there is no flash of the wrong theme. -->
-    <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+    <!-- Theme bootstrap: always defaults to dark mode; switches to light only when toggled by the visitor. -->
+    <script>(function(){var d=document.documentElement,t='dark';d.classList.add('js');try{if(localStorage.getItem('theme')==='light')t='light'}catch(e){}d.setAttribute('data-theme',t)})();</script>
 
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#030612">
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website">
@@ -45,8 +44,8 @@
     <!-- Critical resources -->
     <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/main.min.css?v=2.0.0">
-    <script src="js/main.min.js?v=2.0.0" defer></script>
+    <link rel="stylesheet" href="css/main.min.css?v=2.2.0">
+    <script src="js/main.min.js?v=2.2.0" defer></script>
 
     <!-- Structured data -->
     <script type="application/ld+json">
@@ -69,6 +68,14 @@
 </head>
 
 <body>
+    <!-- Full-page Deep-Space Galaxy Backdrop (spiral galaxy, Milky Way dust, twinkling stars, comets) -->
+    <div class="cosmos-backdrop" aria-hidden="true">
+        <canvas class="cosmos-canvas" id="galaxy-canvas"></canvas>
+    </div>
+
+    <!-- Subtle starlight pointer aura (desktop pointer:fine only) -->
+    <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
 
@@ -76,13 +83,18 @@
     <header class="site-header" id="top">
         <div class="container site-header__inner">
             <a href="#home" class="brand">
-                <picture>
-                    <source type="image/webp" srcset="image/optimized/logo-64.webp 1x, image/optimized/logo-128.webp 2x">
-                    <img class="brand__logo" src="image/optimized/logo-64.png" alt="" width="36" height="37">
-                </picture>
-                <span>
-                    <span class="brand__name">Lokesh<span>.M</span></span>
-                    <span class="brand__role">AI Engineer</span>
+                <span class="brand__emblem" aria-hidden="true">
+                    <picture>
+                        <source type="image/webp" srcset="image/optimized/logo-128.webp 1x, image/optimized/logo-128.webp 2x">
+                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="50" height="51">
+                    </picture>
+                </span>
+                <span class="brand__meta">
+                    <span class="brand__name">Lokesh<span class="brand__ext">.M</span></span>
+                    <span class="brand__role">
+                        <span class="brand__dot" aria-hidden="true"></span>
+                        AI Engineer
+                    </span>
                 </span>
                 <span class="sr-only"> — back to top</span>
             </a>
@@ -95,12 +107,13 @@
                     <li><a class="nav__link" href="#skill">Skills</a></li>
                     <li><a class="nav__link" href="#projects">Projects</a></li>
                     <li><a class="nav__link" href="#certifications">Certifications</a></li>
+                    <li><a class="nav__link" href="#services">Services</a></li>
                     <li><a class="nav__link" href="#contact">Contact</a></li>
                 </ul>
             </nav>
 
             <div class="header-actions">
-                <a class="btn btn--primary btn--sm header-actions__resume" href="RESUME.pdf"
+                <a class="btn btn--primary btn--sm header-actions__resume magnetic" href="RESUME.pdf"
                     download="Lokesh_M_Resume.pdf">
                     <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
                     Resume
@@ -127,7 +140,6 @@
                 <li><a class="mobile-menu__link" href="#projects">Projects</a></li>
                 <li><a class="mobile-menu__link" href="#certifications">Certifications</a></li>
                 <li><a class="mobile-menu__link" href="#services">Services</a></li>
-                <li><a class="mobile-menu__link" href="#reviews">Reviews</a></li>
                 <li><a class="mobile-menu__link" href="#contact">Contact</a></li>
             </ul>
             <div class="mobile-menu__actions">
@@ -146,26 +158,34 @@
     <main id="main">
         <!-- ===================== HERO ===================== -->
         <section class="hero" id="home" aria-labelledby="hero-title">
-            <div class="hero__bg" aria-hidden="true"></div>
+            <div class="hero__grid-bg" aria-hidden="true"></div>
             <div class="container hero__inner">
                 <div class="hero__content">
-                    <p class="hero__status">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        Open to new projects &amp; opportunities
-                    </p>
+                    <div class="hero__badges">
+                        <p class="hero__status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            Available for opportunities
+                        </p>
+                        <p class="hero__loc">
+                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-map-pin"></use></svg>
+                            Vellore, India
+                        </p>
+                    </div>
 
                     <h1 class="hero__title" id="hero-title">
                         <span class="hero__greeting">Hello, I'm</span>
-                        <span class="hero__name text-gradient" data-cms="home-title">Lokesh M</span>
+                        <span class="hero__name text-stellar" data-cms="home-title">Lokesh M</span>
                     </h1>
 
                     <p class="hero__role" data-cms="home-subtitle">
                         <span class="sr-only">AI &amp; Data Science Student, Aspiring Web Developer, Python Programmer,
                             Aspiring Full Stack developer, Creative Problem Solver</span>
-                        <span class="hero__role-prompt" aria-hidden="true">&gt;</span>
-                        <span class="hero__typed" aria-hidden="true"
-                            data-roles='["AI &amp; Data Science Student","Aspiring Web Developer 💻","Python Programmer","Aspiring Full Stack developer","Creative Problem Solver"]'>AI
-                            &amp; Data Science Student</span><span class="hero__caret" aria-hidden="true"></span>
+                        <span class="hero__role-pill" aria-hidden="true">
+                            <span class="hero__role-prompt">&gt;_</span>
+                            <span class="hero__typed"
+                                data-roles='["AI &amp; Data Science Student","Aspiring Web Developer","Python Programmer","Aspiring Full Stack developer","Creative Problem Solver"]'>AI
+                                &amp; Data Science Student</span><span class="hero__caret"></span>
+                        </span>
                     </p>
 
                     <p class="hero__lede" data-cms="home-desc">
@@ -174,13 +194,13 @@
                     </p>
 
                     <div class="hero__ctas">
-                        <a class="btn btn--primary" href="#projects">
-                            View Projects
+                        <a class="btn btn--primary magnetic" href="#projects">
+                            <span>View Projects</span>
                             <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-arrow-right"></use></svg>
                         </a>
-                        <a class="btn" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
+                        <a class="btn btn--surface magnetic" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
                             <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
-                            Download Resume
+                            <span>Download Resume</span>
                         </a>
                         <a class="btn btn--ghost" href="#contact">Hire Me</a>
                     </div>
@@ -208,36 +228,66 @@
                 </div>
 
                 <div class="hero__visual">
-                    <div class="portrait">
+                    <div class="portrait" data-tilt>
+                        <div class="portrait__orbit" aria-hidden="true"></div>
+                        <div class="portrait__orbit portrait__orbit--inner" aria-hidden="true"></div>
                         <div class="portrait__frame">
+                            <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
+                            <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
+                            <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
+                            <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
                             <picture>
-                                <source type="image/avif"
-                                    srcset="image/optimized/hero-lokesh-480.avif 480w, image/optimized/hero-lokesh-720.avif 720w, image/optimized/hero-lokesh-960.avif 960w"
-                                    sizes="(min-width: 64em) 26rem, (min-width: 40em) 22rem, 78vw">
                                 <source type="image/webp"
                                     srcset="image/optimized/hero-lokesh-480.webp 480w, image/optimized/hero-lokesh-720.webp 720w, image/optimized/hero-lokesh-960.webp 960w"
-                                    sizes="(min-width: 64em) 26rem, (min-width: 40em) 22rem, 78vw">
+                                    sizes="(min-width: 64em) 25rem, (min-width: 40em) 21rem, 78vw">
                                 <img class="portrait__img" src="image/optimized/hero-lokesh-720.jpg"
                                     srcset="image/optimized/hero-lokesh-480.jpg 480w, image/optimized/hero-lokesh-720.jpg 720w, image/optimized/hero-lokesh-960.jpg 960w"
-                                    sizes="(min-width: 64em) 26rem, (min-width: 40em) 22rem, 78vw"
+                                    sizes="(min-width: 64em) 25rem, (min-width: 40em) 21rem, 78vw"
                                     alt="Portrait of Lokesh M" width="720" height="873" fetchpriority="high"
                                     decoding="async">
                             </picture>
                         </div>
+
                         <p class="portrait__badge portrait__badge--top">
-                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-trophy"></use></svg>
+                            <span class="portrait__badge-icon portrait__badge-icon--gold" aria-hidden="true">
+                                <svg class="icon"><use href="image/icons.svg#i-trophy"></use></svg>
+                            </span>
                             <span><strong>1st Prize</strong> AI for ALL Ideathon 2026</span>
                         </p>
                         <p class="portrait__badge portrait__badge--bottom">
-                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-graduation-cap"></use></svg>
+                            <span class="portrait__badge-icon" aria-hidden="true">
+                                <svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg>
+                            </span>
                             <span><strong>NIT Trichy</strong> AI &amp; ML Intern</span>
                         </p>
                     </div>
                 </div>
             </div>
+
+            <!-- Kinetic Stack Ticker -->
+            <div class="marquee" aria-hidden="true">
+                <div class="marquee__track">
+                    <span class="marquee__item"><span class="marquee__dot"></span>LLMs &amp; RAG</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Agentic AI</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Python &amp; FastAPI</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>React &amp; Flutter</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Node.js &amp; Firebase</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Google Cloud &amp; Vercel</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>NIT Trichy 1st Prize</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>UK Client Delivery</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>LLMs &amp; RAG</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Agentic AI</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Python &amp; FastAPI</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>React &amp; Flutter</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Node.js &amp; Firebase</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>Google Cloud &amp; Vercel</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>NIT Trichy 1st Prize</span>
+                    <span class="marquee__item"><span class="marquee__dot"></span>UK Client Delivery</span>
+                </div>
+            </div>
         </section>
 
-        <!-- ===================== ABOUT ===================== -->
+        <!-- ===================== ABOUT (BENTO) ===================== -->
         <section class="section about" id="about" aria-labelledby="about-title">
             <div class="container">
                 <header class="section-head">
@@ -245,12 +295,9 @@
                     <h2 class="section-title" id="about-title">About Me</h2>
                 </header>
 
-                <div class="about__grid">
-                    <figure class="about__photo" data-reveal>
+                <div class="bento-about">
+                    <figure class="card spotlight bento-about__photo" data-reveal>
                         <picture>
-                            <source type="image/avif"
-                                srcset="image/optimized/about-lokesh-480.avif 480w, image/optimized/about-lokesh-720.avif 720w, image/optimized/about-lokesh-960.avif 960w"
-                                sizes="(min-width: 64em) 24rem, (min-width: 48em) 40vw, 90vw">
                             <source type="image/webp"
                                 srcset="image/optimized/about-lokesh-480.webp 480w, image/optimized/about-lokesh-720.webp 720w, image/optimized/about-lokesh-960.webp 960w"
                                 sizes="(min-width: 64em) 24rem, (min-width: 48em) 40vw, 90vw">
@@ -260,98 +307,98 @@
                                 alt="Lokesh M, smiling, in a white shirt" width="720" height="720" loading="lazy"
                                 decoding="async">
                         </picture>
-                        <figcaption class="about__photo-caption">
+                        <figcaption class="bento-about__caption">
                             <span class="status-dot" aria-hidden="true"></span>
                             Vellore, Tamil Nadu, India
                         </figcaption>
                     </figure>
 
-                    <div class="about__body" data-reveal>
-                        <p class="chip chip--accent about__label">
-                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-user"></use></svg>
-                            AI &amp; Full-Stack Developer
-                        </p>
-                        <div class="about__text" id="about-text" data-cms="about">
-                            <p>
-                                I'm <strong>Lokesh M</strong> from <strong>Vellore</strong>, a passionate
-                                <strong>Final-year B.Tech student</strong> in <strong>AI &amp; Data Science</strong>.
-                                I've worked as an <strong>AI &amp; ML Intern at NIT Tiruchirappalli</strong> (TCS
-                                Foundation), building real-world AI agriculture solutions, and delivered a <strong>UK
-                                    client project worth ₹40,000</strong>. I also organized <strong>FutureAI Global
-                                    Hackathon</strong>, bringing together <strong>350+ participants</strong> and judges
-                                from <strong>Google, Amazon, Meta &amp; AWS</strong>. I specialize in <strong>LLMs, RAG,
-                                    Agentic AI, FastAPI &amp; React</strong> — building scalable, real-world AI
-                                applications with a strong focus on clean UI, performance, and impact.
+                    <div class="card spotlight bento-about__bio" data-reveal style="--reveal-delay: 80ms">
+                        <div class="card__body bento-about__bio-body">
+                            <p class="chip chip--accent">
+                                <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-user"></use></svg>
+                                AI &amp; Full-Stack Developer
                             </p>
-                        </div>
-
-                        <dl class="facts">
-                            <div class="facts__item">
-                                <dt>Location</dt>
-                                <dd>Vellore, Tamil Nadu, India</dd>
+                            <div class="about__text" id="about-text" data-cms="about">
+                                <p>
+                                    I'm <strong>Lokesh M</strong> from <strong>Vellore</strong>, a passionate
+                                    <strong>Final-year B.Tech student</strong> in <strong>AI &amp; Data Science</strong>.
+                                    I've worked as an <strong>AI &amp; ML Intern at NIT Tiruchirappalli</strong> (TCS
+                                    Foundation), building real-world AI agriculture solutions, and delivered a <strong>UK
+                                        client project worth ₹40,000</strong>. I also organized <strong>FutureAI Global
+                                        Hackathon</strong>, bringing together <strong>350+ participants</strong> and judges
+                                    from <strong>Google, Amazon, Meta &amp; AWS</strong>. I specialize in <strong>LLMs, RAG,
+                                        Agentic AI, FastAPI &amp; React</strong> — building scalable, real-world AI
+                                    applications with a strong focus on clean UI, performance, and impact.
+                                </p>
                             </div>
-                            <div class="facts__item">
-                                <dt>Education</dt>
-                                <dd>B.Tech, Artificial Intelligence &amp; Data Science (2023 – 2027)</dd>
+                            <div class="cluster bento-about__actions">
+                                <a class="btn btn--primary magnetic" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
+                                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
+                                    Download Resume
+                                </a>
+                                <a class="btn btn--surface" href="#contact">Let's talk</a>
                             </div>
-                            <div class="facts__item">
-                                <dt>Focus</dt>
-                                <dd>LLMs, RAG, Agentic AI, FastAPI &amp; React</dd>
-                            </div>
-                            <div class="facts__item">
-                                <dt>Availability</dt>
-                                <dd><span class="status-dot" aria-hidden="true"></span> Open to new projects &amp;
-                                    opportunities</dd>
-                            </div>
-                        </dl>
-
-                        <ul class="highlights" role="list">
-                            <li class="highlight highlight--gold">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
-                                <span><strong>NIT Trichy Intern</strong><span>AI &amp; ML – Tata Centre (TCS Foundation)</span></span>
-                            </li>
-                            <li class="highlight">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-trophy"></use></svg></span>
-                                <span><strong>NIT 1st Prize</strong><span>AI for ALL Ideathon 2026 winner</span></span>
-                            </li>
-                            <li class="highlight">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-globe"></use></svg></span>
-                                <span><strong>International Client</strong><span>UK project — ₹40K delivered</span></span>
-                            </li>
-                            <li class="highlight">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-users"></use></svg></span>
-                                <span><strong>450+ Teams</strong><span>Organizer – FutureAI Global</span></span>
-                            </li>
-                        </ul>
-
-                        <div class="cluster">
-                            <a class="btn btn--primary" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
-                                <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
-                                Download Resume
-                            </a>
-                            <a class="btn btn--ghost" href="#contact">Let's talk</a>
                         </div>
                     </div>
+
+                    <dl class="card spotlight facts bento-about__facts" data-reveal style="--reveal-delay: 140ms">
+                        <div class="facts__item">
+                            <dt>Location</dt>
+                            <dd>Vellore, Tamil Nadu, India</dd>
+                        </div>
+                        <div class="facts__item">
+                            <dt>Education</dt>
+                            <dd>B.Tech, Artificial Intelligence &amp; Data Science (2023 – 2027)</dd>
+                        </div>
+                        <div class="facts__item">
+                            <dt>Specialization</dt>
+                            <dd>LLMs, RAG, Agentic AI, FastAPI &amp; React</dd>
+                        </div>
+                        <div class="facts__item">
+                            <dt>Availability</dt>
+                            <dd><span class="status-dot" aria-hidden="true"></span> Open to new projects &amp; opportunities</dd>
+                        </div>
+                    </dl>
+
+                    <ul class="highlights bento-about__highlights" role="list" data-reveal style="--reveal-delay: 180ms">
+                        <li class="card spotlight highlight highlight--gold">
+                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
+                            <span><strong>NIT Trichy Intern</strong><span>AI &amp; ML – Tata Centre (TCS Foundation)</span></span>
+                        </li>
+                        <li class="card spotlight highlight">
+                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-trophy"></use></svg></span>
+                            <span><strong>NIT 1st Prize</strong><span>AI for ALL Ideathon 2026 winner</span></span>
+                        </li>
+                        <li class="card spotlight highlight highlight--green">
+                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-globe"></use></svg></span>
+                            <span><strong>International Client</strong><span>UK project — ₹40K delivered</span></span>
+                        </li>
+                        <li class="card spotlight highlight highlight--violet">
+                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-users"></use></svg></span>
+                            <span><strong>450+ Teams</strong><span>Organizer – FutureAI Global</span></span>
+                        </li>
+                    </ul>
                 </div>
 
                 <ul class="stats" id="tech-stats" role="list" aria-label="Key numbers">
-                    <li class="stat" data-reveal>
-                        <svg class="icon icon--lg" aria-hidden="true"><use href="image/icons.svg#i-code"></use></svg>
-                        <span class="stat__value"><span class="counter" data-target="65">65</span>+</span>
+                    <li class="card spotlight stat" data-reveal>
+                        <span class="stat__icon" aria-hidden="true"><svg class="icon icon--lg"><use href="image/icons.svg#i-code"></use></svg></span>
+                        <span class="stat__value"><span class="counter" data-target="65">65</span><span class="stat__plus">+</span></span>
                         <span class="stat__label">Projects</span>
                     </li>
-                    <li class="stat" data-reveal style="--reveal-delay: 80ms">
-                        <svg class="icon icon--lg" aria-hidden="true"><use href="image/icons.svg#i-award"></use></svg>
-                        <span class="stat__value"><span class="counter" data-target="10">10</span>+</span>
+                    <li class="card spotlight stat" data-reveal style="--reveal-delay: 70ms">
+                        <span class="stat__icon" aria-hidden="true"><svg class="icon icon--lg"><use href="image/icons.svg#i-award"></use></svg></span>
+                        <span class="stat__value"><span class="counter" data-target="10">10</span><span class="stat__plus">+</span></span>
                         <span class="stat__label">Certifications</span>
                     </li>
-                    <li class="stat" data-reveal style="--reveal-delay: 160ms">
-                        <svg class="icon icon--lg" aria-hidden="true"><use href="image/icons.svg#i-calendar"></use></svg>
-                        <span class="stat__value"><span class="counter" data-target="2">2</span>+</span>
+                    <li class="card spotlight stat" data-reveal style="--reveal-delay: 140ms">
+                        <span class="stat__icon" aria-hidden="true"><svg class="icon icon--lg"><use href="image/icons.svg#i-calendar"></use></svg></span>
+                        <span class="stat__value"><span class="counter" data-target="2">2</span><span class="stat__plus">+</span></span>
                         <span class="stat__label">Learning Years</span>
                     </li>
-                    <li class="stat" data-reveal style="--reveal-delay: 240ms">
-                        <svg class="icon icon--lg" aria-hidden="true"><use href="image/icons.svg#i-handshake"></use></svg>
+                    <li class="card spotlight stat" data-reveal style="--reveal-delay: 210ms">
+                        <span class="stat__icon" aria-hidden="true"><svg class="icon icon--lg"><use href="image/icons.svg#i-handshake"></use></svg></span>
                         <span class="stat__value"><span class="counter" id="clients-counter" data-target="2">2</span></span>
                         <span class="stat__label">Clients Served</span>
                     </li>
@@ -360,26 +407,26 @@
         </section>
 
         <!-- ===================== ACHIEVEMENTS ===================== -->
-        <section class="section section--alt achievements" id="achievements" aria-labelledby="achievements-title">
+        <section class="section section--tinted achievements" id="achievements" aria-labelledby="achievements-title">
             <div class="container">
                 <header class="section-head">
-                    <p class="eyebrow">Achievements</p>
-                    <h2 class="section-title" id="achievements-title">My Achievements</h2>
-                    <p class="section-lede">Milestones that define my journey</p>
+                    <p class="eyebrow">Milestones</p>
+                    <h2 class="section-title" id="achievements-title">Key Achievements</h2>
+                    <p class="section-lede">Milestones that define my journey.</p>
                 </header>
 
                 <div class="achievements__grid">
-                    <!-- Achievement 1: International Client (UK) -->
-                    <article class="card achievement achievement--green" data-reveal>
+                    <!-- Achievement 1 -->
+                    <article class="card spotlight achievement achievement--green" data-reveal>
                         <div class="card__body">
                             <div class="achievement__top">
                                 <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-handshake"></use></svg></span>
                                 <span class="chip chip--success">₹40K Project</span>
                             </div>
                             <ul class="cluster achievement__tags" role="list">
-                                <li class="chip">🇬🇧 UK Client</li>
+                                <li class="chip"><svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-globe"></use></svg>UK Client</li>
                                 <li class="chip chip--success">Live</li>
-                                <li class="chip chip--violet">International</li>
+                                <li class="chip">International</li>
                             </ul>
                             <h3 class="card__title">International Client Delivery — UK</h3>
                             <p class="card__text">Delivered a <strong>complete digital growth package</strong> for
@@ -400,7 +447,7 @@
                                     <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-external-link"></use></svg>
                                     Live Site<span class="sr-only"> (opens in a new tab)</span>
                                 </a>
-                                <a class="btn btn--sm"
+                                <a class="btn btn--sm btn--surface"
                                     href="https://www.linkedin.com/posts/lokesh-m-265b832b3_webdevelopment-internationalclient-websitelaunch-activity-7460903351749099520-m4qt?utm_source=share&amp;utm_medium=member_android&amp;rcm=ACoAAEt1Ua0B9GoC4-gzBel2HO2jOc4MNGmD68g"
                                     target="_blank" rel="noopener noreferrer">
                                     <svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg>
@@ -410,16 +457,16 @@
                         </div>
                     </article>
 
-                    <!-- Achievement 2: Global Hackathon Organizer -->
-                    <article class="card achievement achievement--blue" data-reveal style="--reveal-delay: 100ms">
+                    <!-- Achievement 2 -->
+                    <article class="card spotlight achievement achievement--cyan" data-reveal style="--reveal-delay: 90ms">
                         <div class="card__body">
                             <div class="achievement__top">
                                 <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-globe"></use></svg></span>
                                 <span class="chip chip--accent">Organizer</span>
                             </div>
                             <ul class="cluster achievement__tags" role="list">
-                                <li class="chip">🌍 Global Level</li>
-                                <li class="chip chip--violet">Organization</li>
+                                <li class="chip"><svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-globe"></use></svg>Global Level</li>
+                                <li class="chip">Organization</li>
                             </ul>
                             <h3 class="card__title">Global Hackathon Organizer</h3>
                             <p class="card__text">Served as <strong>Manager</strong> at a prestigious global-level
@@ -442,19 +489,19 @@
                         </div>
                     </article>
 
-                    <!-- Achievement 3: NIT National Ideathon -->
-                    <article class="card achievement achievement--gold" data-reveal style="--reveal-delay: 200ms">
+                    <!-- Achievement 3 -->
+                    <article class="card spotlight achievement achievement--gold" data-reveal style="--reveal-delay: 180ms">
                         <div class="card__body">
                             <div class="achievement__top">
                                 <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-trophy"></use></svg></span>
-                                <span class="chip chip--warning">🥇 1st Prize</span>
+                                <span class="chip chip--warning"><svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-award"></use></svg>1st Prize</span>
                             </div>
                             <ul class="cluster achievement__tags" role="list">
-                                <li class="chip">🇮🇳 National Level</li>
+                                <li class="chip">National Level</li>
                                 <li class="chip chip--warning">NIT College</li>
                             </ul>
-                            <h3 class="card__title">National Ideathon — First Place 🏆</h3>
-                            <p class="card__text">Won <strong>First Prize 🥇</strong> at a <strong>National Level
+                            <h3 class="card__title">National Ideathon — First Place</h3>
+                            <p class="card__text">Won <strong>First Prize</strong> at a <strong>National Level
                                     One-Day Ideathon</strong> conducted at NIT College in collaboration with TCS
                                 Foundation. Presented an innovative <strong>Smart Agriculture</strong> solution that
                                 outperformed participants from top engineering institutions across India.</p>
@@ -467,7 +514,7 @@
                                 </span>
                             </button>
                             <div class="cluster achievement__links">
-                                <a class="btn btn--sm"
+                                <a class="btn btn--sm btn--surface"
                                     href="https://www.linkedin.com/feed/update/urn:li:activity:7424759789999575040/"
                                     target="_blank" rel="noopener noreferrer">
                                     <svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg>
@@ -482,16 +529,17 @@
 
         <!-- ===================== EXPERIENCE & EDUCATION ===================== -->
         <section class="section timeline-section" id="timeline-section" aria-labelledby="timeline-title">
-            <div class="container container--narrow">
+            <div class="container">
                 <header class="section-head section-head--center">
-                    <p class="eyebrow">Journey</p>
+                    <p class="eyebrow">Background</p>
                     <h2 class="section-title" id="timeline-title">Experience &amp; Education</h2>
+                    <p class="section-lede">Applied AI research, web engineering internships, and academic track record.</p>
                 </header>
 
                 <ol class="timeline" role="list" id="timeline-container">
-                    <li class="timeline__item" data-reveal>
+                    <li class="timeline__item timeline__item--active" data-reveal="left">
                         <span class="timeline__marker" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-briefcase"></use></svg></span>
-                        <article class="card timeline__card">
+                        <article class="card spotlight timeline__card">
                             <div class="card__body">
                                 <p class="timeline__meta"><span class="chip chip--accent">Experience</span> <time>MAY 2026 – Present</time></p>
                                 <h3 class="card__title">Artificial Intelligence &amp; Machine Learning Intern</h3>
@@ -504,11 +552,11 @@
                             </div>
                         </article>
                     </li>
-                    <li class="timeline__item" data-reveal>
+                    <li class="timeline__item" data-reveal="right">
                         <span class="timeline__marker timeline__marker--edu" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
-                        <article class="card timeline__card">
+                        <article class="card spotlight timeline__card">
                             <div class="card__body">
-                                <p class="timeline__meta"><span class="chip chip--violet">Education</span> <time>2023 – 2027</time></p>
+                                <p class="timeline__meta"><span class="chip chip--gold">Education</span> <time>2023 – 2027</time></p>
                                 <h3 class="card__title">B.Tech in Artificial Intelligence &amp; Data Science</h3>
                                 <p class="timeline__org">Shree venkateshwara hi-tech Engineering College</p>
                                 <p class="card__text">Currently in pre-final year, focusing on machine learning, data
@@ -516,9 +564,9 @@
                             </div>
                         </article>
                     </li>
-                    <li class="timeline__item" data-reveal>
+                    <li class="timeline__item" data-reveal="left">
                         <span class="timeline__marker" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-briefcase"></use></svg></span>
-                        <article class="card timeline__card">
+                        <article class="card spotlight timeline__card">
                             <div class="card__body">
                                 <p class="timeline__meta"><span class="chip chip--accent">Experience</span> <time>June 2025 – July 2025</time></p>
                                 <h3 class="card__title">Web Development Intern</h3>
@@ -528,11 +576,11 @@
                             </div>
                         </article>
                     </li>
-                    <li class="timeline__item" data-reveal>
+                    <li class="timeline__item" data-reveal="right">
                         <span class="timeline__marker timeline__marker--edu" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
-                        <article class="card timeline__card">
+                        <article class="card spotlight timeline__card">
                             <div class="card__body">
-                                <p class="timeline__meta"><span class="chip chip--violet">Education</span> <time>2022 – 2023</time></p>
+                                <p class="timeline__meta"><span class="chip chip--gold">Education</span> <time>2022 – 2023</time></p>
                                 <h3 class="card__title">HSC - Higher Secondary Certificate</h3>
                                 <p class="timeline__org">Sri Saraswathi Vidiyaliya Matric School</p>
                                 <p class="card__text">Completed my higher secondary education with a focus on computer
@@ -545,11 +593,12 @@
         </section>
 
         <!-- ===================== SKILLS ===================== -->
-        <section class="section section--alt skills" id="skill" aria-labelledby="skills-title">
+        <section class="section section--tinted skills" id="skill" aria-labelledby="skills-title">
             <div class="container">
                 <header class="section-head section-head--center">
-                    <p class="eyebrow">Tech Stack</p>
+                    <p class="eyebrow">Stack</p>
                     <h2 class="section-title" id="skills-title">Technical Skills</h2>
+                    <p class="section-lede">Technologies I work with across AI systems, full-stack web apps, and cloud platforms.</p>
                 </header>
 
                 <div class="filter-bar" role="group" aria-label="Filter skills by category" data-filter-for="skills-grid">
@@ -562,24 +611,24 @@
                 </div>
 
                 <ul class="skills__grid" id="skills-grid" role="list" aria-live="polite">
-                    <li class="skill" data-category="frontend"><img src="image/skills/html5.svg" alt="" width="32" height="32" loading="lazy">HTML5</li>
-                    <li class="skill" data-category="frontend"><img src="image/skills/css3.svg" alt="" width="32" height="32" loading="lazy">CSS3</li>
-                    <li class="skill" data-category="frontend"><img src="image/skills/javascript.svg" alt="" width="32" height="32" loading="lazy">JavaScript</li>
-                    <li class="skill" data-category="frontend"><img src="image/skills/react.svg" alt="" width="32" height="32" loading="lazy">React</li>
-                    <li class="skill" data-category="frontend"><img src="image/skills/flutter.svg" alt="" width="32" height="32" loading="lazy">Flutter</li>
-                    <li class="skill" data-category="backend"><img src="image/skills/python.svg" alt="" width="32" height="32" loading="lazy">Python</li>
-                    <li class="skill" data-category="backend"><img src="image/skills/nodejs.svg" alt="" width="32" height="32" loading="lazy">Node.js</li>
-                    <li class="skill" data-category="backend"><img src="image/skills/mysql.svg" alt="" width="32" height="32" loading="lazy">MySQL</li>
-                    <li class="skill" data-category="backend"><img src="image/skills/mongodb.svg" alt="" width="32" height="32" loading="lazy">MongoDB</li>
-                    <li class="skill" data-category="backend"><img src="image/skills/firebase.svg" alt="" width="32" height="32" loading="lazy">Firebase</li>
-                    <li class="skill" data-category="ai"><span class="skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-brain"></use></svg></span>LLMs (Large Language Models)</li>
-                    <li class="skill" data-category="ai"><span class="skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-cog"></use></svg></span>Agentic AI</li>
-                    <li class="skill" data-category="ai"><span class="skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-bot"></use></svg></span>AI Agents</li>
-                    <li class="skill" data-category="ai"><span class="skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-wand-sparkles"></use></svg></span>Prompt Engineering</li>
-                    <li class="skill" data-category="cloud"><img class="skill__logo--mono" src="image/skills/vercel.svg" alt="" width="32" height="32" loading="lazy">Vercel</li>
-                    <li class="skill" data-category="cloud"><img class="skill__logo--mono" src="image/skills/render.svg" alt="" width="32" height="32" loading="lazy">Render</li>
-                    <li class="skill" data-category="cloud"><img src="image/skills/netlify.svg" alt="" width="32" height="32" loading="lazy">Netlify</li>
-                    <li class="skill" data-category="cloud"><img src="image/skills/googlecloud.svg" alt="" width="32" height="32" loading="lazy">GCP (Google Cloud)</li>
+                    <li class="card spotlight skill skill--fe" data-category="frontend"><span class="skill__pedestal"><img src="image/skills/html5.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">HTML5</span><span class="skill__cat">Frontend</span></span></li>
+                    <li class="card spotlight skill skill--fe" data-category="frontend"><span class="skill__pedestal"><img src="image/skills/css3.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">CSS3</span><span class="skill__cat">Frontend</span></span></li>
+                    <li class="card spotlight skill skill--fe" data-category="frontend"><span class="skill__pedestal"><img src="image/skills/javascript.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">JavaScript</span><span class="skill__cat">Frontend</span></span></li>
+                    <li class="card spotlight skill skill--fe" data-category="frontend"><span class="skill__pedestal"><img src="image/skills/react.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">React</span><span class="skill__cat">Frontend</span></span></li>
+                    <li class="card spotlight skill skill--fe" data-category="frontend"><span class="skill__pedestal"><img src="image/skills/flutter.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Flutter</span><span class="skill__cat">Cross-Platform</span></span></li>
+                    <li class="card spotlight skill skill--be" data-category="backend"><span class="skill__pedestal"><img src="image/skills/python.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Python</span><span class="skill__cat">Backend &amp; AI</span></span></li>
+                    <li class="card spotlight skill skill--be" data-category="backend"><span class="skill__pedestal"><img src="image/skills/nodejs.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Node.js</span><span class="skill__cat">Backend</span></span></li>
+                    <li class="card spotlight skill skill--be" data-category="backend"><span class="skill__pedestal"><img src="image/skills/mysql.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">MySQL</span><span class="skill__cat">Database</span></span></li>
+                    <li class="card spotlight skill skill--be" data-category="backend"><span class="skill__pedestal"><img src="image/skills/mongodb.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">MongoDB</span><span class="skill__cat">Database</span></span></li>
+                    <li class="card spotlight skill skill--be" data-category="backend"><span class="skill__pedestal"><img src="image/skills/firebase.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Firebase</span><span class="skill__cat">BaaS &amp; Auth</span></span></li>
+                    <li class="card spotlight skill skill--ai" data-category="ai"><span class="skill__pedestal skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-brain"></use></svg></span><span class="skill__info"><span class="skill__name">LLMs (Large Language Models)</span><span class="skill__cat">AI / ML</span></span></li>
+                    <li class="card spotlight skill skill--ai" data-category="ai"><span class="skill__pedestal skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-cog"></use></svg></span><span class="skill__info"><span class="skill__name">Agentic AI</span><span class="skill__cat">AI / ML</span></span></li>
+                    <li class="card spotlight skill skill--ai" data-category="ai"><span class="skill__pedestal skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-bot"></use></svg></span><span class="skill__info"><span class="skill__name">AI Agents</span><span class="skill__cat">AI / ML</span></span></li>
+                    <li class="card spotlight skill skill--ai" data-category="ai"><span class="skill__pedestal skill__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-wand-sparkles"></use></svg></span><span class="skill__info"><span class="skill__name">Prompt Engineering</span><span class="skill__cat">AI / ML</span></span></li>
+                    <li class="card spotlight skill skill--cl" data-category="cloud"><span class="skill__pedestal"><img class="skill__logo--mono" src="image/skills/vercel.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Vercel</span><span class="skill__cat">Cloud</span></span></li>
+                    <li class="card spotlight skill skill--cl" data-category="cloud"><span class="skill__pedestal"><img class="skill__logo--mono" src="image/skills/render.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Render</span><span class="skill__cat">Cloud</span></span></li>
+                    <li class="card spotlight skill skill--cl" data-category="cloud"><span class="skill__pedestal"><img src="image/skills/netlify.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">Netlify</span><span class="skill__cat">Cloud</span></span></li>
+                    <li class="card spotlight skill skill--cl" data-category="cloud"><span class="skill__pedestal"><img src="image/skills/googlecloud.svg" alt="" width="32" height="32" loading="lazy"></span><span class="skill__info"><span class="skill__name">GCP (Google Cloud)</span><span class="skill__cat">Cloud</span></span></li>
                 </ul>
             </div>
         </section>
@@ -589,8 +638,8 @@
             <div class="container">
                 <header class="section-head">
                     <p class="eyebrow">Work</p>
-                    <h2 class="section-title" id="projects-title">My Projects</h2>
-                    <p class="section-lede">AI systems and web applications I've designed and built.</p>
+                    <h2 class="section-title" id="projects-title">Selected Projects</h2>
+                    <p class="section-lede">AI systems and web applications designed and built from scratch.</p>
                 </header>
 
                 <div class="filter-bar" role="group" aria-label="Filter projects by category" data-filter-for="projects-grid">
@@ -600,15 +649,17 @@
                 </div>
 
                 <ul class="projects__grid" id="projects-grid" role="list" aria-live="polite">
-                    <li class="project" data-category="web">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/sv-academy-480.avif 480w, image/optimized/projects/sv-academy-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/sv-academy-480.webp 480w, image/optimized/projects/sv-academy-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/sv-academy-480.jpg" alt="SV Academy portal artwork" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="web" data-reveal>
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">01</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/sv-academy-480.webp 480w, image/optimized/projects/sv-academy-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/sv-academy-480.jpg" alt="SV Academy portal artwork" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
-                                <ul class="cluster project__tags" role="list"><li class="chip chip--accent">Web App</li></ul>
+                                <ul class="cluster project__tags" role="list"><li class="chip chip--accent">Web App</li><li class="chip chip--success">Live</li></ul>
                                 <h3 class="card__title">SV Academy</h3>
                                 <p class="card__text">Official academic portal managing student admissions, gallery, and digital notices for a smart campus experience.</p>
                                 <div class="project__links">
@@ -617,15 +668,17 @@
                             </div>
                         </article>
                     </li>
-                    <li class="project" data-category="ai">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/ai-agro-480.avif 480w, image/optimized/projects/ai-agro-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/ai-agro-480.webp 480w, image/optimized/projects/ai-agro-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/ai-agro-480.jpg" alt="AI-Agro smart agriculture artwork" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="ai" data-reveal style="--reveal-delay: 80ms">
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">02</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/ai-agro-480.webp 480w, image/optimized/projects/ai-agro-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/ai-agro-480.jpg" alt="AI-Agro smart agriculture artwork" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
-                                <ul class="cluster project__tags" role="list"><li class="chip chip--violet">AI &amp; ML</li></ul>
+                                <ul class="cluster project__tags" role="list"><li class="chip chip--gold">AI &amp; ML</li><li class="chip chip--success">Live</li></ul>
                                 <h3 class="card__title">AI-Agro</h3>
                                 <p class="card__text">Smart AI agriculture system providing crop suggestions, disease detection &amp; weather reports for farmers.</p>
                                 <div class="project__links">
@@ -634,70 +687,78 @@
                             </div>
                         </article>
                     </li>
-                    <li class="project" data-category="web">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/medicine-tracker-480.avif 480w, image/optimized/projects/medicine-tracker-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/medicine-tracker-480.webp 480w, image/optimized/projects/medicine-tracker-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/medicine-tracker-480.jpg" alt="Medicine Tracker app artwork" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 160ms">
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">03</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/medicine-tracker-480.webp 480w, image/optimized/projects/medicine-tracker-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/medicine-tracker-480.jpg" alt="Medicine Tracker app artwork" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
                                 <ul class="cluster project__tags" role="list"><li class="chip chip--accent">Web App</li></ul>
                                 <h3 class="card__title">Medicine Tracker</h3>
                                 <p class="card__text">A digital health assistant to track prescriptions, set pill reminders, and manage medical inventory efficiently.</p>
                                 <div class="project__links">
-                                    <a class="btn btn--sm" href="https://github.com/lokeshloki65/medicine-tracker-" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: Medicine Tracker (opens in a new tab)</span></a>
+                                    <a class="btn btn--sm btn--surface" href="https://github.com/lokeshloki65/medicine-tracker-" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: Medicine Tracker (opens in a new tab)</span></a>
                                 </div>
                             </div>
                         </article>
                     </li>
-                    <li class="project" data-category="web">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/whatsapp-clone-480.avif 480w, image/optimized/projects/whatsapp-clone-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/whatsapp-clone-480.webp 480w, image/optimized/projects/whatsapp-clone-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/whatsapp-clone-480.jpg" alt="WhatsApp Clone chat application on laptop and phone" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="web" data-reveal>
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">04</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/whatsapp-clone-480.webp 480w, image/optimized/projects/whatsapp-clone-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/whatsapp-clone-480.jpg" alt="WhatsApp Clone chat application on laptop and phone" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
                                 <ul class="cluster project__tags" role="list"><li class="chip chip--accent">Web App</li><li class="chip">Flask</li><li class="chip">Firebase</li></ul>
                                 <h3 class="card__title">WhatsApp Clone – Chat Application</h3>
                                 <p class="card__text">A full-featured real-time chat app built with Flask &amp; Firebase — supports messaging, status/stories, call history, file sharing, dark mode, and end-to-end encryption display.</p>
                                 <div class="project__links">
-                                    <a class="btn btn--sm" href="https://github.com/lokeshloki65/whatsapp--Clone-chat-Application-" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: WhatsApp Clone (opens in a new tab)</span></a>
+                                    <a class="btn btn--sm btn--surface" href="https://github.com/lokeshloki65/whatsapp--Clone-chat-Application-" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: WhatsApp Clone (opens in a new tab)</span></a>
                                 </div>
                             </div>
                         </article>
                     </li>
-                    <li class="project" data-category="ai">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/ai-face-attendance-480.avif 480w, image/optimized/projects/ai-face-attendance-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/ai-face-attendance-480.webp 480w, image/optimized/projects/ai-face-attendance-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/ai-face-attendance-480.jpg" alt="AI Face Attendance system artwork" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="ai" data-reveal style="--reveal-delay: 80ms">
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">05</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/ai-face-attendance-480.webp 480w, image/optimized/projects/ai-face-attendance-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/ai-face-attendance-480.jpg" alt="AI Face Attendance system artwork" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
-                                <ul class="cluster project__tags" role="list"><li class="chip chip--violet">AI &amp; ML</li><li class="chip">Python</li><li class="chip">OpenCV</li></ul>
+                                <ul class="cluster project__tags" role="list"><li class="chip chip--gold">AI &amp; ML</li><li class="chip">Python</li><li class="chip">OpenCV</li></ul>
                                 <h3 class="card__title">AI Face Attendance</h3>
                                 <p class="card__text">Automated attendance system using Python &amp; OpenCV to detect and verify student faces securely.</p>
                                 <div class="project__links">
-                                    <a class="btn btn--sm" href="https://github.com/lokeshloki65/face-attendance-system" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: AI Face Attendance (opens in a new tab)</span></a>
+                                    <a class="btn btn--sm btn--surface" href="https://github.com/lokeshloki65/face-attendance-system" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: AI Face Attendance (opens in a new tab)</span></a>
                                 </div>
                             </div>
                         </article>
                     </li>
-                    <li class="project" data-category="web">
-                        <article class="card card--interactive project__card">
-                            <picture class="project__media">
-                                <source type="image/avif" srcset="image/optimized/projects/learnpro-480.avif 480w, image/optimized/projects/learnpro-800.avif 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/projects/learnpro-480.webp 480w, image/optimized/projects/learnpro-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
-                                <img src="image/optimized/projects/learnpro-480.jpg" alt="LearnPro e-learning platform artwork" width="480" height="300" loading="lazy" decoding="async">
-                            </picture>
+                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 160ms">
+                        <article class="card spotlight card--interactive project__card" data-tilt>
+                            <div class="project__media">
+                                <span class="project__num" aria-hidden="true">06</span>
+                                <picture>
+                                    <source type="image/webp" srcset="image/optimized/projects/learnpro-480.webp 480w, image/optimized/projects/learnpro-800.webp 662w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
+                                    <img src="image/optimized/projects/learnpro-480.jpg" alt="LearnPro e-learning platform artwork" width="480" height="300" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
                             <div class="card__body">
                                 <ul class="cluster project__tags" role="list"><li class="chip chip--accent">Web App</li><li class="chip">Firebase Auth</li></ul>
                                 <h3 class="card__title">LearnPro</h3>
                                 <p class="card__text">Comprehensive E-Learning Platform with Firebase Auth, course progress tracking, and a modern responsive UI.</p>
                                 <div class="project__links">
-                                    <a class="btn btn--sm" href="https://github.com/lokeshloki65/e-learning-platform" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: LearnPro (opens in a new tab)</span></a>
+                                    <a class="btn btn--sm btn--surface" href="https://github.com/lokeshloki65/e-learning-platform" target="_blank" rel="noopener noreferrer"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>View on GitHub<span class="sr-only">: LearnPro (opens in a new tab)</span></a>
                                 </div>
                             </div>
                         </article>
@@ -711,7 +772,7 @@
                 </div>
 
                 <div class="section-cta">
-                    <button class="btn btn--primary" type="button" id="load-more-projects"
+                    <button class="btn btn--primary magnetic" type="button" id="load-more-projects"
                         aria-controls="more-projects-container">
                         <svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg>
                         View All Projects
@@ -720,137 +781,127 @@
             </div>
         </section>
 
-        <!-- ===================== CERTIFICATIONS ===================== -->
-        <section class="section section--alt certifications" id="certifications" aria-labelledby="certs-title">
+        <!-- ===================== CERTIFICATIONS (3 x 3 GALLERY) ===================== -->
+        <section class="section section--tinted certifications" id="certifications" aria-labelledby="certs-title">
             <div class="container">
                 <header class="section-head section-head--center">
                     <p class="eyebrow">Credentials</p>
                     <h2 class="section-title" id="certs-title">Certifications</h2>
-                    <p class="section-lede">Hackathons, internships and professional certifications. Select a
-                        certificate to view it full size.</p>
+                    <p class="section-lede">Hackathons, internships and professional credentials. Select any certificate to view full size.</p>
                 </header>
 
-                <ul class="certs__grid" id="featured-certs-grid" role="list">
-                    <li class="cert" id="cert-nit-ideathon-2026" data-cert data-title="Ideathon 2026 (NIT Trichy)" data-issuer="NIT Trichy" data-date="Feb 2026" data-full="image/optimized/certs/nit-ideathon-2026-1600.jpg">
+                <ul class="certs__grid certs__grid--3x3" id="featured-certs-grid" role="list">
+                    <li class="card spotlight cert" id="cert-nit-ideathon-2026" data-cert data-title="Ideathon 2026 (NIT Trichy)" data-issuer="NIT Trichy" data-date="Feb 2026" data-full="image/optimized/certs/nit-ideathon-2026-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: Ideathon 2026 (NIT Trichy)">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/nit-ideathon-2026-480.avif 480w, image/optimized/certs/nit-ideathon-2026-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/nit-ideathon-2026-480.webp 480w, image/optimized/certs/nit-ideathon-2026-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/nit-ideathon-2026-480.webp 480w, image/optimized/certs/nit-ideathon-2026-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/nit-ideathon-2026-480.jpg" alt="" width="480" height="339" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Ideathon 2026 (NIT Trichy)</h3>
                             <p class="cert__meta"><span>NIT Trichy</span><time>Feb 2026</time></p>
                         </div>
                     </li>
-                    <li class="cert" id="cert-codtech-internship" data-cert data-title="Web Development Internship" data-issuer="Codtech IT Solutions" data-date="July 2025" data-full="image/optimized/certs/codtech-internship-1600.jpg">
+                    <li class="card spotlight cert" id="cert-codtech-internship" data-cert data-title="Web Development Internship" data-issuer="Codtech IT Solutions" data-date="July 2025" data-full="image/optimized/certs/codtech-internship-1600.jpg" data-reveal style="--reveal-delay: 60ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Web Development Internship">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/codtech-internship-480.avif 480w, image/optimized/certs/codtech-internship-960.avif 808w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/codtech-internship-480.webp 480w, image/optimized/certs/codtech-internship-960.webp 808w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/codtech-internship-480.webp 480w, image/optimized/certs/codtech-internship-960.webp 808w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/codtech-internship-480.jpg" alt="" width="480" height="684" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Web Development Internship</h3>
                             <p class="cert__meta"><span>Codtech IT Solutions</span><time>July 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert" id="cert-oracle-apex" data-cert data-title="Oracle APEX Cloud Developer" data-issuer="Oracle University" data-date="May 2025" data-full="image/optimized/certs/oracle-apex-1600.jpg">
+                    <li class="card spotlight cert" id="cert-oracle-apex" data-cert data-title="Oracle APEX Cloud Developer" data-issuer="Oracle University" data-date="May 2025" data-full="image/optimized/certs/oracle-apex-1600.jpg" data-reveal style="--reveal-delay: 120ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Oracle APEX Cloud Developer">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/oracle-apex-480.avif 480w, image/optimized/certs/oracle-apex-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/oracle-apex-480.webp 480w, image/optimized/certs/oracle-apex-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/oracle-apex-480.webp 480w, image/optimized/certs/oracle-apex-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/oracle-apex-480.jpg" alt="" width="480" height="371" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Oracle APEX Cloud Developer</h3>
                             <p class="cert__meta"><span>Oracle University</span><time>May 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert" id="cert-shridevi-national-hackathon" data-cert data-title="National Hackathon" data-issuer="Shridevi Institute" data-date="Oct 2024" data-full="image/optimized/certs/shridevi-national-hackathon-1600.jpg">
+                    <li class="card spotlight cert" id="cert-shridevi-national-hackathon" data-cert data-title="National Hackathon" data-issuer="Shridevi Institute" data-date="Oct 2024" data-full="image/optimized/certs/shridevi-national-hackathon-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: National Hackathon">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/shridevi-national-hackathon-480.avif 480w, image/optimized/certs/shridevi-national-hackathon-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/shridevi-national-hackathon-480.webp 480w, image/optimized/certs/shridevi-national-hackathon-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/shridevi-national-hackathon-480.webp 480w, image/optimized/certs/shridevi-national-hackathon-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/shridevi-national-hackathon-480.jpg" alt="" width="480" height="324" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">National Hackathon</h3>
                             <p class="cert__meta"><span>Shridevi Institute</span><time>Oct 2024</time></p>
                         </div>
                     </li>
-                    <li class="cert" id="cert-oracle-ai-agent-studio" data-cert data-title="Oracle - AI Agent Studio" data-issuer="Oracle University" data-date="June 2025" data-full="image/optimized/certs/oracle-ai-agent-studio-1600.jpg">
+                    <li class="card spotlight cert" id="cert-oracle-ai-agent-studio" data-cert data-title="Oracle - AI Agent Studio" data-issuer="Oracle University" data-date="June 2025" data-full="image/optimized/certs/oracle-ai-agent-studio-1600.jpg" data-reveal style="--reveal-delay: 60ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Oracle - AI Agent Studio">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/oracle-ai-agent-studio-480.avif 480w, image/optimized/certs/oracle-ai-agent-studio-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/oracle-ai-agent-studio-480.webp 480w, image/optimized/certs/oracle-ai-agent-studio-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/oracle-ai-agent-studio-480.webp 480w, image/optimized/certs/oracle-ai-agent-studio-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/oracle-ai-agent-studio-480.jpg" alt="" width="480" height="371" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Oracle - AI Agent Studio</h3>
                             <p class="cert__meta"><span>Oracle University</span><time>June 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert" id="cert-velammal-project-competition" data-cert data-title="Project Competition 2K25" data-issuer="Velammal Institute of Technology" data-date="Aug 2025" data-full="image/optimized/certs/velammal-project-competition-1600.jpg">
+                    <li class="card spotlight cert" id="cert-velammal-project-competition" data-cert data-title="Project Competition 2K25" data-issuer="Velammal Institute of Technology" data-date="Aug 2025" data-full="image/optimized/certs/velammal-project-competition-1600.jpg" data-reveal style="--reveal-delay: 120ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Project Competition 2K25">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/velammal-project-competition-480.avif 480w, image/optimized/certs/velammal-project-competition-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/velammal-project-competition-480.webp 480w, image/optimized/certs/velammal-project-competition-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/velammal-project-competition-480.webp 480w, image/optimized/certs/velammal-project-competition-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/velammal-project-competition-480.jpg" alt="" width="480" height="343" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Project Competition 2K25</h3>
                             <p class="cert__meta"><span>Velammal Institute of Technology</span><time>Aug 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert cert--extra" id="cert-kongu-hackathon" data-cert data-title="Hackathon" data-issuer="Kongu Engineering College" data-date="Mar 2025" data-full="image/optimized/certs/kongu-certificate-1600.jpg" hidden>
+                    <li class="card spotlight cert" id="cert-kongu-hackathon" data-cert data-title="Hackathon" data-issuer="Kongu Engineering College" data-date="Mar 2025" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: Hackathon, Kongu Engineering College">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/kongu-certificate-480.avif 480w, image/optimized/certs/kongu-certificate-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/kongu-certificate-480.jpg" alt="" width="480" height="346" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Hackathon</h3>
                             <p class="cert__meta"><span>Kongu Engineering College</span><time>Mar 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert cert--extra" id="cert-silicon-hackverse" data-cert data-title="HackVerse" data-issuer="Silicon Hack Club" data-date="Sep 2025" data-full="image/optimized/certs/silicon-hackverse-1600.jpg" hidden>
+                    <li class="card spotlight cert" id="cert-silicon-hackverse" data-cert data-title="HackVerse" data-issuer="Silicon Hack Club" data-date="Sep 2025" data-full="image/optimized/certs/silicon-hackverse-1600.jpg" data-reveal style="--reveal-delay: 60ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: HackVerse">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/silicon-hackverse-480.avif 480w, image/optimized/certs/silicon-hackverse-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/silicon-hackverse-480.webp 480w, image/optimized/certs/silicon-hackverse-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/silicon-hackverse-480.webp 480w, image/optimized/certs/silicon-hackverse-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/silicon-hackverse-480.jpg" alt="" width="480" height="369" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">HackVerse</h3>
                             <p class="cert__meta"><span>Silicon Hack Club</span><time>Sep 2025</time></p>
                         </div>
                     </li>
-                    <li class="cert cert--extra" id="cert-kongu-genai" data-cert data-title="Gen-AI with Cloud" data-issuer="Kongu Engineering College" data-date="Oct 2024" data-full="image/optimized/certs/kongu-certificate-1600.jpg" hidden>
+                    <li class="card spotlight cert" id="cert-kongu-genai" data-cert data-title="Gen-AI with Cloud" data-issuer="Kongu Engineering College" data-date="Oct 2024" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal style="--reveal-delay: 120ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Gen-AI with Cloud">
                             <picture>
-                                <source type="image/avif" srcset="image/optimized/certs/kongu-certificate-480.avif 480w, image/optimized/certs/kongu-certificate-960.avif 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
-                                <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 22rem, (min-width: 40em) 45vw, 92vw">
+                                <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 24rem, (min-width: 40em) 45vw, 92vw">
                                 <img src="image/optimized/certs/kongu-certificate-480.jpg" alt="" width="480" height="346" loading="lazy" decoding="async">
                             </picture>
-                            <span class="cert__zoom" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg></span>
+                            <span class="cert__overlay" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-zoom-in"></use></svg> Inspect</span>
                         </button>
                         <div class="cert__info">
                             <h3 class="cert__title">Gen-AI with Cloud</h3>
@@ -858,14 +909,6 @@
                         </div>
                     </li>
                 </ul>
-
-                <div class="section-cta">
-                    <button class="btn btn--primary" type="button" id="toggle-certs" aria-expanded="false"
-                        aria-controls="featured-certs-grid">
-                        <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-award"></use></svg>
-                        <span>View All Certificates</span>
-                    </button>
-                </div>
             </div>
         </section>
 
@@ -875,30 +918,39 @@
                 <header class="section-head">
                     <p class="eyebrow">Services</p>
                     <h2 class="section-title" id="services-title">What I Do</h2>
-                    <p class="section-lede">Services I offer to clients and students.</p>
+                    <p class="section-lede">Services I offer to businesses, founders, and students.</p>
                 </header>
 
                 <ul class="services__grid" role="list">
-                    <li class="card card--interactive service" data-reveal>
+                    <li class="card spotlight card--interactive service" data-reveal>
                         <div class="card__body">
-                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-search"></use></svg></span>
+                            <div class="service__head">
+                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-search"></use></svg></span>
+                                <span class="service__num" aria-hidden="true">01</span>
+                            </div>
                             <h3 class="card__title">Web Development with SEO</h3>
                             <p class="card__text">Website design and development with custom domain setup, technical
                                 SEO, lead generation and Google Ads management — the package delivered for PropCare NW
                                 (UK).</p>
                         </div>
                     </li>
-                    <li class="card card--interactive service" data-reveal style="--reveal-delay: 100ms">
+                    <li class="card spotlight card--interactive service" data-reveal style="--reveal-delay: 90ms">
                         <div class="card__body">
-                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-rocket"></use></svg></span>
+                            <div class="service__head">
+                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-rocket"></use></svg></span>
+                                <span class="service__num" aria-hidden="true">02</span>
+                            </div>
                             <h3 class="card__title">Website Deployment</h3>
                             <p class="card__text">Getting websites and web apps live on Vercel, Netlify, Render and
                                 Google Cloud, with custom domains connected.</p>
                         </div>
                     </li>
-                    <li class="card card--interactive service" data-reveal style="--reveal-delay: 200ms">
+                    <li class="card spotlight card--interactive service" data-reveal style="--reveal-delay: 180ms">
                         <div class="card__body">
-                            <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
+                            <div class="service__head">
+                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
+                                <span class="service__num" aria-hidden="true">03</span>
+                            </div>
                             <h3 class="card__title">Final Year Projects</h3>
                             <p class="card__text">AI/ML and full-stack project development for students, using Python,
                                 LLMs, React, Node.js and Firebase.</p>
@@ -906,114 +958,84 @@
                     </li>
                 </ul>
                 <div class="section-cta">
-                    <a class="btn btn--primary" href="#contact">Discuss a project
+                    <a class="btn btn--primary magnetic" href="#contact">Discuss a project
                         <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-arrow-right"></use></svg></a>
                 </div>
             </div>
         </section>
 
-        <!-- ===================== REVIEWS ===================== -->
-        <section class="section section--alt reviews" id="reviews" aria-labelledby="reviews-title">
-            <div class="container">
-                <header class="section-head section-head--center">
-                    <p class="eyebrow">Testimonials</p>
-                    <h2 class="section-title" id="reviews-title">Client Reviews</h2>
-                    <p class="section-lede" id="reviews-summary">What people say after working with me.</p>
-                </header>
-
-                <div class="carousel" id="reviews-carousel" aria-roledescription="carousel"
-                    aria-labelledby="reviews-title">
-                    <div class="carousel__viewport" id="reviews-track" role="region" tabindex="0" aria-label="Reviews — scroll or use the previous and next buttons">
-                        <!-- Rendered from Firestore "reviews" by js/cms.js. Skeletons reserve space (no layout jump). -->
-                        <div class="review review--skeleton" aria-hidden="true"></div>
-                        <div class="review review--skeleton" aria-hidden="true"></div>
-                        <div class="review review--skeleton" aria-hidden="true"></div>
-                    </div>
-                    <div class="carousel__controls">
-                        <button class="icon-btn carousel__btn" type="button" data-carousel-prev aria-controls="reviews-track" aria-label="Previous review">
-                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-chevron-left"></use></svg>
-                        </button>
-                        <p class="carousel__status" id="reviews-status" aria-live="polite"></p>
-                        <button class="icon-btn carousel__btn" type="button" data-carousel-next aria-controls="reviews-track" aria-label="Next review">
-                            <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-chevron-right"></use></svg>
-                        </button>
-                    </div>
-                    <p class="reviews__empty" id="reviews-empty" hidden>No reviews yet — be the first to share your
-                        experience.</p>
-                </div>
-
-                <div class="section-cta">
-                    <a class="btn" href="review/">
-                        <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-star"></use></svg>
-                        Leave a review
-                    </a>
-                </div>
-            </div>
-        </section>
-
         <!-- ===================== CONTACT ===================== -->
-        <section class="section contact" id="contact" aria-labelledby="contact-title">
+        <section class="section section--tinted contact" id="contact" aria-labelledby="contact-title">
             <div class="container">
                 <header class="section-head">
                     <p class="eyebrow">Contact</p>
-                    <h2 class="section-title" id="contact-title">Connect With Me</h2>
+                    <h2 class="section-title" id="contact-title">Get in Touch</h2>
                 </header>
 
                 <div class="contact__grid">
-                    <div class="contact__info" data-reveal>
-                        <h3 class="contact__heading">Let's Collaborate</h3>
-                        <p class="contact__lede">I'm always open to discussing new projects, creative ideas or
-                            opportunities to be part of your visions.</p>
+                    <div class="card spotlight contact__panel" data-reveal>
+                        <div class="card__body contact__info">
+                            <p class="hero__status">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                Open for work &amp; collaborations
+                            </p>
+                            <h3 class="contact__heading">Let's Collaborate</h3>
+                            <p class="contact__lede">I'm always open to discussing new projects, creative ideas or
+                                opportunities to be part of your visions.</p>
 
-                        <ul class="contact__list" role="list">
-                            <li class="contact__item">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-map-pin"></use></svg></span>
-                                <span><span class="contact__label">Location</span>
-                                    <span class="contact__value">Vellore, Tamil Nadu, India</span></span>
-                            </li>
-                            <li class="contact__item">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-mail"></use></svg></span>
-                                <span><span class="contact__label">Email</span>
-                                    <a class="contact__value" href="mailto:lokesh152005@gmail.com">lokesh152005@gmail.com</a></span>
-                                <button class="icon-btn contact__copy" type="button" data-copy="lokesh152005@gmail.com"
-                                    aria-label="Copy email address">
-                                    <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-copy"></use></svg>
-                                </button>
-                            </li>
-                            <li class="contact__item">
-                                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-phone"></use></svg></span>
-                                <span><span class="contact__label">Phone</span>
-                                    <a class="contact__value" href="tel:+918072894184">+91 80728 94184</a></span>
-                            </li>
-                        </ul>
+                            <ul class="contact__list" role="list">
+                                <li class="contact__item">
+                                    <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-map-pin"></use></svg></span>
+                                    <span><span class="contact__label">Location</span>
+                                        <span class="contact__value">Vellore, Tamil Nadu, India</span></span>
+                                </li>
+                                <li class="contact__item">
+                                    <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-mail"></use></svg></span>
+                                    <span><span class="contact__label">Email</span>
+                                        <a class="contact__value" href="mailto:lokesh152005@gmail.com">lokesh152005@gmail.com</a></span>
+                                    <button class="icon-btn contact__copy" type="button" data-copy="lokesh152005@gmail.com"
+                                        aria-label="Copy email address">
+                                        <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-copy"></use></svg>
+                                    </button>
+                                </li>
+                                <li class="contact__item">
+                                    <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-phone"></use></svg></span>
+                                    <span><span class="contact__label">Phone</span>
+                                        <a class="contact__value" href="tel:+918072894184">+91 80728 94184</a></span>
+                                </li>
+                            </ul>
 
-                        <ul class="socials" role="list" aria-label="Social profiles">
-                            <li><a class="icon-btn" href="https://wa.me/918072894184" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-whatsapp"></use></svg></a></li>
-                            <li><a class="icon-btn" href="https://linkedin.com/in/lokesh-m-265b832b3" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg></a></li>
-                            <li><a class="icon-btn" href="https://github.com/lokeshloki65" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg></a></li>
-                            <li><a class="icon-btn" href="https://instagram.com/lovely_loki._65" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-instagram"></use></svg></a></li>
-                        </ul>
+                            <ul class="socials" role="list" aria-label="Social profiles">
+                                <li><a class="icon-btn" href="https://wa.me/918072894184" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-whatsapp"></use></svg></a></li>
+                                <li><a class="icon-btn" href="https://linkedin.com/in/lokesh-m-265b832b3" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg></a></li>
+                                <li><a class="icon-btn" href="https://github.com/lokeshloki65" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg></a></li>
+                                <li><a class="icon-btn" href="https://instagram.com/lovely_loki._65" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-instagram"></use></svg></a></li>
+                            </ul>
+                        </div>
                     </div>
 
-                    <form class="card contact__form" id="contact-form" action="https://formspree.io/f/xnjaveww"
-                        method="POST" novalidate data-reveal>
+                    <form class="card spotlight contact__form" id="contact-form" action="https://formspree.io/f/xnjaveww"
+                        method="POST" novalidate data-reveal style="--reveal-delay: 100ms">
                         <div class="card__body">
                             <div class="field">
                                 <label class="field__label" for="cf-name">Your Name</label>
                                 <input class="field__input" id="cf-name" name="name" type="text" autocomplete="name"
-                                    required minlength="2" maxlength="80" aria-describedby="cf-name-error">
+                                    placeholder="Your full name" required minlength="2" maxlength="80"
+                                    aria-describedby="cf-name-error">
                                 <p class="field__error" id="cf-name-error"></p>
                             </div>
                             <div class="field">
                                 <label class="field__label" for="cf-email">Email Address</label>
                                 <input class="field__input" id="cf-email" name="email" type="email"
-                                    autocomplete="email" required maxlength="120" aria-describedby="cf-email-error">
+                                    autocomplete="email" placeholder="you@domain.com" required maxlength="120"
+                                    aria-describedby="cf-email-error">
                                 <p class="field__error" id="cf-email-error"></p>
                             </div>
                             <div class="field">
                                 <label class="field__label" for="cf-message">Your Message</label>
-                                <textarea class="field__input" id="cf-message" name="message" required minlength="10"
-                                    maxlength="3000" aria-describedby="cf-message-error"></textarea>
+                                <textarea class="field__input" id="cf-message" name="message"
+                                    placeholder="Share details about the role or project" required
+                                    minlength="10" maxlength="3000" aria-describedby="cf-message-error"></textarea>
                                 <p class="field__error" id="cf-message-error"></p>
                             </div>
                             <!-- Honeypot (Formspree's _gotcha): humans never see or fill this. -->
@@ -1021,7 +1043,7 @@
                                 <label for="cf-gotcha">Leave this field empty</label>
                                 <input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
                             </div>
-                            <button class="btn btn--primary contact__submit" type="submit">
+                            <button class="btn btn--primary contact__submit magnetic" type="submit">
                                 <span class="contact__submit-label">Send Message</span>
                                 <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-send"></use></svg>
                             </button>
@@ -1038,11 +1060,16 @@
         <div class="container site-footer__grid">
             <div class="site-footer__brand">
                 <a href="#home" class="brand">
-                    <img class="brand__logo" src="image/optimized/logo-64.png" alt="" width="36" height="37" loading="lazy">
-                    <span class="brand__name">Lokesh<span>.M</span></span>
+                    <span class="brand__emblem" aria-hidden="true">
+                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="50" height="51" loading="lazy">
+                    </span>
+                    <span class="brand__meta">
+                        <span class="brand__name">Lokesh<span class="brand__ext">.M</span></span>
+                        <span class="brand__role">AI Engineer</span>
+                    </span>
                     <span class="sr-only"> — back to top</span>
                 </a>
-                <p>AI &amp; Full-Stack Developer</p>
+                <p>AI &amp; Full-Stack Developer — Vellore, Tamil Nadu, India.</p>
                 <ul class="socials" role="list" aria-label="Social profiles">
                     <li><a class="icon-btn" href="https://github.com/lokeshloki65" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-github"></use></svg></a></li>
                     <li><a class="icon-btn" href="https://linkedin.com/in/lokesh-m-265b832b3" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><svg class="icon icon--fill" aria-hidden="true"><use href="image/icons.svg#i-linkedin"></use></svg></a></li>
@@ -1063,7 +1090,6 @@
                     <li><a href="#projects">Projects</a></li>
                     <li><a href="#certifications">Certifications</a></li>
                     <li><a href="#services">Services</a></li>
-                    <li><a href="#reviews">Reviews</a></li>
                     <li><a href="#contact">Contact</a></li>
                     <li><a href="resume.html">Resume</a></li>
                 </ul>

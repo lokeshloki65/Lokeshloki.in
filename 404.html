@@ -9,8 +9,8 @@
     <meta name="robots" content="noindex">
     <meta name="icons-path" content="/image/icons.svg">
 
-    <!-- Theme bootstrap: runs before CSS paints so there is no flash of the wrong theme. -->
-    <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.setAttribute('data-theme',t)})();</script>
+    <!-- Theme bootstrap: always defaults to dark mode; switches to light only when toggled by the visitor. -->
+    <script>(function(){var d=document.documentElement,t='dark';d.classList.add('js');try{if(localStorage.getItem('theme')==='light')t='light'}catch(e){}d.setAttribute('data-theme',t)})();</script>
 
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
@@ -36,8 +36,10 @@
         <div class="page-card">
             <div class="review-top">
                 <a class="brand" href="/">
-                    <img class="brand__logo" src="/image/optimized/logo-64.png" alt="" width="36" height="37">
-                    <span class="brand__name">Lokesh<span>.M</span></span>
+                    <span class="brand__emblem" aria-hidden="true">
+                        <img class="brand__logo" src="/image/optimized/logo-128.png" alt="" width="48" height="49">
+                    </span>
+                    <span class="brand__name">Lokesh<span class="text-gradient">.M</span></span>
                     <span class="sr-only"> — home</span>
                 </a>
                 <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">

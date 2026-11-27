@@ -1,6 +1,6 @@
-# Lokesh M — Developer Portfolio (v2)
+# Lokesh M — Developer Portfolio (v2.2)
 
-Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy.
+Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy. Features an Obsidian Deep-Space dark-by-default theme (with light toggle), interactive Spiral Galaxy & constellation starfield canvas, Bento About layout, alternating timeline, and 3 × 3 certifications lightbox gallery.
 
 - **Live site:** https://www.lokeshloki.in (Vercel: https://lokeshloki-in.vercel.app)
 - **Design tokens & component guide:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)
@@ -9,7 +9,7 @@ Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plai
 ## Project Structure
 
 ```text
-├── index.html          # Main portfolio (hero, about, achievements, timeline, skills, projects, certs, services, reviews, contact)
+├── index.html          # Main portfolio (hero, bento about, achievements, timeline, skills, projects, 3x3 certs, services, contact)
 ├── resume.html         # Print-friendly online résumé (A4 @media print) + PDF download
 ├── 404.html            # Custom 404 error page (served automatically by Vercel)
 ├── review/index.html   # Public client review submission form → Firestore `reviews`

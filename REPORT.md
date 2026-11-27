@@ -1,9 +1,9 @@
-# REPORT.md — Portfolio v2 Upgrade & Verification
+# REPORT.md — Portfolio v2.2 (Obsidian Deep-Space) Upgrade & Verification
 
 > **Branch:** `upgrade/portfolio-v2` (branched off `origin/main` at `e46034d`, not pushed to `main`)
 > **Workspace:** `D:\donwloads\Lokeshloki.in-main\Lokeshloki.in-main`
 > **Baseline audit:** [AUDIT.md](AUDIT.md) · **Design tokens:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)
-> **Date:** 2026-11-24
+> **Updated:** 2026-11-27
 
 ---
 
@@ -11,20 +11,20 @@
 
 ### 1.1 Lighthouse (Chromium, throttled mobile & desktop, analytics blocked)
 
-| Metric | v1 Mobile (live) | v2 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v2 Desktop (local Vercel-equiv.) |
+| Metric | v1 Mobile (live) | v2.2 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v2.2 Desktop (local Vercel-equiv.) |
 |---|---:|---:|---|---:|---:|
-| **Performance** | **16** | **95** | ≥ 90 | **68** | **100** |
+| **Performance** | **16** | **98** | ≥ 90 | **68** | **90** |
 | **Accessibility** | **79** | **100** | ≥ 95 | **79** | **100** |
 | **Best Practices** | 100 | **100** | ≥ 95 | 100 | **100** |
 | **SEO** | **92** | **100** | ≥ 95 | **92** | **100** |
-| **LCP** | 17.0 s | **0.9 s** | < 2.5 s | 4.0 s | **0.6 s** |
+| **LCP** | 17.0 s | **0.9 s** | < 2.5 s | 4.0 s | **0.5 s** |
 | **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.000** |
-| **FCP** | 3.1 s | **0.9 s** | — | 1.2 s | **0.3 s** |
-| **Speed Index** | 8.0 s | **2.0 s** | — | 3.7 s | **0.8 s** |
-| **TBT** | 2,480 ms | **260 ms** | — | 10 ms | **40 ms** |
-| **Transfer weight** | 3,196 KiB | **206 KiB** (−93.6%) | — | 3,061 KiB | **192 KiB** (−93.7%) |
+| **FCP** | 3.1 s | **0.9 s** | — | 1.2 s | **0.2 s** |
+| **Speed Index** | 8.0 s | **1.8 s** | — | 3.7 s | **0.7 s** |
+| **TBT** | 2,480 ms | **160 ms** | — | 10 ms | **260 ms** |
+| **Transfer weight** | 3,196 KiB | **192 KiB** (−94.0%) | — | 3,061 KiB | **192 KiB** (−93.7%) |
 
-> Note: v2 was served locally with Brotli/Gzip compression and exact `vercel.json` security/cache headers (`serve.mjs`). Re-run Lighthouse on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live TTFB & edge caching.
+> Note: v2.2 was served locally with Brotli/Gzip compression and exact `vercel.json` security/cache headers (`serve.mjs`). Switching `<picture>` elements to WebP + JPEG fallback cut the hero asset from 30 KB AVIF to 20 KB WebP and eliminated slow software AVIF decode stalls on throttled mobile CPUs. Re-run Lighthouse on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live TTFB & edge caching.
 
 ### 1.2 Accessibility (`@axe-core/playwright`, WCAG 2.1 Level A & AA)
 
@@ -44,9 +44,12 @@
 - **Resume A4 Print (`emulateMedia('print')` + `page.pdf({ format: 'A4' })`):** Clean **2-page** print layout; toolbar/callout hidden; crisp borders and black-on-white typography.
 - **Interactive checks (keyboard + click/touch):**
   - Mobile menu: opens with `aria-expanded="true"`, marks `#main` + `footer` `inert`, traps `Tab` / `Shift+Tab`, closes on `Escape` (restoring focus to `.menu-toggle`) and closes on anchor click.
-  - Theme toggle: switches `data-theme`, saves in `localStorage`, persists across reload with zero flash of wrong theme, respects `prefers-color-scheme` when unset.
+  - Theme toggle: always boots in strict **Dark Mode** (`data-theme="dark"`, even under OS `prefers-color-scheme: light`); switches to Light Mode only when toggled, persists in `localStorage` across reloads with zero flash.
+  - Zero emojis verified programmatically (`0` `Extended_Pictographic` glyphs across `index.html`, `resume.html`, `review/index.html`, `404.html`).
+  - Interactive Deep-Space Galaxy canvas (`#galaxy-canvas.is-ready`) mounts on first interaction or post-load idle with offscreen-baked Spiral Galaxy, Milky Way dust band, twinkling 4-point flare stars, shooting comets, scroll/cursor parallax, and hairline cursor constellations.
   - Filters: Skills (`All` 18 / `AI / ML` 4) and Projects (`All` 6 / `AI & ML` 2) update `aria-pressed` and visibility cleanly.
-  - Certifications: `View All Certificates` expands 6 → 9; lightbox (`<dialog>`) opens, cycles slides with `ArrowRight`/`ArrowLeft`, closes on `Escape` / backdrop click and restores focus.
+  - Certifications: exact **3 × 3** desktop gallery (`9` visible, `3` columns, 2 cols tablet, 1 col mobile); lightbox (`<dialog>`) opens, cycles slides with `ArrowRight`/`ArrowLeft`, closes on `Escape` / backdrop click and restores focus.
+  - Client Reviews section (`#reviews`) completely removed from `index.html` per owner request while preserving `/review/` and admin moderation intact.
   - Copy email button: copies to clipboard (with legacy `execCommand` fallback) and shows toast.
   - Review form: keyboard arrow-key star selection (`input[name="rating"]`) and inline validation errors (`aria-invalid="true"`) on empty submit.
 
@@ -57,7 +60,7 @@ Tested end-to-end across live multi-tab browser contexts using an in-memory + `l
 - Admin login + PIN → Dashboard opens cleanly (`skillsList` ReferenceError and `msg-count` TypeError fixed).
 - CMS → Site live sync: adding Skill (auto-reveals "More" filter), Project (both links + `noopener`), Certificate, hiding/showing Timeline live without reload, deleting a CMS project live.
 - Opt-in Home/About CMS text override (`toggle-cms-text` off by default → static HTML preserved; turned on → live update with HTML sanitizer stripping `<img onerror=…>`).
-- Reviews: empty state → submit on `/review/` → renders live in site carousel (stars + `#clients-counter`) → admin edit syncs live → admin delete returns site to empty state; malicious XSS payloads escaped on **both** public site and admin panel.
+- Reviews: `#reviews` confirmed absent from `index.html`; submitting a review on `/review/` writes to Firestore and appears live in Admin dashboard; malicious XSS payloads escaped in admin; admin edit & delete verified end-to-end.
 - Contact form: inline empty validation → happy path saves to Firestore + calls Formspree + escapes in admin Messages → honeypot (`_gotcha`) drops bot silently.
 - Tracking: writes visitor doc (`analytics/visitors/list/{id}`), `analytics/stats`, and `pageTimes`.
 - Ad-blocker mode (all Firebase & `ipapi.co` requests aborted): 0 page errors, 0 app console errors, review skeletons cleared to empty state, contact form falls back to Formspree only.
@@ -68,17 +71,18 @@ Tested end-to-end across live multi-tab browser contexts using an in-memory + `l
 
 | Area | Key Upgrades |
 |---|---|
-| **Design System** (`css/main.css`) | Replaced 5,340 lines of conflicting inline CSS (95 `!important`, 38 `.light-mode` patches) with a single mobile-first BEM stylesheet: CSS custom properties for color, fluid `clamp()` typography (self-hosted Inter + Space Grotesk variable WOFF2), spacing, radii, shadows, z-index, and motion tokens; dark/light themes with no-flash inline bootstrap; `prefers-reduced-motion` safety net. |
-| **Sticky Navbar** | Fixed the 769–900 px dead-zone where both menu and hamburger disappeared. Semantic `<header>` + `<nav>`, `IntersectionObserver` active-section highlighting, Resume download CTA, accessible theme toggle, and focus-trapped/inert mobile menu drawer. |
-| **Hero** | Removed the 3.2 s blocking intro overlay and 3.2 s main-thread tsParticles library. Crisp editorial layout with subtle CSS grid + smooth radial gradients (zero heavy GPU blur filters), accessible vanilla typing role animation (no Typed.js CDN, zero CLS), primary CTAs (View Projects, Download Resume, Hire Me, View online résumé), labeled social icons, and AVIF/WebP/JPEG responsive portrait (`fetchpriority="high"`, 30 KB AVIF vs 1.88 MB PNG). |
-| **About** | Preserved full bio verbatim, optimized square portrait with sticky desktop framing, structured quick-facts `<dl>` (Location, Education, Focus, Availability), 4 highlight cards, and responsive 2×2 → 4×1 stat counters (final numbers in HTML for no-JS/SEO). |
-| **Achievements** | Preserved all 3 cards verbatim (PropCare NW UK ₹40K, FutureAI Global Hackathon Organizer, NIT National Ideathon 1st Prize) with WCAG AA chips, deliverables strip, company badges, and keyboard-accessible certificate preview button opening the lightbox. |
-| **Experience & Education** | Static semantic `<ol>` timeline (removed JS-only rendering & fixed marker overflow caused by list reset specificity). Preserved all 4 entries verbatim. |
-| **Skills** | Self-hosted all 14 official skill SVGs (`image/skills/`) + sprite icons for AI/ML skills (zero third-party icon CDNs). Fixed edge-to-edge padding and ellipsis truncation (`LLMs (Large Language Models)`, `Prompt Engineering`, `GCP (Google Cloud)` now display in full). Proper `role="group"` + `aria-pressed` filter bar. |
-| **Projects** | Self-hosted & cropped all 6 project previews to AVIF/WebP/JPEG (`16:10`), eliminating fragile Pinterest hot-links. Made Live / GitHub links **always visible** (fixing B3 where links were invisible on mobile/keyboard). Added category filters (`All`, `AI & ML`, `Web Apps`), tech tags, and upgraded "View All Projects" to a proper `<button>` with skeleton loading, session cache, and rate-limit fallback. |
-| **Certifications** | Deduplicated the repeated NIT Ideathon entry (10 → 9 unique). Removed fabricated "VERIFIED / SECURE ID: LM-xxxx / ACTIVE" badges. Responsive grid with AVIF/WebP/JPEG `srcset`, "View All Certificates" toggle button, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
-| **Services** | Added "What I Do" section grounded strictly in existing portfolio & review-form data (Web Development with SEO, Website Deployment, Final Year Projects). |
-| **Reviews** | Restored the missing Testimonials section with a zero-dependency CSS scroll-snap accessible carousel, skeleton placeholders (no layout jump), previous/next buttons + keyboard arrow support, live rating summary, empty state, and "Leave a review" CTA linking to `/review/`. |
+| **Design System** (`css/main.css`) | Bespoke **Obsidian Deep-Space** aesthetic (`#030612` strict dark default, `#f5f7fc` light mode via toggle only): high-contrast Starlight White primary CTAs, Ice-Cyan + Champagne-Gold precision accents (7:1+ WCAG AA contrast), smoked-obsidian specular cards (zero card `backdrop-filter` GPU drag), fluid `clamp()` typography (self-hosted Inter + Space Grotesk variable WOFF2), zero emojis anywhere, `prefers-reduced-motion` safety net. |
+| **Deep-Space Galaxy Engine** (`js/main.js`) | Zero-JS 0 ms CSS pinpoint starfield on first paint, seamlessly upgrading on interaction/idle to a 2-layer offscreen-baked HTML5 `<canvas>` rendering a tilted Spiral Galaxy, diagonal Milky Way stardust band, 240+ background stars, 30fps twinkling diffraction-flare hero stars, periodic shooting comets, scroll/cursor parallax, and hairline cursor constellation threads. |
+| **Sticky Navbar & Brand Emblem** | Enlarged `50px` circular orbital `.brand__emblem` crest with glowing cyan halo + "AI Engineer" monospaced subtitle; floating pill navigation bar with `IntersectionObserver` active-section highlight, Resume CTA, theme toggle, and focus-trapped/inert mobile drawer. |
+| **Hero** | Removed the 3.2 s blocking intro overlay and tsParticles CDN. Bespoke editorial layout with orbital dual-ring HUD portrait (`data-tilt`), 2 floating achievement badges, vanilla terminal-styled typing roles, kinetic stack marquee ticker, primary CTAs, labeled social icons, and WebP/JPEG responsive portrait (`fetchpriority="high"`, 20 KB WebP vs 1.88 MB PNG). |
+| **About** | Asymmetric 12-column **Bento Grid** with full-bleed portrait spanning 2 rows, verbatim bio, symmetrical 2×2 structured quick-facts `<dl>` (Location, Education, Specialization, Availability), 4 colored highlight tiles, and 4 animated stat counters. |
+| **Achievements** | Preserved all 3 cards verbatim (PropCare NW UK ₹40K, FutureAI Global Hackathon Organizer, NIT National Ideathon 1st Prize) with top accent bars, SVG icons (zero emojis), deliverables strip, company chips, and keyboard-accessible certificate preview button opening the lightbox. |
+| **Experience & Education** | Centered alternating cosmic `<ol>` timeline on desktop (left-spine on mobile/tablet) with glowing orbital milestone nodes (`--active` pulse on current NIT Trichy internship). Preserved all 4 entries verbatim. |
+| **Skills** | Modular pedestal tile grid with category-tinted hover highlights and self-hosted official SVGs (`image/skills/`) + sprite icons for AI/ML skills (zero third-party icon CDNs). Proper `role="group"` + `aria-pressed` filter bar. |
+| **Projects** | 3-column showcase with indexed `16:10` WebP/JPEG previews, 3D tilt (`pointer:fine`), always-visible Live / GitHub links, category filters (`All`, `AI & ML`, `Web Apps`), and accessible "View All Projects" GitHub drawer with skeleton loading and session caching. |
+| **Certifications** | Exact **3 × 3** desktop gallery displaying all 9 unique certificates (deduplicated NIT Ideathon, removed fabricated security IDs) with `4:3` frames, subtle Inspect hover overlay, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
+| **Services** | Indexed 3-column "What I Do" section grounded strictly in existing portfolio & review-form data (Web Development with SEO, Website Deployment, Final Year Projects). |
+| **Reviews** | Removed the `#reviews` testimonial section and its nav/footer links from `index.html` per owner request; kept `/review/index.html`, `js/review.js`, and admin review moderation fully intact. |
 | **Contact** | Accessible `<label for>` form with inline validation, `aria-invalid`, `_gotcha` honeypot spam protection, dual submission (Firestore + Formspree with graceful fallback if either fails), click-to-copy email button + toast, and labeled WhatsApp/LinkedIn/GitHub/Instagram links. Removed anti-right-click / print / select-all blocking scripts. |
 | **Footer & Extras** | Semantic `<footer>` with Quick Links, socials, contact info, dynamic copyright year, back-to-top link + floating button, top scroll-progress bar (`transform: scaleX`), scroll-reveal animations (`transform`/`opacity` only), and custom `404.html`. |
 | **`resume.html`** | Rebuilt to match the v2 design system (dark & light themes) with every original fact preserved verbatim, sticky toolbar (Back, View PDF, Download PDF, Print, Theme), non-blocking PDF callout banner, optimized circular portrait, and A4 `@media print` styling (clean 2-page PDF). |
@@ -211,3 +215,4 @@ git push origin main
 ```
 
 In **Vercel Project Settings → Domains**, confirm `www.lokeshloki.in` is the primary domain (with `lokeshloki.in` redirecting 308 → `www.lokeshloki.in`, matching `<link rel="canonical">` and `sitemap.xml`).
+
