@@ -1,6 +1,6 @@
-# Lokesh M — Developer Portfolio (v2.2)
+# Lokesh M — Developer Portfolio (v3.0)
 
-Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy. Features an Obsidian Deep-Space dark-by-default theme (with light toggle), interactive Spiral Galaxy & constellation starfield canvas, Bento About layout, alternating timeline, and 3 × 3 certifications lightbox gallery.
+Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy. Designed in a restrained **Architectural Carbon & Warm Paper** editorial style (strict dark default with light toggle), structured JSON-LD SEO graph, executive experience ledger, hairline skills matrix, and 3 × 3 certifications lightbox gallery — scoring **100 / 100 / 100 / 100** on both Mobile and Desktop Lighthouse.
 
 - **Live site:** https://www.lokeshloki.in (Vercel: https://lokeshloki-in.vercel.app)
 - **Design tokens & component guide:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)

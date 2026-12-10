@@ -13,8 +13,7 @@
     <script>(function(){var d=document.documentElement,t='dark';d.classList.add('js');try{if(localStorage.getItem('theme')==='light')t='light'}catch(e){}d.setAttribute('data-theme',t)})();</script>
 
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0d">
 
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png">
@@ -24,9 +23,9 @@
 
     <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/main.min.css?v=2.0.0">
-    <link rel="stylesheet" href="/css/pages.min.css?v=2.0.0">
-    <script src="/js/main.min.js?v=2.0.0" defer></script>
+    <link rel="stylesheet" href="/css/main.min.css?v=3.0.0">
+    <link rel="stylesheet" href="/css/pages.min.css?v=3.0.0">
+    <script src="/js/main.min.js?v=3.0.0" defer></script>
 </head>
 
 <body>
@@ -36,10 +35,10 @@
         <div class="page-card">
             <div class="review-top">
                 <a class="brand" href="/">
-                    <span class="brand__emblem" aria-hidden="true">
-                        <img class="brand__logo" src="/image/optimized/logo-128.png" alt="" width="48" height="49">
+                    <span class="brand__mark" aria-hidden="true">
+                        <img class="brand__logo" src="/image/optimized/logo-128.png" alt="" width="40" height="41">
                     </span>
-                    <span class="brand__name">Lokesh<span class="text-gradient">.M</span></span>
+                    <span class="brand__name">Lokesh M</span>
                     <span class="sr-only"> — home</span>
                 </a>
                 <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">
@@ -50,7 +49,7 @@
 
             <section class="card" aria-labelledby="error-heading">
                 <div class="card__body error-card__body">
-                    <p class="error-code text-gradient" aria-hidden="true">404</p>
+                    <p class="error-code" aria-hidden="true">ERROR 404</p>
                     <h1 class="error-title" id="error-heading">Page not found</h1>
                     <p class="error-text">The link you followed may be broken or the page may have moved. Here are a few
                         places to go next.</p>
@@ -59,7 +58,7 @@
                             <svg class="icon" aria-hidden="true"><use href="/image/icons.svg#i-house"></use></svg>
                             Back to home
                         </a>
-                        <a class="btn" href="/#projects">View projects</a>
+                        <a class="btn btn--surface" href="/#projects">View projects</a>
                         <a class="btn btn--ghost" href="/#contact">Contact</a>
                     </div>
                 </div>
