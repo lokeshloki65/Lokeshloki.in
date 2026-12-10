@@ -1,4 +1,4 @@
-# REPORT.md — Portfolio v3.0 (Editorial Craft & SEO) Upgrade & Verification
+# REPORT.md — Portfolio v3.5 (Midnight Sky Atelier) Upgrade & Verification
 
 > **Branch:** `upgrade/portfolio-v2` (branched off `origin/main` at `e46034d`, not pushed to `main`)
 > **Workspace:** `D:\donwloads\Lokeshloki.in-main\Lokeshloki.in-main`
@@ -11,20 +11,20 @@
 
 ### 1.1 Lighthouse (Chromium, throttled mobile & desktop, analytics blocked)
 
-| Metric | v1 Mobile (live) | v3.0 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v3.0 Desktop (local Vercel-equiv.) |
+| Metric | v1 Mobile (live) | v3.5 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v3.5 Desktop (local Vercel-equiv.) |
 |---|---:|---:|---|---:|---:|
-| **Performance** | **16** | **100** | ≥ 90 | **68** | **100** |
+| **Performance** | **16** | **100** | ≥ 90 | **68** | **99** |
 | **Accessibility** | **79** | **100** | ≥ 95 | **79** | **100** |
 | **Best Practices** | 100 | **100** | ≥ 95 | 100 | **100** |
 | **SEO** | **92** | **100** | ≥ 95 | **92** | **100** |
 | **LCP** | 17.0 s | **0.9 s** | < 2.5 s | 4.0 s | **0.7 s** |
-| **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.000** |
+| **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.001** |
 | **FCP** | 3.1 s | **0.9 s** | — | 1.2 s | **0.4 s** |
-| **Speed Index** | 8.0 s | **1.2 s** | — | 3.7 s | **0.5 s** |
+| **Speed Index** | 8.0 s | **1.5 s** | — | 3.7 s | **0.9 s** |
 | **TBT** | 2,480 ms | **0 ms** | — | 10 ms | **0 ms** |
-| **Transfer weight** | 3,196 KiB | **186 KiB** (−94.2%) | — | 3,061 KiB | **187 KiB** (−93.9%) |
+| **Transfer weight** | 3,196 KiB | **190 KiB** (−94.1%) | — | 3,061 KiB | **191 KiB** (−93.8%) |
 
-> Note: v3.0 achieves a **perfect 100 / 100 / 100 / 100** on both Mobile and Desktop with **0 ms TBT** and **0.000 CLS** locally with Brotli/Gzip and exact `vercel.json` headers (`serve.mjs`). Re-run PageSpeed Insights on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live edge TTFB.
+> Note: v3.5 achieves **100 / 100 / 100 / 100** on Mobile and **99 / 100 / 100 / 100** on Desktop with **0 ms TBT**, **0.000 mobile CLS**, and a live twilight night-sky canvas + shooting stars + GPU animations locally with Brotli/Gzip and exact `vercel.json` headers (`serve.mjs`). Re-run PageSpeed Insights on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live edge TTFB.
 
 ### 1.2 Accessibility (`@axe-core/playwright`, WCAG 2.1 Level A & AA)
 
@@ -44,7 +44,8 @@
 - **Resume A4 Print (`emulateMedia('print')` + `page.pdf({ format: 'A4' })`):** Clean **2-page** print layout; toolbar/callout hidden; crisp borders and black-on-white typography.
 - **Interactive checks (keyboard + click/touch):**
   - Mobile menu: opens with `aria-expanded="true"`, marks `#main` + `footer` `inert`, traps `Tab` / `Shift+Tab`, closes on `Escape` (restoring focus to `.menu-toggle`) and closes on anchor click.
-  - Theme toggle: always boots in strict **Dark Mode** (`data-theme="dark"`, even under OS `prefers-color-scheme: light`); switches to Warm Editorial Paper Light Mode only when toggled, persists in `localStorage` across reloads with zero flash.
+  - Theme toggle: always boots in strict **Dark Mode** (`data-theme="dark"`, even under OS `prefers-color-scheme: light`); switches to Morning Horizon Light Mode only when toggled, persists in `localStorage` across reloads with zero flash, and re-bakes `#sky-canvas`.
+  - Living Twilight Sky & GPU motion verified (`#sky-canvas.is-ready = true` on interaction/idle, `.role-flip__item` count = `3`, directional `.card--sheen`, animated stat counters, `0` non-composited animations, respects `prefers-reduced-motion`).
   - Zero emojis verified programmatically (`0` `Extended_Pictographic` glyphs across `index.html`, `resume.html`, `review/index.html`, `404.html`).
   - SEO structured data verified (`@graph` with 4 linked schemas: `WebSite`, `ProfilePage`, `Person` with credentials/awards/affiliation, and `ItemList` of all 6 real software applications; plus `BreadcrumbList` + `ProfilePage` on `resume.html`).
   - Filters: Skills (`All` 18 / `AI / ML` 4) and Projects (`All` 6 / `AI & ML` 2) update `aria-pressed` and visibility cleanly.
@@ -71,16 +72,16 @@ Tested end-to-end across live multi-tab browser contexts using an in-memory + `l
 
 | Area | Key Upgrades |
 |---|---|
-| **Design System** (`css/main.css`) | **v3.0 Editorial Architectural** system — zero AI-template gimmicks: warm-neutral matte carbon (`#0b0b0d`) strict dark default + archival warm ivory paper (`#faf9f6`) light toggle, restrained warm brass (`#d9a05b` dark / `#8f5611` light) accent, crisp `1px` hairline dividers, rectangular-rounded `8px` controls (zero glowing neon pills, zero spinning orbits, zero HUD reticles, zero marquee tickers, zero emojis), self-hosted Inter + Space Grotesk variable WOFF2, minified to `30.9 KB` CSS & `12.7 KB` JS. |
-| **Sticky Navbar** | Clean full-width `68px` hairline sticky bar, crisp `40px` framed `LM` monogram + `Lokesh M` wordmark, understated text nav with brass active underline (`IntersectionObserver`), rectangular `Resume` button, theme toggle, and hairline mobile drawer (focus-trapped + `inert`). |
-| **Hero** | Recruiter-first editorial split: plain availability line, confident `<h1>Lokesh M</h1>`, clear role & impact summary (no jittery typing gimmick), clean CTA row, clean unobstructed studio portrait (`20 KB` WebP `fetchpriority="high"`, zero stickers covering his face/hair), and 4-column executive metrics ledger (`#tech-stats`, `#clients-counter`). |
-| **About** | Two-column editorial narrative with portrait + hairline Quick Facts `<dl>` on left, authentic bio + hairline highlight rows + direct resume/contact CTAs on right. |
-| **Achievements** | Three horizontal editorial case-study rows (`15.5rem` category column + narrative column): PropCare NW (UK ₹40K), FutureAI Global Hackathon (350+ participants & FAANG judges), and NIT AI for ALL Ideathon 1st Prize with inline certificate viewer trigger. |
-| **Experience & Education** | Executive 2-column chronological ledger (`Date & Type` on left, `Role, Institution & Impact` on right, separated by crisp `1px` rules) — scans like a senior CV on every viewport. |
-| **Projects** | Spacious 2-column editorial showcase with minimal underline category tabs (`All`, `AI & Machine Learning`, `Web Applications`), crisp `16:10` WebP/JPEG screenshots, understated inline metadata, direct Live / GitHub links, and `#load-more-projects` GitHub repository loader. |
+| **Design System** (`css/main.css`) | **v3.5 Midnight Sky Atelier** system — combines an atmospheric midnight twilight sky (`#060913`) strict dark default + morning horizon light toggle (`#f6f8fc`) with refined modern motion and zero AI-template gimmicks: celestial sky-blue (`#60a5fa` / `#93c5fd` dark, `#1d4ed8` light WCAG AA) accents, offscreen-baked living starfield + drifting upper aurora horizon + graceful shooting stars (`#sky-canvas`, 30fps, boots on interaction/idle for 0ms TBT), directional `.card--sheen` hover light, primary button light-sheen sweep, GPU-only spring reveals, zero spinning orbits/HUD brackets/marquee/emojis, self-hosted Inter + Space Grotesk variable WOFF2, minified to `38.9 KB` CSS & `19.8 KB` JS. |
+| **Sticky Navbar** | Clean full-width `72px` glass-on-scroll sticky bar, upgraded `44px` squircle `LM` monogram + `Lokesh M / AI & Full-Stack` wordmark, animated underline nav (`IntersectionObserver`), crisp pill `Resume` button, theme toggle, and opaque midnight mobile drawer (focus-trapped + `inert`). |
+| **Hero** | Atmospheric twilight horizon split: clean availability line, bold `<h1>Lokesh M</h1>`, smooth GPU vertical **Role Flipper** (cycles 3 real roles without cliché typing box), clear impact summary, primary CTA with subtle sheen sweep, unobstructed studio portrait (`20 KB` WebP `fetchpriority="high"`, top sky-horizon hairline sheen), and 4-column animated stats strip (`#tech-stats`, `#clients-counter`). |
+| **About** | Two-column narrative with portrait + architectural Quick Facts `<dl>` card on left, authentic bio + interactive 2×2 highlight cards + direct resume/contact CTAs on right. |
+| **Achievements** | Three horizontal case-study cards (`.card--sheen`, `14.5rem` category column + narrative column): PropCare NW (UK ₹40K), FutureAI Global Hackathon (350+ participants & FAANG judges), and NIT AI for ALL Ideathon 1st Prize with inline certificate viewer trigger. |
+| **Experience & Education** | Architectural vertical-spine ledger with glowing sky-blue active node + `.card--sheen` timeline cards (`Date & Type` left, `Role, Institution & Impact` right) — cleanly scannable on mobile and desktop. |
+| **Projects** | Spacious 2-column studio showcase with animated underline category tabs (`All`, `AI & Machine Learning`, `Web Applications`), crisp `16:10` WebP/JPEG screenshots with subtle zoom, sky-accent metadata, direct Live / GitHub links with animated arrow nudges, and `#load-more-projects` GitHub repository loader. |
 | **Skills** | Hairline bordered architectural matrix grid with minimal underline category tabs and self-hosted official SVGs (`image/skills/`) + sprite icons for AI/ML skills (zero third-party icon CDNs). |
-| **Certifications** | Exact **3 × 3** desktop gallery displaying all 9 unique certificates (deduplicated NIT Ideathon, removed fabricated security IDs) with `4:3` frames, subtle hover label, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
-| **Services** | Clean 3-column top-ruled editorial list grounded strictly in real services (Web Development with Technical SEO, Website & Cloud Deployment, AI/ML & Final-Year Engineering Projects). |
+| **Certifications** | Exact **3 × 3** desktop gallery displaying all 9 unique certificates (deduplicated NIT Ideathon, removed fabricated security IDs) with `4:3` frames, subtle hover zoom overlay, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
+| **Services** | Clean 3-column studio grid with subtle sky-blue SVG icon badges grounded strictly in real services (Web Development with Technical SEO, Website & Cloud Deployment, AI/ML & Final-Year Engineering Projects). |
 | **SEO & Structured Data** | Keyword-focused title & meta description, `hreflang`, `robots` large-preview directives, Open Graph `profile` + 1200×630 card, updated `sitemap.xml`, and rich JSON-LD `@graph` (`WebSite`, `ProfilePage`, `Person` with credentials/awards/NIT affiliation, `ItemList` of all 6 real projects, plus `BreadcrumbList` + `ProfilePage` on `resume.html`). |
 | **Reviews** | Removed the `#reviews` testimonial section and its nav/footer links from `index.html` per owner request; kept `/review/index.html`, `js/review.js`, and admin review moderation fully intact and restyled to v3.0. |
 | **Contact** | Accessible `<label for>` form with inline validation, `aria-invalid`, `_gotcha` honeypot spam protection, dual submission (Firestore + Formspree with graceful fallback if either fails), click-to-copy email button + toast, and labeled WhatsApp/LinkedIn/GitHub/Instagram links. Removed anti-right-click / print / select-all blocking scripts. |

@@ -19,7 +19,7 @@
     <script>(function(){var d=document.documentElement,t='dark';d.classList.add('js');try{if(localStorage.getItem('theme')==='light')t='light'}catch(e){}d.setAttribute('data-theme',t)})();</script>
 
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" content="#0b0b0d">
+    <meta name="theme-color" content="#060913">
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="profile">
@@ -51,10 +51,10 @@
     <!-- Critical resources -->
     <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/main.min.css?v=3.0.0">
-    <script src="js/main.min.js?v=3.0.0" defer></script>
+    <link rel="stylesheet" href="css/main.min.css?v=3.5.0">
+    <script src="js/main.min.js?v=3.5.0" defer></script>
 
-    <!-- Structured Data Graph (WebSite, ProfilePage, Person, Projects ItemList, Services) -->
+    <!-- Structured Data Graph (WebSite, ProfilePage, Person, Projects ItemList) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -138,6 +138,11 @@
 </head>
 
 <body>
+    <!-- Living Atmospheric Night Sky Backdrop (calm horizon aurora, pinpoint stars, graceful shooting stars) -->
+    <div class="sky-backdrop" aria-hidden="true">
+        <canvas class="sky-canvas" id="sky-canvas"></canvas>
+    </div>
+
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
 
@@ -148,10 +153,13 @@
                 <span class="brand__mark" aria-hidden="true">
                     <picture>
                         <source type="image/webp" srcset="image/optimized/logo-128.webp 1x, image/optimized/logo-128.webp 2x">
-                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="40" height="41">
+                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="44" height="45">
                     </picture>
                 </span>
-                <span class="brand__name">Lokesh M</span>
+                <span class="brand__meta">
+                    <span class="brand__name">Lokesh M</span>
+                    <span class="brand__sub">AI &amp; Full-Stack</span>
+                </span>
                 <span class="sr-only"> — back to top</span>
             </a>
 
@@ -221,24 +229,30 @@
                             <span>Available for AI &amp; Full-Stack roles · Vellore, Tamil Nadu, India</span>
                         </p>
 
-                        <h1 class="hero__title" id="hero-title" data-cms="home-title">Lokesh M</h1>
+                        <h1 class="hero__title" id="hero-title" data-cms="home-title">
+                            <span class="text-gradient">Lokesh M</span>
+                        </h1>
 
-                        <p class="hero__subtitle" data-cms="home-subtitle">
-                            <strong>AI &amp; Full-Stack Developer</strong> building practical LLM, RAG, and production
-                            web applications.
+                        <p class="hero__role-line" data-cms="home-subtitle">
+                            <span class="role-flip" data-role-flip>
+                                <span class="role-flip__item" data-state="active">AI &amp; Full-Stack Developer</span>
+                                <span class="role-flip__item" data-state="hidden" aria-hidden="true">LLM &amp; RAG Systems Engineer</span>
+                                <span class="role-flip__item" data-state="hidden" aria-hidden="true">Python, FastAPI &amp; React Builder</span>
+                            </span>
+                            <span>crafting fast, real-world software.</span>
                         </p>
 
                         <p class="hero__lede" data-cms="home-desc">
                             Final-year B.Tech AI &amp; Data Science student, <strong>AI &amp; ML Intern at NIT
                                 Tiruchirappalli (TCS Foundation)</strong>, and <strong>First Prize winner at NIT AI
-                                for ALL Ideathon 2026</strong>. Delivering clean, fast software across Python, FastAPI,
-                            React, and cloud platforms.
+                                for ALL Ideathon 2026</strong>. Delivering scalable LLM pipelines, smart web platforms,
+                            and international client launches.
                         </p>
 
                         <div class="hero__actions">
                             <a class="btn btn--primary" href="#projects">
                                 View Projects
-                                <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-arrow-right"></use></svg>
+                                <svg class="icon icon--arrow" aria-hidden="true"><use href="image/icons.svg#i-arrow-right"></use></svg>
                             </a>
                             <a class="btn btn--surface" href="RESUME.pdf" download="Lokesh_M_Resume.pdf">
                                 <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-download"></use></svg>
@@ -276,10 +290,10 @@
                             <picture>
                                 <source type="image/webp"
                                     srcset="image/optimized/hero-lokesh-480.webp 480w, image/optimized/hero-lokesh-720.webp 720w, image/optimized/hero-lokesh-960.webp 960w"
-                                    sizes="(min-width: 60em) 24rem, (min-width: 40em) 21rem, 84vw">
+                                    sizes="(min-width: 60em) 24.5rem, (min-width: 40em) 21rem, 84vw">
                                 <img class="hero__img" src="image/optimized/hero-lokesh-720.jpg"
                                     srcset="image/optimized/hero-lokesh-480.jpg 480w, image/optimized/hero-lokesh-720.jpg 720w, image/optimized/hero-lokesh-960.jpg 960w"
-                                    sizes="(min-width: 60em) 24rem, (min-width: 40em) 21rem, 84vw"
+                                    sizes="(min-width: 60em) 24.5rem, (min-width: 40em) 21rem, 84vw"
                                     alt="Lokesh M, AI and Full-Stack Developer from Vellore, India" width="720"
                                     height="873" fetchpriority="high" decoding="async">
                             </picture>
@@ -293,19 +307,19 @@
 
                 <!-- Executive Track-Record Strip (CMS-wired #tech-stats & #clients-counter) -->
                 <ul class="metrics" id="tech-stats" role="list" aria-label="Key milestones and numbers">
-                    <li class="metric">
+                    <li class="metric card--sheen">
                         <span class="metric__value"><span class="counter" data-target="65">65</span><span class="metric__plus">+</span></span>
                         <span class="metric__label">Projects Built</span>
                     </li>
-                    <li class="metric">
+                    <li class="metric card--sheen">
                         <span class="metric__value"><span class="counter" data-target="10">10</span><span class="metric__plus">+</span></span>
                         <span class="metric__label">Verified Certifications</span>
                     </li>
-                    <li class="metric">
+                    <li class="metric card--sheen">
                         <span class="metric__value"><span class="counter" data-target="2">2</span><span class="metric__plus">+</span></span>
                         <span class="metric__label">Years Building in Production</span>
                     </li>
-                    <li class="metric">
+                    <li class="metric card--sheen">
                         <span class="metric__value"><span class="counter" id="clients-counter" data-target="2">2</span></span>
                         <span class="metric__label">Clients Served (incl. UK)</span>
                     </li>
@@ -327,16 +341,16 @@
                             <picture>
                                 <source type="image/webp"
                                     srcset="image/optimized/about-lokesh-480.webp 480w, image/optimized/about-lokesh-720.webp 720w, image/optimized/about-lokesh-960.webp 960w"
-                                    sizes="(min-width: 58em) 21rem, 90vw">
+                                    sizes="(min-width: 58em) 21.5rem, 90vw">
                                 <img src="image/optimized/about-lokesh-720.jpg"
                                     srcset="image/optimized/about-lokesh-480.jpg 480w, image/optimized/about-lokesh-720.jpg 720w, image/optimized/about-lokesh-960.jpg 960w"
-                                    sizes="(min-width: 58em) 21rem, 90vw"
+                                    sizes="(min-width: 58em) 21.5rem, 90vw"
                                     alt="Portrait of Lokesh M in Vellore, Tamil Nadu" width="720" height="720"
                                     loading="lazy" decoding="async">
                             </picture>
                         </figure>
 
-                        <dl class="facts">
+                        <dl class="card facts">
                             <div class="facts__row">
                                 <dt>Location</dt>
                                 <dd>Vellore, Tamil Nadu, India</dd>
@@ -350,13 +364,13 @@
                                 <dd>LLMs, RAG, Agentic AI, Python, FastAPI &amp; React</dd>
                             </div>
                             <div class="facts__row">
-                                <dt>Status</dt>
-                                <dd><span class="status-dot" aria-hidden="true"></span> Open to internships, full-time roles &amp; freelance work</dd>
+                                <dt>Availability</dt>
+                                <dd><span class="status-dot" aria-hidden="true"></span> Open to roles &amp; freelance work</dd>
                             </div>
                         </dl>
                     </aside>
 
-                    <div class="about__body" data-reveal style="--reveal-delay: 70ms">
+                    <div class="about__body" data-reveal style="--reveal-delay: 80ms">
                         <div class="about__text" id="about-text" data-cms="about">
                             <p>
                                 I'm <strong>Lokesh M</strong> from <strong>Vellore</strong>, a passionate
@@ -375,21 +389,21 @@
                         </div>
 
                         <ul class="highlights" role="list" aria-label="Career highlights">
-                            <li class="highlight">
+                            <li class="highlight card--sheen">
                                 <span class="highlight__title">NIT Tiruchirappalli Intern</span>
                                 <span class="highlight__meta">AI &amp; ML — Tata Centre (TCS Foundation)</span>
                             </li>
-                            <li class="highlight">
+                            <li class="highlight card--sheen">
                                 <span class="highlight__title">NIT National 1st Prize</span>
                                 <span class="highlight__meta">AI for ALL Ideathon 2026 Winner</span>
                             </li>
-                            <li class="highlight">
+                            <li class="highlight card--sheen">
                                 <span class="highlight__title">International Client Delivery</span>
-                                <span class="highlight__meta">PropCare NW (UK) — ₹40,000 full web &amp; SEO launch</span>
+                                <span class="highlight__meta">PropCare NW (UK) — ₹40,000 web &amp; SEO launch</span>
                             </li>
-                            <li class="highlight">
+                            <li class="highlight card--sheen">
                                 <span class="highlight__title">FutureAI Global Hackathon</span>
-                                <span class="highlight__meta">Organizer — 450+ teams &amp; FAANG industry judges</span>
+                                <span class="highlight__meta">Organizer — 450+ teams &amp; FAANG judges</span>
                             </li>
                         </ul>
 
@@ -417,7 +431,7 @@
 
                 <div class="milestones">
                     <!-- Milestone 1 -->
-                    <article class="milestone" data-reveal>
+                    <article class="card card--interactive card--sheen milestone" data-reveal>
                         <div class="milestone__aside">
                             <p class="milestone__tag">International Client · UK</p>
                             <p class="milestone__sub">₹40,000 Project · Live</p>
@@ -457,7 +471,7 @@
                     </article>
 
                     <!-- Milestone 2 -->
-                    <article class="milestone" data-reveal>
+                    <article class="card card--interactive card--sheen milestone" data-reveal style="--reveal-delay: 70ms">
                         <div class="milestone__aside">
                             <p class="milestone__tag">Global Hackathon</p>
                             <p class="milestone__sub">Manager &amp; Organizer</p>
@@ -488,7 +502,7 @@
                     </article>
 
                     <!-- Milestone 3 -->
-                    <article class="milestone" data-reveal>
+                    <article class="card card--interactive card--sheen milestone" data-reveal style="--reveal-delay: 140ms">
                         <div class="milestone__aside">
                             <p class="milestone__tag">National First Place</p>
                             <p class="milestone__sub">NIT Trichy · Feb 2026</p>
@@ -535,65 +549,73 @@
                 </header>
 
                 <ol class="ledger" role="list" id="timeline-container">
-                    <li class="ledger__row ledger__row--active" data-reveal>
-                        <div class="ledger__when">
-                            <time class="ledger__date">MAY 2026 – Present</time>
-                            <span class="ledger__type"><span class="status-dot" aria-hidden="true"></span> Experience</span>
+                    <li class="ledger__item ledger__item--active" data-reveal>
+                        <div class="card card--sheen ledger__row">
+                            <div class="ledger__when">
+                                <time class="ledger__date">MAY 2026 – Present</time>
+                                <span class="ledger__type"><span class="status-dot" aria-hidden="true"></span> Experience</span>
+                            </div>
+                            <article class="ledger__body">
+                                <h3 class="ledger__role">Artificial Intelligence &amp; Machine Learning Intern</h3>
+                                <p class="ledger__org">TCS Foundation (in collaboration with NIT Tiruchirappalli)</p>
+                                <p class="ledger__desc">
+                                    Selected through the AI for ALL Ideathon conducted by NIT in collaboration with TCS
+                                    Foundation. Working on Artificial Intelligence and Machine Learning solutions focused on
+                                    real-world agricultural problem solving, LLM prompt optimization, model development, and
+                                    applied research.
+                                </p>
+                            </article>
                         </div>
-                        <article class="ledger__body">
-                            <h3 class="ledger__role">Artificial Intelligence &amp; Machine Learning Intern</h3>
-                            <p class="ledger__org">TCS Foundation (in collaboration with NIT Tiruchirappalli)</p>
-                            <p class="ledger__desc">
-                                Selected through the AI for ALL Ideathon conducted by NIT in collaboration with TCS
-                                Foundation. Working on Artificial Intelligence and Machine Learning solutions focused on
-                                real-world agricultural problem solving, LLM prompt optimization, model development, and
-                                applied research.
-                            </p>
-                        </article>
                     </li>
 
-                    <li class="ledger__row" data-reveal>
-                        <div class="ledger__when">
-                            <time class="ledger__date">2023 – 2027</time>
-                            <span class="ledger__type">Education</span>
+                    <li class="ledger__item" data-reveal style="--reveal-delay: 60ms">
+                        <div class="card card--sheen ledger__row">
+                            <div class="ledger__when">
+                                <time class="ledger__date">2023 – 2027</time>
+                                <span class="ledger__type">Education</span>
+                            </div>
+                            <article class="ledger__body">
+                                <h3 class="ledger__role">B.Tech in Artificial Intelligence &amp; Data Science</h3>
+                                <p class="ledger__org">Shree Venkateshwara Hi-Tech Engineering College</p>
+                                <p class="ledger__desc">
+                                    Focusing on machine learning, data structures, applied AI systems, and full-stack web
+                                    engineering while maintaining a strong academic record.
+                                </p>
+                            </article>
                         </div>
-                        <article class="ledger__body">
-                            <h3 class="ledger__role">B.Tech in Artificial Intelligence &amp; Data Science</h3>
-                            <p class="ledger__org">Shree Venkateshwara Hi-Tech Engineering College</p>
-                            <p class="ledger__desc">
-                                Focusing on machine learning, data structures, applied AI systems, and full-stack web
-                                engineering while maintaining a strong academic record.
-                            </p>
-                        </article>
                     </li>
 
-                    <li class="ledger__row" data-reveal>
-                        <div class="ledger__when">
-                            <time class="ledger__date">June 2025 – July 2025</time>
-                            <span class="ledger__type">Experience</span>
+                    <li class="ledger__item" data-reveal style="--reveal-delay: 120ms">
+                        <div class="card card--sheen ledger__row">
+                            <div class="ledger__when">
+                                <time class="ledger__date">June 2025 – July 2025</time>
+                                <span class="ledger__type">Experience</span>
+                            </div>
+                            <article class="ledger__body">
+                                <h3 class="ledger__role">Web Development Intern</h3>
+                                <p class="ledger__org">CodeTech-IT Solution</p>
+                                <p class="ledger__desc">
+                                    Built and maintained responsive web applications using HTML, CSS, and JavaScript,
+                                    shipping UI features and collaborating via Git.
+                                </p>
+                            </article>
                         </div>
-                        <article class="ledger__body">
-                            <h3 class="ledger__role">Web Development Intern</h3>
-                            <p class="ledger__org">CodeTech-IT Solution</p>
-                            <p class="ledger__desc">
-                                Built and maintained responsive web applications using HTML, CSS, and JavaScript,
-                                shipping UI features and collaborating via Git.
-                            </p>
-                        </article>
                     </li>
 
-                    <li class="ledger__row" data-reveal>
-                        <div class="ledger__when">
-                            <time class="ledger__date">2022 – 2023</time>
-                            <span class="ledger__type">Education</span>
+                    <li class="ledger__item" data-reveal style="--reveal-delay: 180ms">
+                        <div class="card card--sheen ledger__row">
+                            <div class="ledger__when">
+                                <time class="ledger__date">2022 – 2023</time>
+                                <span class="ledger__type">Education</span>
+                            </div>
+                            <article class="ledger__body">
+                                <h3 class="ledger__role">HSC — Higher Secondary Certificate</h3>
+                                <p class="ledger__org">Sri Saraswathi Vidiyaliya Matric School</p>
+                                <p class="ledger__desc">
+                                    Completed higher secondary education with a focus on computer science, scoring 90%.
+                                </p>
+                            </article>
                         </div>
-                        <article class="ledger__body">
-                            <h3 class="ledger__role">HSC — Higher Secondary Certificate</h3>
-                            <p class="ledger__org">Sri Saraswathi Vidiyaliya Matric School</p>
-                            <p class="ledger__desc">
-                                Completed higher secondary education with a focus on computer science, scoring 90%.
-                            </p>
-                        </article>
                     </li>
                 </ol>
             </div>
@@ -616,7 +638,7 @@
 
                 <ul class="projects__grid" id="projects-grid" role="list" aria-live="polite">
                     <li class="project" data-category="web" data-reveal>
-                        <article class="card project__card">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/sv-academy-480.webp 480w, image/optimized/projects/sv-academy-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -638,8 +660,8 @@
                         </article>
                     </li>
 
-                    <li class="project" data-category="ai" data-reveal style="--reveal-delay: 60ms">
-                        <article class="card project__card">
+                    <li class="project" data-category="ai" data-reveal style="--reveal-delay: 70ms">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/ai-agro-480.webp 480w, image/optimized/projects/ai-agro-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -662,7 +684,7 @@
                     </li>
 
                     <li class="project" data-category="web" data-reveal>
-                        <article class="card project__card">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/medicine-tracker-480.webp 480w, image/optimized/projects/medicine-tracker-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -684,8 +706,8 @@
                         </article>
                     </li>
 
-                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 60ms">
-                        <article class="card project__card">
+                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 70ms">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/whatsapp-clone-480.webp 480w, image/optimized/projects/whatsapp-clone-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -708,7 +730,7 @@
                     </li>
 
                     <li class="project" data-category="ai" data-reveal>
-                        <article class="card project__card">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/ai-face-attendance-480.webp 480w, image/optimized/projects/ai-face-attendance-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -730,8 +752,8 @@
                         </article>
                     </li>
 
-                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 60ms">
-                        <article class="card project__card">
+                    <li class="project" data-category="web" data-reveal style="--reveal-delay: 70ms">
+                        <article class="card card--interactive card--sheen project__card">
                             <div class="project__media">
                                 <picture>
                                     <source type="image/webp" srcset="image/optimized/projects/learnpro-480.webp 480w, image/optimized/projects/learnpro-800.webp 662w" sizes="(min-width: 48em) 44vw, 92vw">
@@ -821,7 +843,7 @@
                 </header>
 
                 <ul class="certs__grid certs__grid--3x3" id="featured-certs-grid" role="list">
-                    <li class="card cert" id="cert-nit-ideathon-2026" data-cert data-title="Ideathon 2026 (NIT Trichy)" data-issuer="NIT Trichy" data-date="Feb 2026" data-full="image/optimized/certs/nit-ideathon-2026-1600.jpg" data-reveal>
+                    <li class="card card--interactive card--sheen cert" id="cert-nit-ideathon-2026" data-cert data-title="Ideathon 2026 (NIT Trichy)" data-issuer="NIT Trichy" data-date="Feb 2026" data-full="image/optimized/certs/nit-ideathon-2026-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: Ideathon 2026 (NIT Trichy)">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/nit-ideathon-2026-480.webp 480w, image/optimized/certs/nit-ideathon-2026-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -835,7 +857,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-codtech-internship" data-cert data-title="Web Development Internship" data-issuer="Codtech IT Solutions" data-date="July 2025" data-full="image/optimized/certs/codtech-internship-1600.jpg" data-reveal style="--reveal-delay: 50ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-codtech-internship" data-cert data-title="Web Development Internship" data-issuer="Codtech IT Solutions" data-date="July 2025" data-full="image/optimized/certs/codtech-internship-1600.jpg" data-reveal style="--reveal-delay: 55ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Web Development Internship">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/codtech-internship-480.webp 480w, image/optimized/certs/codtech-internship-960.webp 808w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -849,7 +871,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-oracle-apex" data-cert data-title="Oracle APEX Cloud Developer" data-issuer="Oracle University" data-date="May 2025" data-full="image/optimized/certs/oracle-apex-1600.jpg" data-reveal style="--reveal-delay: 100ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-oracle-apex" data-cert data-title="Oracle APEX Cloud Developer" data-issuer="Oracle University" data-date="May 2025" data-full="image/optimized/certs/oracle-apex-1600.jpg" data-reveal style="--reveal-delay: 110ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Oracle APEX Cloud Developer">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/oracle-apex-480.webp 480w, image/optimized/certs/oracle-apex-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -863,7 +885,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-shridevi-national-hackathon" data-cert data-title="National Hackathon" data-issuer="Shridevi Institute" data-date="Oct 2024" data-full="image/optimized/certs/shridevi-national-hackathon-1600.jpg" data-reveal>
+                    <li class="card card--interactive card--sheen cert" id="cert-shridevi-national-hackathon" data-cert data-title="National Hackathon" data-issuer="Shridevi Institute" data-date="Oct 2024" data-full="image/optimized/certs/shridevi-national-hackathon-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: National Hackathon">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/shridevi-national-hackathon-480.webp 480w, image/optimized/certs/shridevi-national-hackathon-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -877,7 +899,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-oracle-ai-agent-studio" data-cert data-title="Oracle - AI Agent Studio" data-issuer="Oracle University" data-date="June 2025" data-full="image/optimized/certs/oracle-ai-agent-studio-1600.jpg" data-reveal style="--reveal-delay: 50ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-oracle-ai-agent-studio" data-cert data-title="Oracle - AI Agent Studio" data-issuer="Oracle University" data-date="June 2025" data-full="image/optimized/certs/oracle-ai-agent-studio-1600.jpg" data-reveal style="--reveal-delay: 55ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Oracle - AI Agent Studio">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/oracle-ai-agent-studio-480.webp 480w, image/optimized/certs/oracle-ai-agent-studio-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -891,7 +913,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-velammal-project-competition" data-cert data-title="Project Competition 2K25" data-issuer="Velammal Institute of Technology" data-date="Aug 2025" data-full="image/optimized/certs/velammal-project-competition-1600.jpg" data-reveal style="--reveal-delay: 100ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-velammal-project-competition" data-cert data-title="Project Competition 2K25" data-issuer="Velammal Institute of Technology" data-date="Aug 2025" data-full="image/optimized/certs/velammal-project-competition-1600.jpg" data-reveal style="--reveal-delay: 110ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Project Competition 2K25">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/velammal-project-competition-480.webp 480w, image/optimized/certs/velammal-project-competition-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -905,7 +927,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-kongu-hackathon" data-cert data-title="Hackathon" data-issuer="Kongu Engineering College" data-date="Mar 2025" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal>
+                    <li class="card card--interactive card--sheen cert" id="cert-kongu-hackathon" data-cert data-title="Hackathon" data-issuer="Kongu Engineering College" data-date="Mar 2025" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal>
                         <button class="cert__thumb" type="button" aria-label="View certificate: Hackathon, Kongu Engineering College">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -919,7 +941,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-silicon-hackverse" data-cert data-title="HackVerse" data-issuer="Silicon Hack Club" data-date="Sep 2025" data-full="image/optimized/certs/silicon-hackverse-1600.jpg" data-reveal style="--reveal-delay: 50ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-silicon-hackverse" data-cert data-title="HackVerse" data-issuer="Silicon Hack Club" data-date="Sep 2025" data-full="image/optimized/certs/silicon-hackverse-1600.jpg" data-reveal style="--reveal-delay: 55ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: HackVerse">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/silicon-hackverse-480.webp 480w, image/optimized/certs/silicon-hackverse-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -933,7 +955,7 @@
                         </div>
                     </li>
 
-                    <li class="card cert" id="cert-kongu-genai" data-cert data-title="Gen-AI with Cloud" data-issuer="Kongu Engineering College" data-date="Oct 2024" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal style="--reveal-delay: 100ms">
+                    <li class="card card--interactive card--sheen cert" id="cert-kongu-genai" data-cert data-title="Gen-AI with Cloud" data-issuer="Kongu Engineering College" data-date="Oct 2024" data-full="image/optimized/certs/kongu-certificate-1600.jpg" data-reveal style="--reveal-delay: 110ms">
                         <button class="cert__thumb" type="button" aria-label="View certificate: Gen-AI with Cloud">
                             <picture>
                                 <source type="image/webp" srcset="image/optimized/certs/kongu-certificate-480.webp 480w, image/optimized/certs/kongu-certificate-960.webp 960w" sizes="(min-width: 64em) 23rem, (min-width: 40em) 45vw, 92vw">
@@ -960,7 +982,8 @@
                 </header>
 
                 <ul class="services__grid" role="list">
-                    <li class="service" data-reveal>
+                    <li class="card card--interactive card--sheen service" data-reveal>
+                        <span class="service__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-search"></use></svg></span>
                         <h3 class="service__title">Web Development with Technical SEO</h3>
                         <p class="service__text">
                             Design and engineering of fast, mobile-first business websites with custom domain setup,
@@ -968,14 +991,16 @@
                             PropCare NW (UK) launch.
                         </p>
                     </li>
-                    <li class="service" data-reveal style="--reveal-delay: 60ms">
+                    <li class="card card--interactive card--sheen service" data-reveal style="--reveal-delay: 70ms">
+                        <span class="service__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-rocket"></use></svg></span>
                         <h3 class="service__title">Website &amp; Cloud Deployment</h3>
                         <p class="service__text">
                             Taking static sites, React front ends, and Python/Node backends live on Vercel, Netlify,
                             Render, and Google Cloud Platform with SSL, DNS, and custom domains configured properly.
                         </p>
                     </li>
-                    <li class="service" data-reveal style="--reveal-delay: 120ms">
+                    <li class="card card--interactive card--sheen service" data-reveal style="--reveal-delay: 140ms">
+                        <span class="service__icon" aria-hidden="true"><svg class="icon"><use href="image/icons.svg#i-graduation-cap"></use></svg></span>
                         <h3 class="service__title">AI/ML &amp; Final-Year Engineering Projects</h3>
                         <p class="service__text">
                             End-to-end applied AI and full-stack software development using Python, LLMs, RAG, React,
@@ -985,7 +1010,7 @@
                 </ul>
 
                 <div class="section-cta">
-                    <a class="text-link" href="#contact">
+                    <a class="text-link text-link--right" href="#contact">
                         Discuss a project or role
                         <svg class="icon" aria-hidden="true"><use href="image/icons.svg#i-arrow-right"></use></svg>
                     </a>
@@ -1046,7 +1071,7 @@
                         </ul>
                     </div>
 
-                    <form class="card" id="contact-form" action="https://formspree.io/f/xnjaveww"
+                    <form class="card card--sheen" id="contact-form" action="https://formspree.io/f/xnjaveww"
                         method="POST" novalidate data-reveal style="--reveal-delay: 80ms">
                         <div class="card__body">
                             <div class="field">
@@ -1093,9 +1118,12 @@
             <div class="site-footer__brand">
                 <a href="#home" class="brand">
                     <span class="brand__mark" aria-hidden="true">
-                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="40" height="41" loading="lazy">
+                        <img class="brand__logo" src="image/optimized/logo-128.png" alt="" width="44" height="45" loading="lazy">
                     </span>
-                    <span class="brand__name">Lokesh M</span>
+                    <span class="brand__meta">
+                        <span class="brand__name">Lokesh M</span>
+                        <span class="brand__sub">AI &amp; Full-Stack</span>
+                    </span>
                     <span class="sr-only"> — back to top</span>
                 </a>
                 <p>AI &amp; Full-Stack Developer based in Vellore, Tamil Nadu, India.</p>

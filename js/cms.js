@@ -141,7 +141,7 @@ function renderProjects(snapshot) {
     if (gh) links.push(el("a", { class: "text-link", href: gh, target: "_blank", rel: "noopener noreferrer" },
       ["GitHub", icon("arrow-up-right"), el("span", { class: "sr-only", text: `: ${p.title} (opens in a new tab)` })]));
     grid.appendChild(el("li", { class: "project", "data-category": "other", "data-source": "cms" }, [
-      el("article", { class: "card project__card" }, [
+      el("article", { class: "card card--interactive card--sheen project__card" }, [
         img && !/via\.placeholder\.com/.test(img)
           ? el("div", { class: "project__media" }, [
             el("img", { src: img, alt: `${p.title} preview`, width: "480", height: "300", loading: "lazy", decoding: "async" })
@@ -167,7 +167,7 @@ function renderCertificates(snapshot) {
     const img = safeUrl(c && c.img);
     if (!c || !c.title || !img || /via\.placeholder\.com/.test(img)) return;
     grid.appendChild(el("li", {
-      class: "card cert", "data-cert": true, "data-source": "cms",
+      class: "card card--interactive card--sheen cert", "data-cert": true, "data-source": "cms",
       "data-title": c.title, "data-issuer": c.issuer || "", "data-full": img
     }, [
       el("button", { class: "cert__thumb", type: "button", "aria-label": `View certificate: ${c.title}` }, [

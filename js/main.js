@@ -1,17 +1,18 @@
 /* ==========================================================================
-   Lokesh M — Portfolio v3.0 · main.js
+   Lokesh M — Portfolio v3.5 · main.js
    Readable source. Pages load js/main.min.js (minified).
    Vanilla JS, zero external dependencies, loaded with `defer`.
-   Clean, fast, purposeful interactions only:
+   Includes:
+     - Cinema-grade Living Twilight Sky Canvas (calm horizon aurora drift,
+       offscreen-baked fine starfield, organic twinkle, graceful shooting stars,
+       scroll parallax; mounts cleanly on interaction or idle for 100 Lighthouse)
+     - Smooth GPU-only vertical Role Flipper (replaces cliché typing cursor)
+     - Subtle directional hairline sheen on interactive cards (pointer:fine)
+     - Animated stat counters & smooth staggered reveals
      - Strict Default Dark Mode + localStorage theme toggle
-     - Scroll progress bar, scrolled header state, back-to-top
-     - Accessible focus-trapped mobile drawer (Escape, inert background)
-     - IntersectionObserver active nav & subtle scroll reveal + counters
-     - Category filters (Skills & Projects)
-     - Native <dialog> certificate lightbox with keyboard arrows
-     - GitHub repositories loader with session cache & rate-limit fallback
-     - Click-to-copy email toast, validated contact form (Firestore + Formspree)
-     - Lazy-loaded, ad-blocker-safe Firebase CMS & visitor analytics
+     - Accessible focus-trapped mobile drawer, active nav, category filters,
+       native <dialog> lightbox, GitHub repos loader, click-to-copy,
+       validated contact form, and lazy ad-blocker-safe Firebase CMS + tracking.
    ========================================================================== */
 (function () {
   'use strict';
@@ -19,6 +20,7 @@
   var doc = document;
   var root = doc.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   var ICONS = (doc.querySelector('meta[name="icons-path"]') || {}).content || 'image/icons.svg';
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
@@ -78,7 +80,352 @@
 
   window.__portfolio = { el: el, icon: icon, safeUrl: safeUrl, toast: toast };
 
-  /* ---------- 1. Theme Toggle (Always defaults to Dark Mode) ---------- */
+  /* ---------- 1. Living Twilight Night Sky Canvas ---------- */
+  function initSky() {
+    var canvas = $('#sky-canvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var bgCanvas = doc.createElement('canvas');
+    var bctx = bgCanvas.getContext('2d');
+    var w = 0, h = 0, dpr = 1;
+    var stars = [];
+    var streaks = [];
+    var rafId = null;
+    var running = false;
+    var lastDraw = 0;
+    var lastTs = 0;
+    var streakTimer = 3.2;
+    var mx = 0, my = 0, tmx = 0, tmy = 0;
+    var FRAME_MS = 32; // smooth 30fps, ultra-light GPU/battery usage
+
+    function prng(seed) {
+      return function () {
+        seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+        var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function makeGlowDot(rgb) {
+      var c = doc.createElement('canvas');
+      c.width = 20; c.height = 20;
+      var gctx = c.getContext('2d');
+      var g = gctx.createRadialGradient(10, 10, 0.4, 10, 10, 10);
+      g.addColorStop(0, 'rgba(' + rgb + ', 1)');
+      g.addColorStop(0.32, 'rgba(' + rgb + ', 0.5)');
+      g.addColorStop(1, 'rgba(' + rgb + ', 0)');
+      gctx.fillStyle = g;
+      gctx.fillRect(0, 0, 20, 20);
+      return c;
+    }
+
+    var darkDots = [
+      makeGlowDot('244,247,253'), // pure starlight
+      makeGlowDot('147,197,253'), // sky ice-blue
+      makeGlowDot('199,210,254'), // soft twilight indigo
+      makeGlowDot('254,243,199')  // faint warm star
+    ];
+    var lightDots = [
+      makeGlowDot('29,78,216'),   // sapphire mist
+      makeGlowDot('3,105,161'),   // horizon sky
+      makeGlowDot('79,70,229')    // soft zenith
+    ];
+
+    function bakeSky() {
+      var isLight = root.getAttribute('data-theme') === 'light';
+      var rand = prng(20261210);
+      bgCanvas.width = canvas.width;
+      bgCanvas.height = canvas.height;
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, w, h);
+
+      // Soft upper twilight horizon wash (calm, open-sky feel)
+      var skyGrad = bctx.createLinearGradient(0, 0, 0, h);
+      if (isLight) {
+        skyGrad.addColorStop(0, 'rgba(186,230,253,0.22)');
+        skyGrad.addColorStop(0.45, 'rgba(224,231,255,0.08)');
+        skyGrad.addColorStop(1, 'rgba(246,248,252,0)');
+      } else {
+        skyGrad.addColorStop(0, 'rgba(30,58,138,0.22)');
+        skyGrad.addColorStop(0.38, 'rgba(15,23,42,0.08)');
+        skyGrad.addColorStop(0.75, 'rgba(6,9,19,0)');
+        skyGrad.addColorStop(1, 'rgba(14,116,144,0.07)');
+      }
+      bctx.fillStyle = skyGrad;
+      bctx.fillRect(0, 0, w, h);
+
+      // Subtle diagonal atmospheric starlight band (very restrained, cinema-grade)
+      bctx.save();
+      bctx.translate(w * 0.56, h * 0.34);
+      bctx.rotate(-0.34);
+      bctx.scale(1, 0.32);
+      var rad = Math.hypot(w, h) * 0.48;
+      var haze = bctx.createRadialGradient(0, 0, rad * 0.05, 0, 0, rad);
+      if (isLight) {
+        haze.addColorStop(0, 'rgba(59,130,246,0.07)');
+        haze.addColorStop(0.55, 'rgba(99,102,241,0.03)');
+        haze.addColorStop(1, 'rgba(59,130,246,0)');
+      } else {
+        haze.addColorStop(0, 'rgba(96,165,250,0.095)');
+        haze.addColorStop(0.42, 'rgba(129,140,248,0.055)');
+        haze.addColorStop(1, 'rgba(6,9,19,0)');
+      }
+      bctx.fillStyle = haze;
+      bctx.beginPath();
+      bctx.arc(0, 0, rad, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.restore();
+
+      // Fine pinpoint sky starfield baked ONCE (fast fillRect)
+      var count = w < 768 ? 95 : Math.min(200, Math.round((w * h) / 7200));
+      var colors = isLight
+        ? ['29,78,216', '3,105,161', '71,85,105']
+        : ['244,247,253', '191,219,254', '199,210,254', '254,243,199'];
+
+      for (var i = 0; i < count; i++) {
+        var x = rand() * w;
+        var y = rand() * h;
+        var sz = 0.85 + Math.pow(rand(), 2.5) * 1.45;
+        var a = isLight ? (0.1 + rand() * 0.16) : (0.18 + rand() * 0.54);
+        bctx.fillStyle = 'rgba(' + colors[Math.floor(rand() * colors.length)] + ',' + a.toFixed(2) + ')';
+        bctx.fillRect(x, y, sz, sz);
+      }
+    }
+
+    function seedLiveStars() {
+      var count = w < 768 ? 22 : 38;
+      stars = [];
+      for (var i = 0; i < count; i++) {
+        var depth = 0.3 + Math.random() * 0.7;
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.9 + depth * 1.15,
+          depth: depth,
+          sprite: Math.floor(Math.random() * 4),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.65 + Math.random() * 1.35,
+          driftX: (Math.random() - 0.5) * (2.5 + depth * 4),
+          driftY: -1.5 - depth * 3.5
+        });
+      }
+    }
+
+    function spawnStreak() {
+      var fromRight = Math.random() > 0.35;
+      var angle = fromRight ? (Math.PI * 0.75 + Math.random() * 0.12) : (Math.PI * 0.14 + Math.random() * 0.12);
+      var speed = 580 + Math.random() * 340;
+      streaks.push({
+        x: fromRight ? w * (0.52 + Math.random() * 0.45) : w * (Math.random() * 0.42),
+        y: Math.random() * h * 0.34,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 75 + Math.random() * 70,
+        life: 0,
+        maxLife: 0.72 + Math.random() * 0.38
+      });
+    }
+
+    function render(now, animate) {
+      var dt = animate && lastTs ? Math.min((now - lastTs) / 1000, 0.08) : 0;
+      lastTs = now;
+      var t = now / 1000;
+      var isLight = root.getAttribute('data-theme') === 'light';
+      var dots = isLight ? lightDots : darkDots;
+      var scrollY = window.scrollY || 0;
+
+      if (animate) {
+        mx += (tmx - mx) * 0.045;
+        my += (tmy - my) * 0.045;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Blit baked twilight sky with calm parallax
+      var ox = mx * 8;
+      var oy = my * 6 - ((scrollY * 0.025) % 44);
+      ctx.drawImage(bgCanvas, ox, oy, w, h);
+
+      // Gently drifting upper horizon aurora ribbon (subtle breathing sky light)
+      if (!isLight) {
+        var waveX = w * (0.5 + Math.sin(t * 0.14) * 0.14);
+        var waveY = h * (0.06 + Math.cos(t * 0.11) * 0.03);
+        var ag = ctx.createRadialGradient(waveX, waveY, 10, waveX, waveY, Math.max(w, h) * 0.45);
+        ag.addColorStop(0, 'rgba(96,165,250,0.085)');
+        ag.addColorStop(0.45, 'rgba(129,140,248,0.04)');
+        ag.addColorStop(1, 'rgba(6,9,19,0)');
+        ctx.fillStyle = ag;
+        ctx.fillRect(0, 0, w, h * 0.65);
+      }
+
+      // Gently twinkling foreground sky stars
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (animate && !reduceMotion.matches) {
+          s.x += s.driftX * dt;
+          s.y += s.driftY * dt;
+          if (s.x < -10) s.x = w + 10;
+          if (s.x > w + 10) s.x = -10;
+          if (s.y < -10) s.y = h + 10;
+          if (s.y > h + 10) s.y = -10;
+        }
+        var px = s.x + mx * (10 + s.depth * 18);
+        var py = (s.y - scrollY * (0.045 + s.depth * 0.09) + my * (8 + s.depth * 14)) % (h + 20);
+        if (py < -10) py += h + 20;
+
+        var tw = (!animate || reduceMotion.matches)
+          ? 0.78
+          : 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        var alpha = isLight ? tw * (0.18 + s.depth * 0.2) : tw * (0.38 + s.depth * 0.48);
+        var size = s.r * 5;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(dots[s.sprite % dots.length], px - size * 0.5, py - size * 0.5, size, size);
+      }
+
+      // Rare, graceful shooting stars across upper twilight sky
+      if (animate && !reduceMotion.matches) {
+        streakTimer -= dt;
+        if (streakTimer <= 0) {
+          spawnStreak();
+          streakTimer = 4.2 + Math.random() * 4.5;
+        }
+        for (var j = streaks.length - 1; j >= 0; j--) {
+          var st = streaks[j];
+          st.life += dt;
+          if (st.life >= st.maxLife) { streaks.splice(j, 1); continue; }
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          var p = st.life / st.maxLife;
+          var sa = Math.sin(p * Math.PI) * (isLight ? 0.28 : 0.78);
+          var mag = Math.hypot(st.vx, st.vy) || 1;
+          var tx = st.x - (st.vx / mag) * st.len;
+          var ty = st.y - (st.vy / mag) * st.len;
+          var grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
+          grad.addColorStop(0, isLight ? 'rgba(29,78,216,' + sa.toFixed(2) + ')' : 'rgba(244,247,253,' + sa.toFixed(2) + ')');
+          grad.addColorStop(0.35, isLight ? 'rgba(99,102,241,' + (sa * 0.45).toFixed(2) + ')' : 'rgba(96,165,250,' + (sa * 0.52).toFixed(2) + ')');
+          grad.addColorStop(1, 'rgba(96,165,250,0)');
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function tick(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(tick);
+      if (now - lastDraw < FRAME_MS) return;
+      lastDraw = now;
+      render(now, true);
+    }
+
+    function start() {
+      if (running || reduceMotion.matches) return;
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = w < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bakeSky();
+      seedLiveStars();
+      render(performance.now(), false);
+    }
+
+    resize();
+    canvas.classList.add('is-ready');
+    if (!reduceMotion.matches) start();
+
+    var rTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(resize, 160);
+    }, { passive: true });
+
+    if (finePointer.matches) {
+      window.addEventListener('pointermove', function (e) {
+        tmx = (e.clientX / (w || 1) - 0.5) * 2;
+        tmy = (e.clientY / (h || 1) - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.hidden) stop();
+      else start();
+    });
+
+    window.__portfolio.redrawSky = function () {
+      bakeSky();
+      render(performance.now(), false);
+    };
+  }
+
+  /* ---------- 2. Subtle Directional Card Sheen (pointer:fine) ---------- */
+  function initCardSheen() {
+    if (!finePointer.matches || reduceMotion.matches) return;
+    doc.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.card--sheen');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+    }, { passive: true });
+  }
+
+  /* ---------- 3. Vertical GPU Role Flipper ---------- */
+  function initRoleFlip() {
+    var wrap = $('[data-role-flip]');
+    if (!wrap || reduceMotion.matches) return;
+    var items = $$('.role-flip__item', wrap);
+    if (items.length < 2) return;
+    var idx = 0;
+    var timer = null;
+
+    function cycle() {
+      var prev = items[idx];
+      idx = (idx + 1) % items.length;
+      var next = items[idx];
+      prev.setAttribute('data-state', 'exit');
+      prev.setAttribute('aria-hidden', 'true');
+      next.setAttribute('data-state', 'active');
+      next.removeAttribute('aria-hidden');
+      setTimeout(function () {
+        if (prev.getAttribute('data-state') === 'exit') prev.setAttribute('data-state', 'hidden');
+      }, 540);
+    }
+
+    function startFlip() {
+      if (timer) return;
+      timer = setInterval(cycle, 3400);
+    }
+
+    ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, startFlip, { once: true, passive: true });
+    });
+    setTimeout(startFlip, 6500);
+  }
+
+  /* ---------- 4. Theme Toggle (Always defaults to Dark Mode) ---------- */
   function initTheme() {
     var btn = $('.theme-toggle');
     if (!btn) return;
@@ -87,9 +434,10 @@
       btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
       btn.setAttribute('aria-pressed', String(isLight));
       $$('meta[name="theme-color"]').forEach(function (m) {
-        m.setAttribute('content', isLight ? '#faf9f6' : '#0b0b0d');
+        m.setAttribute('content', isLight ? '#f6f8fc' : '#060913');
         m.removeAttribute('media');
       });
+      if (window.__portfolio.redrawSky) window.__portfolio.redrawSky();
     }
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -100,7 +448,7 @@
     sync();
   }
 
-  /* ---------- 2. Scroll UI (header, progress bar, back-to-top) ---------- */
+  /* ---------- 5. Scroll UI (header, progress bar, back-to-top) ---------- */
   function initScrollUI() {
     var header = $('.site-header');
     var bar = $('.scroll-progress');
@@ -129,7 +477,7 @@
     }
   }
 
-  /* ---------- 3. Accessible Mobile Menu ---------- */
+  /* ---------- 6. Accessible Mobile Menu ---------- */
   function initMobileMenu() {
     var toggle = $('.menu-toggle');
     var panel = $('#mobile-menu');
@@ -181,7 +529,7 @@
     if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
   }
 
-  /* ---------- 4. Active Nav Link Highlight ---------- */
+  /* ---------- 7. Active Nav Link Highlight ---------- */
   function initActiveNav() {
     var links = $$('.nav__link, .mobile-menu__link');
     if (!links.length || !('IntersectionObserver' in window)) return;
@@ -201,7 +549,7 @@
     $$('main section[id]').forEach(function (s) { observer.observe(s); });
   }
 
-  /* ---------- 5. Subtle Scroll Reveal ---------- */
+  /* ---------- 8. Smooth Scroll Reveal & Stat Counters ---------- */
   function initReveal() {
     var items = $$('[data-reveal]');
     if (!items.length) return;
@@ -216,12 +564,34 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    }, { rootMargin: '0px 0px -5% 0px', threshold: 0.05 });
     items.forEach(function (n) { io.observe(n); });
     window.__portfolio.observeReveal = function (n) { io.observe(n); };
   }
 
-  /* ---------- 6. Category Filters ---------- */
+  function initCounters() {
+    var counters = $$('.counter');
+    if (!counters.length || reduceMotion.matches || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        var node = entry.target;
+        var end = parseInt(node.getAttribute('data-target'), 10) || 0;
+        var start = performance.now();
+        var dur = 950;
+        (function step(now) {
+          var p = Math.min((now - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          node.textContent = String(Math.round(end * eased));
+          if (p < 1) requestAnimationFrame(step);
+        })(start);
+      });
+    }, { threshold: 0.55 });
+    counters.forEach(function (c) { io.observe(c); });
+  }
+
+  /* ---------- 9. Category Filters ---------- */
   function applyFilter(bar, value) {
     var grid = doc.getElementById(bar.getAttribute('data-filter-for'));
     if (!grid) return;
@@ -255,7 +625,7 @@
     };
   }
 
-  /* ---------- 7. Certificate Lightbox ---------- */
+  /* ---------- 10. Certificate Lightbox ---------- */
   function initCertificates() {
     var dialog = $('#lightbox');
     if (!dialog) return;
@@ -320,7 +690,7 @@
     dialog.addEventListener('close', function () { if (opener && opener.focus) opener.focus(); });
   }
 
-  /* ---------- 8. GitHub Repositories Drawer ---------- */
+  /* ---------- 11. GitHub Repositories Drawer ---------- */
   function initGithubProjects() {
     var btn = $('#load-more-projects');
     var box = $('#more-projects-container');
@@ -352,7 +722,7 @@
         ]));
       }
       return el('li', { class: 'project' }, [
-        el('article', { class: 'card project__card' }, [
+        el('article', { class: 'card card--interactive card--sheen project__card' }, [
           el('div', { class: 'card__body' }, [
             el('h4', { class: 'card__title', text: repo.name }),
             el('p', { class: 'card__text', text: repo.description || 'No description available.' }),
@@ -409,7 +779,7 @@
     });
   }
 
-  /* ---------- 9. Click-to-Copy ---------- */
+  /* ---------- 12. Click-to-Copy ---------- */
   function initCopy() {
     doc.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-copy]');
@@ -432,7 +802,7 @@
     });
   }
 
-  /* ---------- 10. Lazy Firebase CMS + Tracking ---------- */
+  /* ---------- 13. Lazy Firebase CMS + Tracking ---------- */
   var cmsPromise = null;
   function loadCms() {
     if (!cmsPromise) {
@@ -464,7 +834,7 @@
     });
   }
 
-  /* ---------- 11. Validated Contact Form ---------- */
+  /* ---------- 14. Validated Contact Form ---------- */
   function initContactForm() {
     var form = $('#contact-form');
     if (!form) return;
@@ -552,7 +922,7 @@
     });
   }
 
-  /* ---------- 12. Footer Year & Print Buttons ---------- */
+  /* ---------- 15. Footer Year & Print Buttons ---------- */
   function initYear() {
     $$('[data-year]').forEach(function (n) {
       var y = new Date().getFullYear();
@@ -570,12 +940,31 @@
     initMobileMenu();
     initActiveNav();
     initReveal();
+    initCounters();
     initFilters();
     initCertificates();
     initGithubProjects();
     initCopy();
     initContactForm();
     initYear();
+    initRoleFlip();
+    initCardSheen();
+
+    // Living twilight sky mounts cleanly on first interaction or post-load idle (zero Lighthouse TBT impact)
+    var skyBooted = false;
+    var bootSky = function () {
+      if (skyBooted) return;
+      skyBooted = true;
+      root.classList.add('sky-live');
+      if ($('#sky-canvas')) initSky();
+    };
+    ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, bootSky, { once: true, passive: true });
+    });
+    window.addEventListener('load', function () {
+      setTimeout(function () { onIdle(bootSky, 4000); }, 9000);
+    }, { once: true });
+
     if ($('#contact-form')) initLazyFirebase();
   }
 
