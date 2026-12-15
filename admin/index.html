@@ -138,119 +138,37 @@ body {
     outline: none;
 }
 
-/* --- PIN VERIFICATION --- */
-#pin-section {
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(circle at center, #1b1b2f 0%, #0a0a12 100%);
-}
-
-.pin-card {
-    padding: 3rem 2.5rem;
-    width: 400px;
-    text-align: center;
-    animation: slideIn 0.5s ease-out;
-}
-
-.pin-icon {
-    font-size: 4rem;
-    color: var(--primary);
-    margin-bottom: 1.5rem;
-    animation: pulse 2s infinite;
-}
-
-.pin-card h2 {
-    margin-bottom: 0.5rem;
-    font-size: 1.8rem;
-}
-
-.pin-subtitle {
-    color: var(--text-muted);
-    margin-bottom: 2rem;
-    font-size: 0.9rem;
-}
-
-.pin-input-group {
-    position: relative;
-    margin-bottom: 1rem;
-}
-
-.pin-input-group input {
-    width: 100%;
-    padding: 1.2rem 3rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 2px solid var(--glass-border);
-    border-radius: 12px;
-    color: white;
-    font-size: 2rem;
-    text-align: center;
-    letter-spacing: 1rem;
-    transition: 0.3s;
-    outline: none;
-}
-
-.pin-input-group input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
-}
-
-.pin-lock-icon {
-    position: absolute;
-    left: 1.5rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 1.2rem;
-}
-
+/* Login feedback (errors / password-reset status) */
 .error-msg {
     color: var(--danger);
     font-size: 0.9rem;
-    margin-bottom: 1rem;
+    margin-top: 1rem;
     min-height: 20px;
 }
 
-.pin-hint {
-    margin-top: 2rem;
-    padding: 1rem;
-    background: rgba(0, 242, 255, 0.05);
-    border-radius: 8px;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+.error-msg.is-success {
+    color: var(--success, #2ed573);
 }
 
-.pin-hint i {
+.link-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.link-btn:hover,
+.link-btn:focus-visible {
     color: var(--primary);
 }
 
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes pulse {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.1);
-    }
+.link-btn:disabled,
+#login-form button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* --- DASHBOARD LAYOUT --- */
@@ -856,30 +774,6 @@ input[type='file'] {
 
 <body>
 
-    <section id="pin-section" class="hidden">
-        <div class="pin-card glass">
-            <div class="pin-icon">
-                <i class="fas fa-shield-halved"></i>
-            </div>
-            <h2>Security Verification</h2>
-            <p class="pin-subtitle">Enter your secret PIN to access the dashboard</p>
-            <form id="pin-form">
-                <div class="pin-input-group">
-                    <input type="password" id="pin-input" maxlength="4" placeholder="••••" autocomplete="off" required>
-                    <i class="fas fa-lock pin-lock-icon"></i>
-                </div>
-                <p id="pin-error" class="error-msg"></p>
-                <button type="submit" class="btn-neon">
-                    <i class="fas fa-unlock"></i> Verify PIN
-                </button>
-            </form>
-            <div class="pin-hint">
-                <i class="fas fa-info-circle"></i>
-                <span>Hint: 4-digit security code</span>
-            </div>
-        </div>
-    </section>
-
     <!-- AUTH SECTION -->
     <section id="login-section">
         <div class="login-card glass">
@@ -887,15 +781,16 @@ input[type='file'] {
             <form id="login-form">
                 <div class="input-group">
                     <i class="fas fa-envelope"></i>
-                    <input type="email" id="login-email" placeholder="Admin Email" required>
+                    <input type="email" id="login-email" placeholder="Admin Email" autocomplete="username" required>
                 </div>
                 <div class="input-group">
                     <i class="fas fa-key"></i>
-                    <input type="password" id="login-password" placeholder="Password" required>
+                    <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required>
                 </div>
                 <button type="submit" class="btn-neon">Access Dashboard</button>
             </form>
-            <p id="login-error"></p>
+            <button type="button" id="forgot-password-btn" class="link-btn">Forgot password?</button>
+            <p id="login-error" class="error-msg" role="alert" aria-live="polite"></p>
         </div>
     </section>
 
@@ -1306,7 +1201,7 @@ export { auth, db, storage, analytics };
 
 
 import {
-    signInWithEmailAndPassword, signOut, onAuthStateChanged
+    signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
     doc, getDoc, setDoc, updateDoc, collection, addDoc, deleteDoc, onSnapshot, query, orderBy, limit
@@ -1318,10 +1213,13 @@ import {
 
 // --- DOM ELEMENTS ---
 const loginSection = document.getElementById('login-section');
-const pinSection = document.getElementById('pin-section');
 const dashboardContainer = document.getElementById('dashboard-container');
 const loginForm = document.getElementById('login-form');
-const pinForm = document.getElementById('pin-form');
+const loginEmailInput = document.getElementById('login-email');
+const loginPasswordInput = document.getElementById('login-password');
+const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+const forgotPasswordBtn = document.getElementById('forgot-password-btn');
+const loginMsg = document.getElementById('login-error');
 const logoutBtn = document.getElementById('logout-btn');
 
 
@@ -1337,109 +1235,143 @@ const safeUrl = (value) => {
     } catch (e) { return ''; }
 };
 
-const SECRET_PIN = "8362";
-let isPinVerified = false;
 let visitorChartInstance = null;
 let deviceChartInstance = null;
 
-onAuthStateChanged(auth, (user) => {
-    if (user) {
-        // User is signed in with Firebase
-        // But still need PIN verification
-        if (!isPinVerified) {
-            showPinPrompt();
-        } else {
-            showDashboard(user);
-        }
-    } else {
-        // User is signed out
-        loginSection.classList.remove('hidden');
-        pinSection.classList.add('hidden');
-        dashboardContainer.classList.add('hidden');
-    }
-});
+// --- AUTHENTICATION ---
+// Admin allow-list (NOT a secret: this email is already public on the site).
+// NOTE: This check is UX only. Anyone can edit client-side JavaScript, so the real
+// authorization MUST be enforced server-side by Firestore/Storage security rules that
+// only allow the admin UID to read/write admin data (analytics, messages, CMS writes, etc.).
+const ADMIN_EMAILS = ['lokesh152005@gmail.com'];
+const isAllowedAdmin = (user) =>
+    !!(user && user.email && ADMIN_EMAILS.includes(String(user.email).toLowerCase()));
 
-function showPinPrompt() {
-    loginSection.classList.add('hidden');
-    pinSection.classList.remove('hidden');
+const AUTH_ERROR_MESSAGES = {
+    'auth/invalid-credential': 'Incorrect email or password.',
+    'auth/wrong-password': 'Incorrect email or password.',
+    'auth/user-not-found': 'Incorrect email or password.',
+    'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/missing-email': 'Please enter your email address.',
+    'auth/user-disabled': 'This account has been disabled.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+    'auth/network-request-failed': 'Network error. Check your connection and try again.'
+};
+const friendlyAuthError = (error) =>
+    AUTH_ERROR_MESSAGES[error && error.code] || 'Sign-in failed. Please try again.';
+
+// Always textContent (never innerHTML) for auth feedback.
+function setLoginMessage(text, type = 'error') {
+    loginMsg.textContent = text || '';
+    loginMsg.classList.toggle('is-success', type === 'success');
+}
+
+function showLogin() {
+    loginSection.classList.remove('hidden');
     dashboardContainer.classList.add('hidden');
-
-    // Focus on PIN input
-    setTimeout(() => {
-        document.getElementById('pin-input').focus();
-    }, 100);
 }
 
 function showDashboard(user) {
     loginSection.classList.add('hidden');
-    pinSection.classList.add('hidden');
     dashboardContainer.classList.remove('hidden');
-    document.getElementById('admin-email-display').innerText = user.email;
-    initDashboard(); // Load data
+    document.getElementById('admin-email-display').textContent = user.email;
+    initDashboardOnce(); // Load data
 }
 
-// PIN Form Submit Handler
-pinForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const pinInput = document.getElementById('pin-input');
-    const pinError = document.getElementById('pin-error');
-    const enteredPin = pinInput.value;
+let dashboardInitialized = false;
+function initDashboardOnce() {
+    if (dashboardInitialized) return; // avoid duplicate Firestore listeners on re-auth
+    dashboardInitialized = true;
+    initDashboard();
+}
 
-    if (enteredPin === SECRET_PIN) {
-        isPinVerified = true;
-        pinError.textContent = '';
-        sessionStorage.removeItem('pinAttempts');
-        const user = auth.currentUser;
-        if (user) {
+if (!auth) {
+    // Firebase failed to initialize (blocked script, bad config, offline...).
+    showLogin();
+    setLoginMessage('Authentication service is unavailable. Please disable blockers or try again later.');
+    loginSubmitBtn.disabled = true;
+    forgotPasswordBtn.disabled = true;
+} else {
+    // The dashboard is shown ONLY when Firebase Auth reports a real, allow-listed user.
+    onAuthStateChanged(auth, async (user) => {
+        if (user && isAllowedAdmin(user)) {
+            setLoginMessage('');
             showDashboard(user);
+        } else if (user) {
+            showLogin();
+            try { await signOut(auth); } catch (e) { console.error('Sign-out failed', e); }
+            setLoginMessage('This account is not authorized.');
+        } else {
+            showLogin();
         }
-    } else {
-        pinError.textContent = '❌ Incorrect PIN! Access Denied.';
-        pinInput.value = '';
-        pinInput.style.borderColor = 'var(--danger)';
-        setTimeout(() => {
-            pinInput.style.borderColor = '';
-        }, 2000);
+    });
+}
 
-        // Auto logout after 3 failed attempts
-        const attempts = parseInt(sessionStorage.getItem('pinAttempts') || '0') + 1;
-        sessionStorage.setItem('pinAttempts', attempts.toString());
-
-        if (attempts >= 3) {
-            pinError.textContent = '❌ Too many failed attempts. Logging out...';
-            setTimeout(() => {
-                signOut(auth);
-                sessionStorage.removeItem('pinAttempts');
-                location.reload();
-            }, 2000);
-        }
-    }
-});
-
+// Login goes exclusively through Firebase Auth. On success, onAuthStateChanged
+// (above) decides whether to show the dashboard; on failure, we only show an error.
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
-    const errorMsg = document.getElementById('login-error');
+    if (!auth) {
+        setLoginMessage('Authentication service is unavailable. Please try again later.');
+        return;
+    }
+    const email = loginEmailInput.value.trim();
+    const password = loginPasswordInput.value;
+    if (!email || !password) {
+        setLoginMessage('Please enter your email and password.');
+        return;
+    }
 
-    if (email === 'lokesh152005@gmail.com' && password === 'Lokesh@152005') {
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-            errorMsg.innerText = "";
-        } catch (error) {
-            // Fallback: If Firebase auth fails (e.g., user not created in Firebase yet), 
-            // still allow access since credentials match the hardcoded values.
-            errorMsg.innerText = "";
-            showDashboard({email: email}); 
-        }
-    } else {
-        errorMsg.innerText = "Access Denied: Invalid Credentials";
-        errorMsg.style.color = "var(--danger)";
+    setLoginMessage('');
+    loginSubmitBtn.disabled = true;
+    const originalLabel = loginSubmitBtn.textContent;
+    loginSubmitBtn.textContent = 'Signing in...';
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginPasswordInput.value = '';
+    } catch (error) {
+        setLoginMessage(friendlyAuthError(error));
+    } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = originalLabel;
     }
 });
 
-logoutBtn.addEventListener('click', () => {
-    signOut(auth);
+// Lets the legitimate owner recover access via Firebase's password-reset email.
+forgotPasswordBtn.addEventListener('click', async () => {
+    if (!auth) {
+        setLoginMessage('Authentication service is unavailable. Please try again later.');
+        return;
+    }
+    const email = loginEmailInput.value.trim();
+    if (!email || !loginEmailInput.checkValidity()) {
+        setLoginMessage('Enter your account email above, then click "Forgot password?".');
+        loginEmailInput.focus();
+        return;
+    }
+    forgotPasswordBtn.disabled = true;
+    try {
+        await sendPasswordResetEmail(auth, email);
+        setLoginMessage('If an account exists for that email, a password reset link has been sent.', 'success');
+    } catch (error) {
+        const code = error && error.code;
+        const resetErrors = ['auth/too-many-requests', 'auth/invalid-email', 'auth/missing-email', 'auth/network-request-failed'];
+        setLoginMessage(resetErrors.includes(code)
+            ? AUTH_ERROR_MESSAGES[code]
+            : 'Could not send the reset email. Please try again later.');
+    } finally {
+        forgotPasswordBtn.disabled = false;
+    }
+});
+
+logoutBtn.addEventListener('click', async () => {
+    try {
+        if (auth) await signOut(auth);
+    } catch (e) {
+        console.error('Sign-out failed', e);
+    }
+    // Reload so no admin data or Firestore listeners survive in this tab.
+    location.reload();
 });
 
 // --- DASHBOARD NAVIGATION ---

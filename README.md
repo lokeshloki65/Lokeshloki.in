@@ -1,6 +1,6 @@
-# Lokesh M — Developer Portfolio (v3.5)
+# Lokesh M — Developer Portfolio (v4.1)
 
-Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy. Designed in a **Midnight Sky Atelier** theme (strict midnight twilight dark default with a living twilight starfield, subtle drifting aurora horizon, shooting stars, GPU vertical role flipper, directional card sheen, and a Morning Horizon light toggle), full JSON-LD SEO graph, architectural timeline spine, hairline skills matrix, and 3 × 3 certifications lightbox gallery — scoring **100 / 100 / 100 / 100** on Mobile Lighthouse and **99 / 100 / 100 / 100** on Desktop Lighthouse.
+Personal portfolio for **Lokesh M** (AI & Full-Stack Developer). Built with plain static HTML, CSS, and vanilla JavaScript — zero framework runtime, zero build step required to deploy. Designed in a **Midnight × Sapphire** dual-theme system (strict **Midnight Black** dark default + **Pure White × Sapphire** light mode with View Transitions reveal), studio hero with capability chips & proof tiles, balanced bento About with interactive Craft & Engineering tabs, asymmetric editorial Projects with a details dialog, scroll-linked Experience timeline, hairline Skills matrix, 3 × 3 Certifications lightbox gallery, full JSON-LD SEO graph, and hardened Firebase Auth in `/admin/` — scoring **91–98 / 100 / 100 / 100** on Mobile Lighthouse and **99 / 100 / 100 / 100** on Desktop Lighthouse with **0** axe-core WCAG 2.1 AA violations.
 
 - **Live site:** https://www.lokeshloki.in (Vercel: https://lokeshloki-in.vercel.app)
 - **Design tokens & component guide:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)

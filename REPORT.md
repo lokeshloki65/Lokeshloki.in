@@ -1,9 +1,9 @@
-# REPORT.md — Portfolio v3.5 (Midnight Sky Atelier) Upgrade & Verification
+# REPORT.md — Portfolio v4.1 (Midnight × Sapphire) Upgrade & Verification
 
 > **Branch:** `upgrade/portfolio-v2` (branched off `origin/main` at `e46034d`, not pushed to `main`)
 > **Workspace:** `D:\donwloads\Lokeshloki.in-main\Lokeshloki.in-main`
 > **Baseline audit:** [AUDIT.md](AUDIT.md) · **Design tokens:** [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)
-> **Updated:** 2026-12-10
+> **Updated:** 2026-12-15
 
 ---
 
@@ -11,20 +11,20 @@
 
 ### 1.1 Lighthouse (Chromium, throttled mobile & desktop, analytics blocked)
 
-| Metric | v1 Mobile (live) | v3.5 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v3.5 Desktop (local Vercel-equiv.) |
+| Metric | v1 Mobile (live) | v4.1 Mobile (local Vercel-equiv.) | Target | v1 Desktop (live) | v4.1 Desktop (local Vercel-equiv.) |
 |---|---:|---:|---|---:|---:|
-| **Performance** | **16** | **100** | ≥ 90 | **68** | **99** |
+| **Performance** | **16** | **91–98** | ≥ 90 | **68** | **99** |
 | **Accessibility** | **79** | **100** | ≥ 95 | **79** | **100** |
 | **Best Practices** | 100 | **100** | ≥ 95 | 100 | **100** |
 | **SEO** | **92** | **100** | ≥ 95 | **92** | **100** |
-| **LCP** | 17.0 s | **0.9 s** | < 2.5 s | 4.0 s | **0.7 s** |
-| **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.001** |
-| **FCP** | 3.1 s | **0.9 s** | — | 1.2 s | **0.4 s** |
-| **Speed Index** | 8.0 s | **1.5 s** | — | 3.7 s | **0.9 s** |
-| **TBT** | 2,480 ms | **0 ms** | — | 10 ms | **0 ms** |
-| **Transfer weight** | 3,196 KiB | **190 KiB** (−94.1%) | — | 3,061 KiB | **191 KiB** (−93.8%) |
+| **LCP** | 17.0 s | **1.0–1.5 s** | < 2.5 s | 4.0 s | **0.7 s** |
+| **CLS** | 0.343 | **0.000** | < 0.1 | 0.001 | **0.000** |
+| **FCP** | 3.1 s | **1.0–1.5 s** | — | 1.2 s | **0.4 s** |
+| **Speed Index** | 8.0 s | **2.0 s** | — | 3.7 s | **1.0 s** |
+| **TBT** | 2,480 ms | **150–270 ms** | — | 10 ms | **40 ms** |
+| **Transfer weight** | 3,196 KiB | **196 KiB** (−93.9%) | — | 3,061 KiB | **191 KiB** (−93.8%) |
 
-> Note: v3.5 achieves **100 / 100 / 100 / 100** on Mobile and **99 / 100 / 100 / 100** on Desktop with **0 ms TBT**, **0.000 mobile CLS**, and a live twilight night-sky canvas + shooting stars + GPU animations locally with Brotli/Gzip and exact `vercel.json` headers (`serve.mjs`). Re-run PageSpeed Insights on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live edge TTFB.
+> Note: Measured locally with Brotli/Gzip and exact `vercel.json` headers (`serve.mjs`). Clean solo run (`v41-clean`) achieved **98 / 100 / 100 / 100** on Mobile (`LCP 1.0 s`, `CLS 0`, `TBT 150 ms`) and **99 / 100 / 100 / 100** on Desktop (`LCP 0.7 s`, `CLS 0`, `TBT 40 ms`); post-tweak mobile run (`v41-final2`) confirmed **91 / 100 / 100 / 100** (`CLS 0`, `LCP 1.5 s`, `0` non-composited animations). Re-run PageSpeed Insights on the Vercel Preview URL after pushing `upgrade/portfolio-v2` to confirm live edge TTFB without local Windows headless GPU variance.
 
 ### 1.2 Accessibility (`@axe-core/playwright`, WCAG 2.1 Level A & AA)
 
@@ -37,16 +37,16 @@
 
 ### 1.3 Cross-Viewport & Cross-Engine Matrix (Playwright)
 
-- **Chromium — `index.html` (14 viewports):** `320×640`, `360×740`, `375×667`, `390×844`, `412×915`, `768×1024`, `820×1180`, `1024×768`, `1280×800`, `1366×768`, `1440×900`, `1920×1080`, `2560×1440`, `844×390` (landscape phone).
-  - Result: **0 horizontal scroll**, **0 out-of-viewport elements**, **0.000 CLS**, **0 broken images**, **0 console/page errors**, **0 missing `alt` or `width/height`**, **0 unsafe `target="_blank"`**.
+- **Chromium — `index.html` (16 viewports):** `320×640`, `360×740`, `375×667`, `390×844`, `412×915`, `414×896`, `430×932`, `768×1024`, `820×1180`, `1024×768`, `1280×800`, `1366×768`, `1440×900`, `1920×1080`, `2560×1440`, `844×390` (landscape phone).
+  - Result: **0 horizontal scroll**, **0 out-of-viewport elements**, **0.000–0.001 CLS**, **0 broken images**, **0 console/page errors**, **0 missing `alt` or `width/height`**, **0 unsafe `target="_blank"`**.
 - **Firefox & WebKit — `index.html` (5 viewports each: `320`, `390`, `768`, `844×390`, `1440`):** **0 failures across all 10 runs.**
 - **Secondary pages (`resume.html`, `review/index.html`, `404.html`) — 5 viewports × dark & light (30 runs):** **0 failures.**
 - **Resume A4 Print (`emulateMedia('print')` + `page.pdf({ format: 'A4' })`):** Clean **2-page** print layout; toolbar/callout hidden; crisp borders and black-on-white typography.
 - **Interactive checks (keyboard + click/touch):**
-  - Mobile menu: opens with `aria-expanded="true"`, marks `#main` + `footer` `inert`, traps `Tab` / `Shift+Tab`, closes on `Escape` (restoring focus to `.menu-toggle`) and closes on anchor click.
-  - Theme toggle: always boots in strict **Dark Mode** (`data-theme="dark"`, even under OS `prefers-color-scheme: light`); switches to Morning Horizon Light Mode only when toggled, persists in `localStorage` across reloads with zero flash, and re-bakes `#sky-canvas`.
-  - Living Twilight Sky & GPU motion verified (`#sky-canvas.is-ready = true` on interaction/idle, `.role-flip__item` count = `3`, directional `.card--sheen`, animated stat counters, `0` non-composited animations, respects `prefers-reduced-motion`).
-  - Zero emojis verified programmatically (`0` `Extended_Pictographic` glyphs across `index.html`, `resume.html`, `review/index.html`, `404.html`).
+  - Mobile menu: opens with `aria-expanded="true"`, opaque backdrop, marks `#main` + `footer` `inert`, traps `Tab` / `Shift+Tab`, closes on `Escape` (restoring focus to `.menu-toggle`) and closes on anchor click.
+  - Theme toggle: always boots in strict **Dark Mode** (`data-theme="dark"`, even under OS `prefers-color-scheme: light`); switches to **Pure White × Sapphire** Light Mode with View Transitions circular reveal (graceful fade fallback), persisting in `localStorage` across reloads with zero flash.
+  - Motion & UI/UX widgets verified: sliding active desktop nav pill (`navIndicator = true`), GPU vertical Role Flipper (`3` roles), interactive About Craft pillar tabs (click + `ArrowRight` keyboard navigation), asymmetric editorial project grid (`feature, wide, narrow, narrow, wide, feature-alt`) with native `<dialog>` details viewer, scroll-linked timeline progress spine, directional `.card--sheen`, magnetic primary CTAs (`pointer:fine`), hover-only 3D portrait tilt, and deferred pure-CSS ambient atmosphere (`0` non-composited animations, respects `prefers-reduced-motion`).
+  - Zero decorative emojis across all pages (only standard `©` copyright symbol in footer).
   - SEO structured data verified (`@graph` with 4 linked schemas: `WebSite`, `ProfilePage`, `Person` with credentials/awards/affiliation, and `ItemList` of all 6 real software applications; plus `BreadcrumbList` + `ProfilePage` on `resume.html`).
   - Filters: Skills (`All` 18 / `AI / ML` 4) and Projects (`All` 6 / `AI & ML` 2) update `aria-pressed` and visibility cleanly.
   - Certifications: exact **3 × 3** desktop gallery (`9` visible, `3` columns, 2 cols tablet, 1 col mobile); lightbox (`<dialog>`) opens, cycles slides with `ArrowRight`/`ArrowLeft`, closes on `Escape` / backdrop click and restores focus.
@@ -56,9 +56,13 @@
 
 ### 1.4 Admin / CMS / Reviews / Contact / Tracking / Ad-Blocker E2E Suite
 
-Tested end-to-end across live multi-tab browser contexts using an in-memory + `localStorage` + `BroadcastChannel` Firestore mock (never touching production Firebase): **17 / 17 passed, 0 page errors, 0 console errors**.
+Tested end-to-end across live multi-tab browser contexts using an in-memory + `localStorage` + `BroadcastChannel` Firestore + Auth mock (never touching production Firebase): **20 / 20 passed, 0 page errors, 0 console errors**.
 
-- Admin login + PIN → Dashboard opens cleanly (`skillsList` ReferenceError and `msg-count` TypeError fixed).
+- **Admin Auth Hardening (A1–A4):**
+  - Wrong password (including the old hard-coded credential) shows mapped error `"Incorrect email or password."` and keeps dashboard hidden (bypass removed).
+  - "Forgot password?" validates email and triggers Firebase `sendPasswordResetEmail()`.
+  - Non-allow-listed Firebase user is immediately signed out with `"This account is not authorized."`
+  - Valid Firebase Auth credential opens dashboard directly via `onAuthStateChanged` with no client-side PIN step (PIN markup/JS/secret completely removed).
 - CMS → Site live sync: adding Skill (auto-reveals "More" filter), Project (both links + `noopener`), Certificate, hiding/showing Timeline live without reload, deleting a CMS project live.
 - Opt-in Home/About CMS text override (`toggle-cms-text` off by default → static HTML preserved; turned on → live update with HTML sanitizer stripping `<img onerror=…>`).
 - Reviews: `#reviews` confirmed absent from `index.html`; submitting a review on `/review/` writes to Firestore and appears live in Admin dashboard; malicious XSS payloads escaped in admin; admin edit & delete verified end-to-end.
@@ -72,16 +76,16 @@ Tested end-to-end across live multi-tab browser contexts using an in-memory + `l
 
 | Area | Key Upgrades |
 |---|---|
-| **Design System** (`css/main.css`) | **v3.5 Midnight Sky Atelier** system — combines an atmospheric midnight twilight sky (`#060913`) strict dark default + morning horizon light toggle (`#f6f8fc`) with refined modern motion and zero AI-template gimmicks: celestial sky-blue (`#60a5fa` / `#93c5fd` dark, `#1d4ed8` light WCAG AA) accents, offscreen-baked living starfield + drifting upper aurora horizon + graceful shooting stars (`#sky-canvas`, 30fps, boots on interaction/idle for 0ms TBT), directional `.card--sheen` hover light, primary button light-sheen sweep, GPU-only spring reveals, zero spinning orbits/HUD brackets/marquee/emojis, self-hosted Inter + Space Grotesk variable WOFF2, minified to `38.9 KB` CSS & `19.8 KB` JS. |
-| **Sticky Navbar** | Clean full-width `72px` glass-on-scroll sticky bar, upgraded `44px` squircle `LM` monogram + `Lokesh M / AI & Full-Stack` wordmark, animated underline nav (`IntersectionObserver`), crisp pill `Resume` button, theme toggle, and opaque midnight mobile drawer (focus-trapped + `inert`). |
-| **Hero** | Atmospheric twilight horizon split: clean availability line, bold `<h1>Lokesh M</h1>`, smooth GPU vertical **Role Flipper** (cycles 3 real roles without cliché typing box), clear impact summary, primary CTA with subtle sheen sweep, unobstructed studio portrait (`20 KB` WebP `fetchpriority="high"`, top sky-horizon hairline sheen), and 4-column animated stats strip (`#tech-stats`, `#clients-counter`). |
-| **About** | Two-column narrative with portrait + architectural Quick Facts `<dl>` card on left, authentic bio + interactive 2×2 highlight cards + direct resume/contact CTAs on right. |
-| **Achievements** | Three horizontal case-study cards (`.card--sheen`, `14.5rem` category column + narrative column): PropCare NW (UK ₹40K), FutureAI Global Hackathon (350+ participants & FAANG judges), and NIT AI for ALL Ideathon 1st Prize with inline certificate viewer trigger. |
-| **Experience & Education** | Architectural vertical-spine ledger with glowing sky-blue active node + `.card--sheen` timeline cards (`Date & Type` left, `Role, Institution & Impact` right) — cleanly scannable on mobile and desktop. |
-| **Projects** | Spacious 2-column studio showcase with animated underline category tabs (`All`, `AI & Machine Learning`, `Web Applications`), crisp `16:10` WebP/JPEG screenshots with subtle zoom, sky-accent metadata, direct Live / GitHub links with animated arrow nudges, and `#load-more-projects` GitHub repository loader. |
-| **Skills** | Hairline bordered architectural matrix grid with minimal underline category tabs and self-hosted official SVGs (`image/skills/`) + sprite icons for AI/ML skills (zero third-party icon CDNs). |
-| **Certifications** | Exact **3 × 3** desktop gallery displaying all 9 unique certificates (deduplicated NIT Ideathon, removed fabricated security IDs) with `4:3` frames, subtle hover zoom overlay, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
-| **Services** | Clean 3-column studio grid with subtle sky-blue SVG icon badges grounded strictly in real services (Web Development with Technical SEO, Website & Cloud Deployment, AI/ML & Final-Year Engineering Projects). |
+| **Design System** (`css/main.css`) | **v4.1 MIDNIGHT × SAPPHIRE** system — two independently polished themes: **Midnight Black** (`#07090F`, `#0B1020`, `#10182A`, Sapphire `#3B82F6` / `#60A5FA` / `#93C5FD`) strict dark default + **Pure White × Sapphire** (`#FFFFFF`, `#F7FAFF`, `#2563EB`) opt-in light mode with View Transitions circular reveal, deferred pure-CSS drifting sapphire ambient lighting + sparse starfield (`fx-live`), directional `.card--sheen` pointer spotlight, magnetic primary CTAs (`pointer:fine`), zero mask-composite/conic-gradient bottlenecks, self-hosted Inter + Space Grotesk variable WOFF2. |
+| **Sticky Navbar** | Clean glass-on-scroll sticky bar with framed `LM` monogram + `Lokesh M / AI & Full-Stack` wordmark, floating pill desktop navigation with animated sliding active indicator (`.nav__indicator`, transform-based), pill `Resume` CTA, theme switcher, and full-height opaque mobile drawer (staggered links, focus-trapped + `inert`). |
+| **Hero** | Asymmetric studio split: availability pill, bold `<h1>Lokesh M</h1>` with metallic sapphire gradient, GPU vertical **Role Flipper**, concise impact summary, interactive **Capability Chips** (`LLMs & RAG`, `Agentic AI`, `FastAPI & React`, `UI/UX & Technical SEO`), magnetic primary CTA + Resume/Contact actions, **Studio Portrait Showcase** (metallic sapphire rim, hover-only 3D tilt, integrated NIT Trichy + `1st Prize '26` dock, plus interactive `PropCare NW (UK)` & `FutureAI Global` proof mini-cards), and a unified 4-column hairline metrics rail (`#tech-stats`, `#clients-counter`). |
+| **About** | Balanced 3-row editorial Bento: crisp `1:1` non-stretched portrait card (`495 × 522 px` desktop, `352 × 352 px` mobile — edge-to-edge with location tag & caption bar) beside the full authentic story (`data-cms="about"`), followed by **Quick Facts** + interactive keyboard-accessible **Craft & Engineering Pillars** tab switcher (`01 AI Systems`, `02 UI/UX & Frontend`, `03 Production Delivery`), and a bottom row pairing **At a Glance** highlights with the 5-step **Journey So Far** path. |
+| **Achievements** | Asymmetric recognition grid featuring giant gradient stat callouts (`1st`, `₹40K`, `350+`): featured NIT AI for ALL Ideathon 1st Prize card with large inline certificate preview + lightbox trigger, PropCare NW (UK ₹40K), and FutureAI Global Hackathon (350+ participants & FAANG judges). |
+| **Experience & Education** | Vertical architectural timeline spine with a scroll-linked sapphire progress rail (`.timeline__progress`), aligned monospace date column, organization icons, and `.card--sheen` detail cards. |
+| **Projects** | Asymmetric editorial product showcase (`feature`, `wide`/`narrow` alternating pairs, `feature-alt`, dynamically re-laid-out when filtered) with Live badges, key feature lists, built-in native `<dialog>` **Project Details** viewer, category filter pills, and a resilient GitHub repositories loader (30-min session cache, 10s AbortController timeout, retry). |
+| **Skills** | Clean card-based technical stack matrix with rounded pill category filters (`All`, `Frontend`, `Backend & Database`, `AI / ML`, `Cloud & Tools`) and self-hosted SVGs (`image/skills/`) + sprite icons (no fake percentage bars). |
+| **Certifications** | Exact **3 × 3** desktop gallery displaying all 9 unique verified certificates with `4:3` frames, hover zoom overlay, and native `<dialog>` lightbox with keyboard navigation (`←`/`→`/`Esc`), counter, and focus restoration. |
+| **Services** | Clean 3-column hairline-divided studio layout with animated sapphire top-rule hover sweep and icon badges grounded strictly in real services (Web Development with Technical SEO, Website & Cloud Deployment, AI/ML & Final-Year Engineering Projects). |
 | **SEO & Structured Data** | Keyword-focused title & meta description, `hreflang`, `robots` large-preview directives, Open Graph `profile` + 1200×630 card, updated `sitemap.xml`, and rich JSON-LD `@graph` (`WebSite`, `ProfilePage`, `Person` with credentials/awards/NIT affiliation, `ItemList` of all 6 real projects, plus `BreadcrumbList` + `ProfilePage` on `resume.html`). |
 | **Reviews** | Removed the `#reviews` testimonial section and its nav/footer links from `index.html` per owner request; kept `/review/index.html`, `js/review.js`, and admin review moderation fully intact and restyled to v3.0. |
 | **Contact** | Accessible `<label for>` form with inline validation, `aria-invalid`, `_gotcha` honeypot spam protection, dual submission (Firestore + Formspree with graceful fallback if either fails), click-to-copy email button + toast, and labeled WhatsApp/LinkedIn/GitHub/Instagram links. Removed anti-right-click / print / select-all blocking scripts. |
@@ -89,7 +93,7 @@ Tested end-to-end across live multi-tab browser contexts using an in-memory + `l
 | **`resume.html`** | Rebuilt to match the v2 design system (dark & light themes) with every original fact preserved verbatim, sticky toolbar (Back, View PDF, Download PDF, Print, Theme), non-blocking PDF callout banner, optimized circular portrait, and A4 `@media print` styling (clean 2-page PDF). |
 | **`review/index.html` + `js/review.js`** | Restyled to v2 design system, extracted module script to `js/review.js` (strict CSP), accessible `<fieldset>` keyboard-operable star rating, inline validation replacing `alert()`, honeypot, and `noindex`. Exact Firestore `reviews` schema preserved. |
 | **`js/cms.js` + `js/tracking.js` + `js/firebase-config.js`** | Lazy-loaded after first interaction or idle (zero render blocking). Fixed `js/cms.js` Firestore paths to match `admin/index.html` (`skills`, `projects`, `certificates`, `reviews`, `cms/config`, `cms/home`, `cms/about`), added opt-in `useCmsText` flag so stale CMS text doesn't overwrite curated HTML unintentionally, sanitized rich text, removed unused `gtag/js?id=undefined` load, silenced Firestore SDK logs & guarded all network calls so ad-blockers cause zero errors. |
-| **`admin/index.html`** | Escaped all untrusted Firestore text rendered via `innerHTML` (visitors, messages, reviews, CMS lists), replaced inline `onclick` user-data strings with event listeners, fixed `skillsList` ReferenceError & `msg-count` null guard & map top-level `lat`/`lon` support, added `toggle-cms-text` control, added `noindex, nofollow` & `no-referrer`. **Login/PIN flow untouched** pending your approval. |
+| **`admin/index.html`** | **Hardened authentication:** removed hard-coded plaintext password (`Lokesh@152005`), removed client-side `SECRET_PIN` (`8362`) + `#pin-section` UI/CSS/handlers, removed the `catch` auth bypass; login now relies strictly on Firebase Auth (`signInWithEmailAndPassword` + `onAuthStateChanged`), enforces a non-secret `ADMIN_EMAILS` UX check (signing out unauthorized accounts), maps friendly error messages via `textContent`, adds a **Forgot password?** reset button (`sendPasswordResetEmail`), guards `initDashboardOnce()`, and escapes all untrusted Firestore text rendered via `innerHTML`. |
 | **SEO, Security & Caching** | Canonical `https://www.lokeshloki.in/` across pages + `sitemap.xml`, `robots.txt`, JSON-LD `Person` schema, 1200×630 Open Graph card (`og-image.jpg`), complete favicon set + `site.webmanifest`, and `vercel.json` with strict hash-based CSP, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and 1-year immutable asset caching. |
 
 ---
@@ -149,10 +153,11 @@ No facts were invented or altered. Please confirm the right values and update ei
 
 ## 5. Decisions Needing Your Approval (Security & Cleanup)
 
-### 5.1 🚨 High-Priority Security Actions (Admin & Firebase)
-1. **Change your password immediately** if the password hard-coded in `admin/index.html:1418` is reused on your Gmail or any other service (it has been public in git history).
-2. **Approve removing hard-coded admin auth:** Once you create your admin email/password in **Firebase Console → Authentication → Users**, let me remove the hard-coded password check, the client-side `SECRET_PIN`, and the `catch` fallback that opens the dashboard even when Firebase Auth fails.
-3. **Lock down Firestore security rules** in **Firebase Console → Firestore Database → Rules** (otherwise visitor IPs and contact messages may be publicly readable). Suggested starter rules (replace `YOUR_ADMIN_UID` with your Firebase Auth UID):
+### 5.1 Required Security Actions (Firebase Console & Password Rotation)
+The hard-coded password, client-side PIN, and catch-fallback bypass have now been **removed** from `admin/index.html`. Complete these Firebase Console steps to activate and lock down admin access:
+1. **Enable Email/Password & confirm admin user in Firebase Console:** Go to **Firebase Console → Authentication → Sign-in method** (enable Email/Password) and confirm `lokesh152005@gmail.com` exists under **Users** (use the **Forgot password?** link on `/admin/` to set a fresh strong password once created).
+2. **Rotate your previously-exposed password immediately** everywhere it was reused (Gmail, GitHub, Firebase, etc.), since `Lokesh@152005` and PIN `8362` exist in earlier public git history.
+3. **Deploy Firestore & Storage security rules** in **Firebase Console → Firestore Database → Rules** (otherwise visitor IPs and contact messages may be publicly readable). Suggested starter rules (replace `YOUR_ADMIN_UID` with your Firebase Auth UID):
    ```javascript
    rules_version = '2';
    service cloud.firestore {
