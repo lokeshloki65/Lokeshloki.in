@@ -312,6 +312,261 @@
     });
   }
 
+  /* ---------- 1h. Living Midnight × Sapphire Starfield & Shooting Stars ----------
+     Offscreen-baked sky + 30fps twinkling foreground stars + graceful diagonal
+     shooting stars + pointer/scroll parallax. Mounts ONLY on fx-live (0ms TBT). */
+  function initSky() {
+    var ambient = $('.ambient');
+    if (!ambient) return;
+    var canvas = $('#sky-canvas', ambient);
+    if (!canvas) {
+      canvas = el('canvas', { class: 'ambient__canvas', id: 'sky-canvas' });
+      ambient.appendChild(canvas);
+    }
+    if (!canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var bgCanvas = doc.createElement('canvas');
+    var bctx = bgCanvas.getContext('2d');
+    var w = 0, h = 0, dpr = 1;
+    var stars = [];
+    var streaks = [];
+    var rafId = null;
+    var running = false;
+    var lastDraw = 0;
+    var lastTs = 0;
+    var streakTimer = 2.4;
+    var mx = 0, my = 0, tmx = 0, tmy = 0;
+    var FRAME_MS = 32;
+
+    function prng(seed) {
+      return function () {
+        seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+        var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function makeDot(rgb) {
+      var c = doc.createElement('canvas');
+      c.width = 18; c.height = 18;
+      var gctx = c.getContext('2d');
+      var g = gctx.createRadialGradient(9, 9, 0.4, 9, 9, 9);
+      g.addColorStop(0, 'rgba(' + rgb + ',1)');
+      g.addColorStop(0.35, 'rgba(' + rgb + ',0.5)');
+      g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      gctx.fillStyle = g;
+      gctx.fillRect(0, 0, 18, 18);
+      return c;
+    }
+
+    var darkDots = [makeDot('248,250,252'), makeDot('147,197,253'), makeDot('96,165,250'), makeDot('224,231,255')];
+    var lightDots = [makeDot('37,99,235'), makeDot('59,130,246'), makeDot('96,165,250')];
+
+    function bake() {
+      var isLight = root.getAttribute('data-theme') === 'light';
+      var rand = prng(20261216);
+      bgCanvas.width = canvas.width;
+      bgCanvas.height = canvas.height;
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, w, h);
+
+      var count = w < 768 ? 85 : Math.min(180, Math.round((w * h) / 7800));
+      var palette = isLight ? ['37,99,235', '59,130,246', '100,116,139'] : ['248,250,252', '191,219,254', '147,197,253', '224,231,255'];
+      for (var i = 0; i < count; i++) {
+        var x = rand() * w;
+        var y = rand() * h;
+        var sz = 0.8 + Math.pow(rand(), 2.4) * 1.45;
+        var a = isLight ? (0.08 + rand() * 0.14) : (0.18 + rand() * 0.52);
+        bctx.fillStyle = 'rgba(' + palette[Math.floor(rand() * palette.length)] + ',' + a.toFixed(2) + ')';
+        bctx.fillRect(x, y, sz, sz);
+      }
+    }
+
+    function seed() {
+      var count = w < 768 ? 20 : 34;
+      stars = [];
+      for (var i = 0; i < count; i++) {
+        var depth = 0.3 + Math.random() * 0.7;
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.9 + depth * 1.15,
+          depth: depth,
+          sprite: Math.floor(Math.random() * 4),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.7 + Math.random() * 1.4,
+          driftX: (Math.random() - 0.5) * (2.2 + depth * 3.8),
+          driftY: -1.4 - depth * 3.2
+        });
+      }
+    }
+
+    function spawnStreak() {
+      var fromRight = Math.random() > 0.35;
+      var angle = fromRight ? (Math.PI * 0.76 + Math.random() * 0.1) : (Math.PI * 0.15 + Math.random() * 0.1);
+      var speed = 600 + Math.random() * 340;
+      streaks.push({
+        x: fromRight ? w * (0.52 + Math.random() * 0.45) : w * (Math.random() * 0.42),
+        y: Math.random() * h * 0.36,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 80 + Math.random() * 70,
+        life: 0,
+        maxLife: 0.7 + Math.random() * 0.35
+      });
+    }
+
+    function render(now, animate) {
+      var dt = animate && lastTs ? Math.min((now - lastTs) / 1000, 0.08) : 0;
+      lastTs = now;
+      var t = now / 1000;
+      var isLight = root.getAttribute('data-theme') === 'light';
+      var dots = isLight ? lightDots : darkDots;
+      var scrollY = window.scrollY || 0;
+
+      if (animate) {
+        mx += (tmx - mx) * 0.05;
+        my += (tmy - my) * 0.05;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(bgCanvas, mx * 7, my * 5 - ((scrollY * 0.024) % 44), w, h);
+
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (animate && !reduceMotion.matches) {
+          s.x += s.driftX * dt;
+          s.y += s.driftY * dt;
+          if (s.x < -10) s.x = w + 10;
+          if (s.x > w + 10) s.x = -10;
+          if (s.y < -10) s.y = h + 10;
+          if (s.y > h + 10) s.y = -10;
+        }
+        var px = s.x + mx * (9 + s.depth * 16);
+        var py = (s.y - scrollY * (0.045 + s.depth * 0.085) + my * (7 + s.depth * 12)) % (h + 20);
+        if (py < -10) py += h + 20;
+        var tw = (!animate || reduceMotion.matches) ? 0.78 : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.globalAlpha = isLight ? tw * (0.14 + s.depth * 0.16) : tw * (0.38 + s.depth * 0.5);
+        var size = s.r * 4.8;
+        ctx.drawImage(dots[s.sprite % dots.length], px - size * 0.5, py - size * 0.5, size, size);
+      }
+
+      if (animate && !reduceMotion.matches) {
+        streakTimer -= dt;
+        if (streakTimer <= 0) {
+          spawnStreak();
+          streakTimer = 3.8 + Math.random() * 4.2;
+        }
+        for (var j = streaks.length - 1; j >= 0; j--) {
+          var st = streaks[j];
+          st.life += dt;
+          if (st.life >= st.maxLife) { streaks.splice(j, 1); continue; }
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          var p = st.life / st.maxLife;
+          var sa = Math.sin(p * Math.PI) * (isLight ? 0.25 : 0.82);
+          var mag = Math.hypot(st.vx, st.vy) || 1;
+          var tx = st.x - (st.vx / mag) * st.len;
+          var ty = st.y - (st.vy / mag) * st.len;
+          var grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
+          grad.addColorStop(0, isLight ? 'rgba(37,99,235,' + sa.toFixed(2) + ')' : 'rgba(248,250,252,' + sa.toFixed(2) + ')');
+          grad.addColorStop(0.35, isLight ? 'rgba(96,165,250,' + (sa * 0.45).toFixed(2) + ')' : 'rgba(96,165,250,' + (sa * 0.55).toFixed(2) + ')');
+          grad.addColorStop(1, 'rgba(59,130,246,0)');
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function tick(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(tick);
+      if (now - lastDraw < FRAME_MS) return;
+      lastDraw = now;
+      render(now, true);
+    }
+
+    function start() {
+      if (running || reduceMotion.matches) return;
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = w < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bake();
+      seed();
+      render(performance.now(), false);
+    }
+
+    resize();
+    canvas.classList.add('is-ready');
+    if (!reduceMotion.matches) start();
+
+    var rTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(resize, 160);
+    }, { passive: true });
+
+    if (finePointer.matches) {
+      window.addEventListener('pointermove', function (e) {
+        tmx = (e.clientX / (w || 1) - 0.5) * 2;
+        tmy = (e.clientY / (h || 1) - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.hidden) stop();
+      else start();
+    });
+
+    window.__portfolio.redrawSky = function () {
+      bake();
+      render(performance.now(), false);
+    };
+  }
+
+  /* ---------- 1i. Subtle Scroll Depth Parallax on Hero Portrait (desktop) ---------- */
+  function initHeroParallax() {
+    var hero = $('.hero');
+    var portrait = hero && $('.portrait', hero);
+    if (!portrait || !finePointer.matches || reduceMotion.matches) return;
+    var active = true, queued = false;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { active = entries[0].isIntersecting; }).observe(hero);
+    }
+    function update() {
+      queued = false;
+      var y = Math.min(window.scrollY || 0, 520);
+      portrait.style.setProperty('--py', (-y * 0.035).toFixed(1) + 'px');
+    }
+    window.addEventListener('scroll', function () {
+      if (active && !queued) { queued = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  }
+
   /* ---------- 2. Subtle Directional Card Sheen (pointer:fine) ---------- */
   function initCardSheen() {
     if (!finePointer.matches || reduceMotion.matches) return;
@@ -354,7 +609,7 @@
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFlip, { once: true, passive: true });
     });
-    setTimeout(startFlip, 6500);
+    setTimeout(startFlip, 9200);
   }
 
   /* ---------- 4. Theme Toggle (always defaults to dark; circular reveal) ---------- */
@@ -369,6 +624,7 @@
         m.setAttribute('content', isLight ? '#ffffff' : '#07090f');
         m.removeAttribute('media');
       });
+      if (window.__portfolio.redrawSky) window.__portfolio.redrawSky();
     }
     function apply(next) {
       root.setAttribute('data-theme', next);
@@ -916,14 +1172,16 @@
     initCraftTabs();
     initMagneticButtons();
 
-    // Ambient drift + hero counters wake on first interaction or post-load idle,
-    // keeping initial paint free of continuous compositor/DOM work (0 ms TBT).
+    // Ambient drift + living starfield canvas + hero counters + parallax wake on
+    // first interaction or post-load idle (keeps initial load at 0 ms TBT).
     var fxStarted = false;
     var startFx = function () {
       if (fxStarted || reduceMotion.matches) return;
       fxStarted = true;
       root.classList.add('fx-live');
+      initSky();
       initCounters();
+      initHeroParallax();
     };
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFx, { once: true, passive: true });
