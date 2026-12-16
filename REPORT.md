@@ -156,7 +156,7 @@ No facts were invented or altered. Please confirm the right values and update ei
 
 ### 5.1 Required Security Actions (Firebase Console & Password Rotation)
 The hard-coded password, client-side PIN, and catch-fallback bypass have now been **removed** from `admin/index.html`. Complete these Firebase Console steps to activate and lock down admin access:
-1. **Enable Email/Password & confirm admin user in Firebase Console:** Go to **Firebase Console → Authentication → Sign-in method** (enable Email/Password) and confirm `lokesh152005@gmail.com` exists under **Users** (use the **Forgot password?** link on `/admin/` to set a fresh strong password once created).
+1. **Enable Email/Password & confirm admin user in Firebase Console:** Go to **Firebase Console → Authentication → Sign-in method** (enable Email/Password) and confirm `Lokesh@lokeshloki.in` exists under **Users** (use the **Forgot password?** link on `/admin/` to set a fresh strong password once created).
 2. **Rotate your previously-exposed password immediately** everywhere it was reused (Gmail, GitHub, Firebase, etc.), since `Lokesh@152005` and PIN `8362` exist in earlier public git history.
 3. **Deploy Firestore & Storage security rules** in **Firebase Console → Firestore Database → Rules** (otherwise visitor IPs and contact messages may be publicly readable). Suggested starter rules (replace `YOUR_ADMIN_UID` with your Firebase Auth UID):
    ```javascript

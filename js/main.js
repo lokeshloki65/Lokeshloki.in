@@ -1,17 +1,19 @@
 /* ==========================================================================
-   Lokesh M — Portfolio v4.0 · MIDNIGHT × SAPPHIRE · main.js
+   Lokesh M — Portfolio v5.0 · OBSIDIAN × VERDIGRIS & PORCELAIN · main.js
    Readable source. Pages load js/main.min.js (minified). Vanilla JS, deferred.
    Includes:
-     - Hero: pointer-following sapphire light + portrait tilt (pointer:fine,
-       rAF-throttled, paused offscreen) and a GPU-only vertical role flipper
+     - Hero: pointer-following verdigris spotlight, circular portrait 3D tilt,
+       differential parallax on orbiting artifact chips, GPU vertical role flip
+     - Live Vellore IST local clock indicator
      - Sliding active-section nav indicator (transform-based)
-     - Scroll-linked timeline progress rail (only while the section is near)
-     - Directional card light, animated counters, staggered reveals
-     - Theme toggle with View Transitions circular reveal (dark by default)
-     - Projects: adaptive editorial layout after filtering + details dialog
-     - Accessible focus-trapped mobile menu, certificate lightbox, resilient
-       GitHub loader (timeout, TTL cache, retry), click-to-copy, validated
-       contact form, and lazy ad-blocker-safe Firebase CMS + tracking.
+     - Scroll-linked vertical timeline progress spine
+     - Directional card sheen spotlight, animated stat counters, scroll reveals
+     - Theme toggle with View Transitions circular reveal (dark default)
+     - Projects: adaptive Z-pattern editorial layout after filtering + live
+       filter count sync + case-study details modal
+     - Interactive quick-topic inquiry selector + validated Formspree/Firebase form
+     - Accessible focus-trapped mobile drawer, certificate lightbox, resilient
+       GitHub repo loader, click-to-copy toast, and lazy Firebase CMS + tracking.
    ========================================================================== */
 (function () {
   'use strict';
@@ -79,14 +81,13 @@
 
   window.__portfolio = { el: el, icon: icon, safeUrl: safeUrl, toast: toast };
 
-  /* ---------- 1. Hero light + portrait tilt (pointer:fine only) ----------
-     One pointermove listener writes CSS variables inside a single rAF; the
-     work is skipped entirely while the hero is offscreen. Transform-only. */
+  /* ---------- 1. Hero Spotlight + Circular Portrait 3D Tilt + Orbital Parallax ---------- */
   function initHeroLight() {
     var hero = $('.hero');
     if (!hero || !finePointer.matches || reduceMotion.matches) return;
     var portrait = $('[data-tilt]', hero);
     var frame = portrait && $('.portrait__frame', portrait);
+    var jewels = $$('.orbit-jewel', hero);
     var inView = true;
     var queued = false;
     var px = 0, py = 0;
@@ -109,8 +110,14 @@
         var ny = (py - (f.top + f.height / 2)) / (r.height / 2);
         nx = Math.max(-1, Math.min(1, nx));
         ny = Math.max(-1, Math.min(1, ny));
-        frame.style.setProperty('--ry', (nx * 4.2).toFixed(2) + 'deg');
-        frame.style.setProperty('--rx', (-ny * 3.5).toFixed(2) + 'deg');
+        frame.style.setProperty('--ry', (nx * 5.2).toFixed(2) + 'deg');
+        frame.style.setProperty('--rx', (-ny * 4.4).toFixed(2) + 'deg');
+
+        jewels.forEach(function (jewel, idx) {
+          var depth = idx % 2 === 0 ? 6 : -5.5;
+          jewel.style.setProperty('--cx', (nx * depth).toFixed(1) + 'px');
+          jewel.style.setProperty('--cy', (ny * (depth * 0.8)).toFixed(1) + 'px');
+        });
       }
     }
 
@@ -127,7 +134,160 @@
         frame.style.setProperty('--rx', '0deg');
         frame.style.setProperty('--ry', '0deg');
       }
+      jewels.forEach(function (jewel) {
+        jewel.style.setProperty('--cx', '0px');
+        jewel.style.setProperty('--cy', '0px');
+      });
     });
+  }
+
+  /* ---------- 1a-0. Interactive Kinetic Letter-Ring Spinner (photo stays upright) ----------
+     Drives continuous smooth spinner rotation on the circular typography ring
+     with realistic inertia/momentum boosts from tangential pointer flicks,
+     taps, and scroll velocity. Automatically pauses offscreen and respects
+     prefers-reduced-motion. */
+  function initPortraitSpinner() {
+    var ring = $('[data-portrait-spinner]');
+    var stage = ring && ring.closest('.portrait-orbital');
+    if (!ring || !stage || reduceMotion.matches) return;
+
+    ring.classList.add('is-js-spin');
+
+    var BASE_SPEED = 24; // deg/s smooth readable continuous spinner speed
+    var angle = 0;
+    var velocity = BASE_SPEED;
+    var inView = true;
+    var running = false;
+    var rafId = null;
+    var lastTs = 0;
+    var lastScrollY = window.scrollY || 0;
+    var lastPx = null, lastPy = null;
+
+    function tick(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(tick);
+      var dt = lastTs ? Math.min((now - lastTs) / 1000, 0.06) : 0.016;
+      lastTs = now;
+
+      // Exponential inertia decay smoothly returning to steady readable cruise speed
+      velocity += (BASE_SPEED - velocity) * Math.min(1, dt * 2.1);
+      angle = (angle + velocity * dt) % 360;
+      ring.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    }
+
+    function start() {
+      if (running || !inView || doc.hidden || reduceMotion.matches) return;
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView) start();
+        else stop();
+      }).observe(stage);
+    }
+
+    // Scroll impulse: scrolling adds a calm, subtle directional whisper to the spinner
+    window.addEventListener('scroll', function () {
+      if (!inView) return;
+      var y = window.scrollY || 0;
+      var dy = y - lastScrollY;
+      lastScrollY = y;
+      velocity = Math.max(-75, Math.min(105, velocity + dy * 0.08));
+    }, { passive: true });
+
+    // Tangential pointer flick around the circle spins the letter ring like a real spinner
+    if (finePointer.matches) {
+      stage.addEventListener('pointermove', function (e) {
+        if (!inView) return;
+        if (lastPx !== null && lastPy !== null) {
+          var r = stage.getBoundingClientRect();
+          var cx = r.left + r.width / 2;
+          var cy = r.top + r.height / 2;
+          var rx = e.clientX - cx;
+          var ry = e.clientY - cy;
+          var dx = e.clientX - lastPx;
+          var dy = e.clientY - lastPy;
+          // 2D cross product gives clockwise (+) vs counter-clockwise (-) torque
+          var torque = (rx * dy - ry * dx) / Math.max(120, r.width * 0.5);
+          velocity = Math.max(-280, Math.min(320, velocity + torque * 0.85));
+        }
+        lastPx = e.clientX;
+        lastPy = e.clientY;
+      }, { passive: true });
+
+      stage.addEventListener('pointerleave', function () {
+        lastPx = null;
+        lastPy = null;
+      });
+    }
+
+    // Tap / click on the dial or portrait gives a satisfying fidget-spinner kick (photo stays still!)
+    stage.addEventListener('click', function (e) {
+      if (e.target.closest('a') || e.target.closest('.mail-pop')) return;
+      velocity = Math.min(340, Math.max(velocity, BASE_SPEED) + 195);
+    });
+
+    window.__portfolio.boostSpinner = function () {
+      if (reduceMotion.matches) return;
+      velocity = Math.min(340, Math.max(velocity, BASE_SPEED) + 230);
+      start();
+    };
+
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.hidden) stop();
+      else start();
+    });
+
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function (e) {
+        if (e.matches) {
+          stop();
+          ring.classList.remove('is-js-spin');
+          ring.style.transform = '';
+        } else {
+          ring.classList.add('is-js-spin');
+          start();
+        }
+      });
+    }
+
+    start();
+  }
+
+  /* ---------- 1a. Live Vellore IST Clock ---------- */
+  function initIstClock() {
+    var nodes = $$('[data-ist-time]');
+    if (!nodes.length) return;
+    function render() {
+      var str = '';
+      try {
+        str = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(new Date()) + ' IST';
+      } catch (e) {
+        var d = new Date();
+        var utc = d.getTime() + d.getTimezoneOffset() * 60000;
+        var ist = new Date(utc + 19800000);
+        var h = ist.getHours();
+        var m = String(ist.getMinutes()).padStart(2, '0');
+        str = ((h % 12) || 12) + ':' + m + (h >= 12 ? ' PM IST' : ' AM IST');
+      }
+      nodes.forEach(function (n) { n.textContent = str; });
+    }
+    render();
+    setInterval(render, 30000);
   }
 
   /* ---------- 1b. Sliding active-section nav indicator ---------- */
@@ -168,7 +328,7 @@
       queued = false;
       var r = wrap.getBoundingClientRect();
       var vh = window.innerHeight;
-      var p = (vh * 0.62 - r.top) / Math.max(1, r.height);
+      var p = (vh * 0.65 - r.top) / Math.max(1, r.height);
       rail.style.setProperty('--tp', Math.max(0, Math.min(1, p)).toFixed(3));
     }
     function onScroll() {
@@ -180,6 +340,112 @@
     }, { rootMargin: '20% 0px 20% 0px' }).observe(wrap);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+  }
+
+  /* ---------- 1c-2. Sticky Card Stack (scroll-driven rAF scale & dim) ----------
+     Each sticky card scales down to ~94% and dims to ~55% brightness as the next
+     card overlaps it. Works scrolling both down and up, adapts to mobile/tablet/
+     desktop sticky offsets, pauses offscreen, and disables cleanly below 560px
+     viewport height or when prefers-reduced-motion is enabled. */
+  function initStickyCardStack() {
+    var stacks = $$('[data-sticky-stack]');
+    if (!stacks.length) return;
+    var shortViewport = window.matchMedia('(max-height: 559.98px)');
+
+    stacks.forEach(function (stack) {
+      var items = $$('[data-stack-item]', stack);
+      if (items.length < 2) return;
+      var scalers = items.map(function (it) { return $('[data-stack-scaler]', it) || it; });
+      var stickyTops = items.map(function (_, idx) { return 96 + idx * 14; });
+      var active = true;
+      var queued = false;
+
+      function measure() {
+        items.forEach(function (it, idx) {
+          var val = parseFloat(getComputedStyle(it).top);
+          stickyTops[idx] = isFinite(val) ? val : (96 + idx * 14);
+        });
+      }
+
+      function reset() {
+        scalers.forEach(function (sc) {
+          sc.style.setProperty('--stack-scale', '1');
+          sc.style.setProperty('--stack-dim', '0');
+        });
+      }
+
+      function compute() {
+        queued = false;
+        if (reduceMotion.matches || shortViewport.matches) {
+          reset();
+          return;
+        }
+
+        var vh = window.innerHeight || 800;
+        var rects = items.map(function (it) { return it.getBoundingClientRect(); });
+
+        for (var i = 0; i < items.length; i++) {
+          var sc = scalers[i];
+          if (i === items.length - 1) {
+            sc.style.setProperty('--stack-scale', '1');
+            sc.style.setProperty('--stack-dim', '0');
+            continue;
+          }
+
+          var curr = rects[i];
+          var next = rects[i + 1];
+          var step = Math.max(0, stickyTops[i + 1] - stickyTops[i]);
+          var span = Math.min(curr.height, vh * 0.88);
+          var gap = next.top - curr.top;
+          var p1 = Math.max(0, Math.min(1, (span - gap) / Math.max(1, span - step)));
+
+          var p2 = 0;
+          if (i + 2 < items.length) {
+            var next2 = rects[i + 2];
+            var step2 = Math.max(0, stickyTops[i + 2] - stickyTops[i + 1]);
+            var span2 = Math.min(next.height, vh * 0.88);
+            var gap2 = next2.top - next.top;
+            p2 = Math.max(0, Math.min(1, (span2 - gap2) / Math.max(1, span2 - step2)));
+          }
+
+          var scale = 1 - (p1 * 0.06) - (p2 * 0.02);
+          var dim = Math.min(0.55, (p1 * 0.45) + (p2 * 0.08));
+          sc.style.setProperty('--stack-scale', scale.toFixed(4));
+          sc.style.setProperty('--stack-dim', dim.toFixed(4));
+        }
+      }
+
+      function schedule() {
+        if (!active || queued) return;
+        queued = true;
+        requestAnimationFrame(compute);
+      }
+
+      function onViewportChange() {
+        measure();
+        if (reduceMotion.matches || shortViewport.matches) {
+          reset();
+        } else if (!queued) {
+          queued = true;
+          requestAnimationFrame(compute);
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          active = entries[0].isIntersecting;
+          if (active) schedule();
+        }, { rootMargin: '25% 0px 25% 0px' }).observe(stack);
+      }
+
+      measure();
+      compute();
+
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', onViewportChange, { passive: true });
+      if (shortViewport.addEventListener) shortViewport.addEventListener('change', onViewportChange);
+      if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onViewportChange);
+    });
   }
 
   /* ---------- 1d. Project details dialog ---------- */
@@ -249,9 +515,7 @@
     dialog.addEventListener('close', function () { if (opener && opener.focus) opener.focus(); });
   }
 
-  /* ---------- 1e. Adaptive editorial project layout ----------
-     First visible project becomes the feature card; the rest alternate
-     wide/narrow pairs, and an odd final project closes as a reversed feature. */
+  /* ---------- 1e. Adaptive editorial Z-pattern project layout ---------- */
   function layoutProjects(grid) {
     if (!grid || grid.id !== 'projects-grid') return;
     var items = $$(':scope > li.project', grid).filter(function (li) { return !li.hidden; });
@@ -265,6 +529,17 @@
       rest[i].setAttribute('data-layout', flip ? 'narrow' : 'wide');
       rest[i + 1].setAttribute('data-layout', flip ? 'wide' : 'narrow');
     }
+  }
+
+  function updateFilterCounts(bar, grid) {
+    var allItems = $$(':scope > li', grid);
+    $$('[data-filter-count]', bar).forEach(function (badge) {
+      var cat = badge.getAttribute('data-filter-count');
+      var count = cat === 'all'
+        ? allItems.length
+        : allItems.filter(function (li) { return li.getAttribute('data-category') === cat; }).length;
+      badge.textContent = String(count);
+    });
   }
 
   /* ---------- 1f. Interactive About Craft Tabs ---------- */
@@ -302,8 +577,8 @@
     $$('.btn--magnetic').forEach(function (btn) {
       btn.addEventListener('pointermove', function (e) {
         var r = btn.getBoundingClientRect();
-        var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4;
-        var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3;
+        var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4.5;
+        var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3.5;
         btn.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
       }, { passive: true });
       btn.addEventListener('pointerleave', function () {
@@ -312,9 +587,7 @@
     });
   }
 
-  /* ---------- 1h. Living Midnight × Sapphire Starfield & Shooting Stars ----------
-     Offscreen-baked sky + 30fps twinkling foreground stars + graceful diagonal
-     shooting stars + pointer/scroll parallax. Mounts ONLY on fx-live (0ms TBT). */
+  /* ---------- 1h. Living Obsidian × Verdigris Starfield & Champagne Streaks ---------- */
   function initSky() {
     var ambient = $('.ambient');
     if (!ambient) return;
@@ -336,7 +609,7 @@
     var running = false;
     var lastDraw = 0;
     var lastTs = 0;
-    var streakTimer = 2.4;
+    var streakTimer = 2.6;
     var mx = 0, my = 0, tmx = 0, tmy = 0;
     var FRAME_MS = 32;
 
@@ -362,8 +635,8 @@
       return c;
     }
 
-    var darkDots = [makeDot('248,250,252'), makeDot('147,197,253'), makeDot('96,165,250'), makeDot('224,231,255')];
-    var lightDots = [makeDot('37,99,235'), makeDot('59,130,246'), makeDot('96,165,250')];
+    var darkDots = [makeDot('243,246,250'), makeDot('94,234,212'), makeDot('56,189,248'), makeDot('252,211,77')];
+    var lightDots = [makeDot('13,122,114'), makeDot('2,132,199'), makeDot('180,83,9')];
 
     function bake() {
       var isLight = root.getAttribute('data-theme') === 'light';
@@ -373,33 +646,33 @@
       bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       bctx.clearRect(0, 0, w, h);
 
-      var count = w < 768 ? 85 : Math.min(180, Math.round((w * h) / 7800));
-      var palette = isLight ? ['37,99,235', '59,130,246', '100,116,139'] : ['248,250,252', '191,219,254', '147,197,253', '224,231,255'];
+      var count = w < 768 ? 75 : Math.min(165, Math.round((w * h) / 8400));
+      var palette = isLight ? ['13,122,114', '2,132,199', '100,116,139'] : ['243,246,250', '94,234,212', '56,189,248', '252,211,77'];
       for (var i = 0; i < count; i++) {
         var x = rand() * w;
         var y = rand() * h;
-        var sz = 0.8 + Math.pow(rand(), 2.4) * 1.45;
-        var a = isLight ? (0.08 + rand() * 0.14) : (0.18 + rand() * 0.52);
+        var sz = 0.8 + Math.pow(rand(), 2.4) * 1.4;
+        var a = isLight ? (0.06 + rand() * 0.1) : (0.16 + rand() * 0.48);
         bctx.fillStyle = 'rgba(' + palette[Math.floor(rand() * palette.length)] + ',' + a.toFixed(2) + ')';
         bctx.fillRect(x, y, sz, sz);
       }
     }
 
     function seed() {
-      var count = w < 768 ? 20 : 34;
+      var count = w < 768 ? 18 : 30;
       stars = [];
       for (var i = 0; i < count; i++) {
         var depth = 0.3 + Math.random() * 0.7;
         stars.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 0.9 + depth * 1.15,
+          r: 0.9 + depth * 1.1,
           depth: depth,
           sprite: Math.floor(Math.random() * 4),
           phase: Math.random() * Math.PI * 2,
-          speed: 0.7 + Math.random() * 1.4,
-          driftX: (Math.random() - 0.5) * (2.2 + depth * 3.8),
-          driftY: -1.4 - depth * 3.2
+          speed: 0.7 + Math.random() * 1.3,
+          driftX: (Math.random() - 0.5) * (2 + depth * 3.4),
+          driftY: -1.2 - depth * 2.8
         });
       }
     }
@@ -407,15 +680,15 @@
     function spawnStreak() {
       var fromRight = Math.random() > 0.35;
       var angle = fromRight ? (Math.PI * 0.76 + Math.random() * 0.1) : (Math.PI * 0.15 + Math.random() * 0.1);
-      var speed = 600 + Math.random() * 340;
+      var speed = 580 + Math.random() * 320;
       streaks.push({
         x: fromRight ? w * (0.52 + Math.random() * 0.45) : w * (Math.random() * 0.42),
         y: Math.random() * h * 0.36,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        len: 80 + Math.random() * 70,
+        len: 80 + Math.random() * 68,
         life: 0,
-        maxLife: 0.7 + Math.random() * 0.35
+        maxLife: 0.72 + Math.random() * 0.32
       });
     }
 
@@ -433,7 +706,7 @@
       }
 
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(bgCanvas, mx * 7, my * 5 - ((scrollY * 0.024) % 44), w, h);
+      ctx.drawImage(bgCanvas, mx * 7, my * 5 - ((scrollY * 0.008) % 44), w, h);
 
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
@@ -445,12 +718,12 @@
           if (s.y < -10) s.y = h + 10;
           if (s.y > h + 10) s.y = -10;
         }
-        var px = s.x + mx * (9 + s.depth * 16);
-        var py = (s.y - scrollY * (0.045 + s.depth * 0.085) + my * (7 + s.depth * 12)) % (h + 20);
+        var px = s.x + mx * (8 + s.depth * 14);
+        var py = (s.y - scrollY * (0.012 + s.depth * 0.025) + my * (6 + s.depth * 11)) % (h + 20);
         if (py < -10) py += h + 20;
-        var tw = (!animate || reduceMotion.matches) ? 0.78 : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-        ctx.globalAlpha = isLight ? tw * (0.14 + s.depth * 0.16) : tw * (0.38 + s.depth * 0.5);
-        var size = s.r * 4.8;
+        var tw = (!animate || reduceMotion.matches) ? 0.76 : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.globalAlpha = isLight ? tw * (0.1 + s.depth * 0.12) : tw * (0.34 + s.depth * 0.46);
+        var size = s.r * 4.6;
         ctx.drawImage(dots[s.sprite % dots.length], px - size * 0.5, py - size * 0.5, size, size);
       }
 
@@ -458,7 +731,7 @@
         streakTimer -= dt;
         if (streakTimer <= 0) {
           spawnStreak();
-          streakTimer = 3.8 + Math.random() * 4.2;
+          streakTimer = 4.2 + Math.random() * 4.5;
         }
         for (var j = streaks.length - 1; j >= 0; j--) {
           var st = streaks[j];
@@ -467,17 +740,17 @@
           st.x += st.vx * dt;
           st.y += st.vy * dt;
           var p = st.life / st.maxLife;
-          var sa = Math.sin(p * Math.PI) * (isLight ? 0.25 : 0.82);
+          var sa = Math.sin(p * Math.PI) * (isLight ? 0.2 : 0.78);
           var mag = Math.hypot(st.vx, st.vy) || 1;
           var tx = st.x - (st.vx / mag) * st.len;
           var ty = st.y - (st.vy / mag) * st.len;
           var grad = ctx.createLinearGradient(st.x, st.y, tx, ty);
-          grad.addColorStop(0, isLight ? 'rgba(37,99,235,' + sa.toFixed(2) + ')' : 'rgba(248,250,252,' + sa.toFixed(2) + ')');
-          grad.addColorStop(0.35, isLight ? 'rgba(96,165,250,' + (sa * 0.45).toFixed(2) + ')' : 'rgba(96,165,250,' + (sa * 0.55).toFixed(2) + ')');
-          grad.addColorStop(1, 'rgba(59,130,246,0)');
+          grad.addColorStop(0, isLight ? 'rgba(13,122,114,' + sa.toFixed(2) + ')' : 'rgba(243,246,250,' + sa.toFixed(2) + ')');
+          grad.addColorStop(0.35, isLight ? 'rgba(2,132,199,' + (sa * 0.45).toFixed(2) + ')' : 'rgba(94,234,212,' + (sa * 0.58).toFixed(2) + ')');
+          grad.addColorStop(1, 'rgba(20,184,166,0)');
           ctx.globalAlpha = 1;
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(st.x, st.y);
@@ -548,25 +821,6 @@
     };
   }
 
-  /* ---------- 1i. Subtle Scroll Depth Parallax on Hero Portrait (desktop) ---------- */
-  function initHeroParallax() {
-    var hero = $('.hero');
-    var portrait = hero && $('.portrait', hero);
-    if (!portrait || !finePointer.matches || reduceMotion.matches) return;
-    var active = true, queued = false;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { active = entries[0].isIntersecting; }).observe(hero);
-    }
-    function update() {
-      queued = false;
-      var y = Math.min(window.scrollY || 0, 520);
-      portrait.style.setProperty('--py', (-y * 0.035).toFixed(1) + 'px');
-    }
-    window.addEventListener('scroll', function () {
-      if (active && !queued) { queued = true; requestAnimationFrame(update); }
-    }, { passive: true });
-  }
-
   /* ---------- 2. Subtle Directional Card Sheen (pointer:fine) ---------- */
   function initCardSheen() {
     if (!finePointer.matches || reduceMotion.matches) return;
@@ -609,10 +863,10 @@
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFlip, { once: true, passive: true });
     });
-    setTimeout(startFlip, 9200);
+    setTimeout(startFlip, 4200);
   }
 
-  /* ---------- 4. Theme Toggle (always defaults to dark; circular reveal) ---------- */
+  /* ---------- 4. Theme Toggle (dark default; View Transitions circular reveal) ---------- */
   function initTheme() {
     var btn = $('.theme-toggle');
     if (!btn) return;
@@ -621,7 +875,7 @@
       btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
       btn.setAttribute('aria-pressed', String(isLight));
       $$('meta[name="theme-color"]').forEach(function (m) {
-        m.setAttribute('content', isLight ? '#ffffff' : '#07090f');
+        m.setAttribute('content', isLight ? '#f8f7f4' : '#080b10');
         m.removeAttribute('media');
       });
       if (window.__portfolio.redrawSky) window.__portfolio.redrawSky();
@@ -648,6 +902,12 @@
         setTimeout(function () { root.classList.remove('theme-fade'); }, 460);
       }
     });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        root.setAttribute('data-theme', e.newValue);
+        sync();
+      }
+    });
     sync();
   }
 
@@ -662,18 +922,95 @@
       ticking = false;
       var y = window.scrollY || root.scrollTop;
       var max = root.scrollHeight - window.innerHeight;
+      var progress = max > 0 ? Math.max(0, Math.min(y / max, 1)) : 0;
       if (header) header.classList.toggle('is-scrolled', y > 8);
-      if (bar) bar.style.setProperty('--progress', max > 0 ? Math.min(y / max, 1).toFixed(4) : 0);
+      if (bar) bar.style.setProperty('--progress', progress.toFixed(4));
       if (toTop) toTop.classList.toggle('is-visible', y > 600);
     }
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
     update();
+
+    // Controlled, user-cancellable smooth glide ONLY for explicit anchor / back-to-top clicks.
+    // Native mouse-wheel, trackpad, touch, and keyboard scrolling remain 100% OS-native & steady.
+    var glideRaf = null;
+    function cancelGlide() {
+      if (!glideRaf) return;
+      cancelAnimationFrame(glideRaf);
+      glideRaf = null;
+      window.removeEventListener('wheel', cancelGlide);
+      window.removeEventListener('touchstart', cancelGlide);
+      window.removeEventListener('pointerdown', cancelGlide);
+      window.removeEventListener('keydown', cancelGlideKey);
+    }
+    function cancelGlideKey(e) {
+      if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) cancelGlide();
+    }
+    function smoothScrollTo(targetY) {
+      cancelGlide();
+      var maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+      var dest = Math.max(0, Math.min(maxScroll, targetY));
+      var startY = window.scrollY || root.scrollTop || 0;
+      var delta = dest - startY;
+      if (reduceMotion.matches || Math.abs(delta) < 2) {
+        window.scrollTo(0, dest);
+        return;
+      }
+      var duration = Math.min(760, Math.max(420, Math.abs(delta) * 0.3));
+      var startTs = performance.now();
+      window.addEventListener('wheel', cancelGlide, { passive: true });
+      window.addEventListener('touchstart', cancelGlide, { passive: true });
+      window.addEventListener('pointerdown', cancelGlide, { passive: true });
+      window.addEventListener('keydown', cancelGlideKey, { passive: true });
+      function step(now) {
+        var t = Math.min(1, (now - startTs) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        window.scrollTo(0, startY + delta * eased);
+        if (t < 1) glideRaf = requestAnimationFrame(step);
+        else cancelGlide();
+      }
+      glideRaf = requestAnimationFrame(step);
+    }
+
+    window.__portfolio.cancelScrollGlide = cancelGlide;
+    window.__portfolio.smoothScrollTo = smoothScrollTo;
+
+    doc.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target.closest('a[href^="#"]');
+      if (!link || link.classList.contains('skip-link')) return;
+      var hash = link.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      var target = null;
+      try { target = doc.getElementById(decodeURIComponent(hash.slice(1))); } catch (err) { target = null; }
+      if (!target) return;
+      e.preventDefault();
+      // Clicking Menu Contact, Hero Hire Me, About Hire Me, or Footer Contact flies the paper-plane rocket behind #contact-form!
+      if (target.id === 'contact' && $('#contact-form') && window.__portfolio.flyToContactForm) {
+        window.__portfolio.flyToContactForm(link, link.hasAttribute('data-hire-cta'));
+        return;
+      }
+      // Clicking any of the other 6 portfolio sections triggers its own bespoke creative flight choreography!
+      if (window.__portfolio.flyToSection && window.__portfolio.flyToSection(link, target.id)) {
+        return;
+      }
+      var headerOffset = header ? header.getBoundingClientRect().height + 16 : 84;
+      var dest = target.id === 'home'
+        ? 0
+        : target.getBoundingClientRect().top + (window.scrollY || root.scrollTop || 0) - headerOffset;
+      smoothScrollTo(dest);
+      try {
+        if (location.hash !== hash) history.pushState(null, '', hash);
+      } catch (err) { }
+    });
 
     if (toTop) {
       toTop.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        smoothScrollTo(0);
         var brand = $('.site-header .brand');
         if (brand) brand.focus({ preventScroll: true });
       });
@@ -742,11 +1079,24 @@
       if (!id) return;
       (byId[id] = byId[id] || []).push(a);
     });
+    var chapterNames = {
+      home: 'AI & Full-Stack · UI/UX',
+      about: 'About',
+      achievements: 'Milestones',
+      'timeline-section': 'Experience',
+      projects: 'Projects',
+      skill: 'Skills',
+      certifications: 'Credentials',
+      contact: 'Contact'
+    };
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         links.forEach(function (a) { a.removeAttribute('aria-current'); });
         (byId[entry.target.id] || []).forEach(function (a) { a.setAttribute('aria-current', 'true'); });
+        if (window.__portfolio.setBrandSection) {
+          window.__portfolio.setBrandSection(chapterNames[entry.target.id] || '');
+        }
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     $$('main section[id]').forEach(function (s) { observer.observe(s); });
@@ -767,7 +1117,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -5% 0px', threshold: 0.05 });
+    }, { rootMargin: '0px 0px 60px 0px', threshold: 0.01 });
     items.forEach(function (n) { io.observe(n); });
     window.__portfolio.observeReveal = function (n) { io.observe(n); };
   }
@@ -811,11 +1161,14 @@
       }
     });
     grid.setAttribute('data-count', shown);
+    updateFilterCounts(bar, grid);
     layoutProjects(grid);
   }
 
   function initFilters() {
     $$('.filter-bar[data-filter-for]').forEach(function (bar) {
+      var grid = doc.getElementById(bar.getAttribute('data-filter-for'));
+      if (grid) updateFilterCounts(bar, grid);
       bar.addEventListener('click', function (e) {
         var btn = e.target.closest('.filter-bar__btn');
         if (btn) applyFilter(bar, btn.getAttribute('data-filter'));
@@ -960,7 +1313,6 @@
       grid.textContent = '';
       for (var i = 0; i < 3; i++) grid.appendChild(el('li', { class: 'skeleton', 'aria-hidden': 'true' }));
 
-      // Session cache with a 30-minute TTL keeps repeat opens instant and spares the rate limit.
       var cached = null;
       try {
         var raw = JSON.parse(sessionStorage.getItem('gh-repos-v2') || 'null');
@@ -1043,15 +1395,1436 @@
       import('./tracking.js').then(function (m) { m.startTracking(); })
         .catch(function (err) { console.debug('[portfolio] tracking unavailable:', err && err.message); });
     }
-    ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (type) {
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, start, { once: true, passive: true });
     });
+    window.addEventListener('scroll', function () { onIdle(start, 1800); }, { once: true, passive: true });
     window.addEventListener('load', function () {
       setTimeout(function () { onIdle(start, 4000); }, 9000);
     });
   }
 
-  /* ---------- 14. Validated Contact Form ---------- */
+  /* ---------- 14. Quick Topic Selector, Hire Me CTA & Rocket-Delivery Contact Form ---------- */
+  function selectHiringTopic(focusName) {
+    var form = $('#contact-form');
+    if (!form) return;
+    var pills = $$('.topic-pill[data-topic]', form);
+    var textarea = $('#cf-message', form);
+    var alreadyPicked = pills.some(function (p) { return p.classList.contains('is-selected'); });
+    if (!alreadyPicked && pills.length && textarea) {
+      var first = pills[0];
+      first.classList.add('is-selected');
+      var topic = first.getAttribute('data-topic');
+      var cur = textarea.value;
+      if (!/^\[[^\]]+\]\s*/.test(cur)) {
+        textarea.value = '[' + topic + '] ' + cur;
+      }
+    }
+    if (focusName) {
+      var nameInput = $('#cf-name', form);
+      if (nameInput) nameInput.focus({ preventScroll: true });
+    }
+  }
+
+  function initTopicPills() {
+    var pills = $$('.topic-pill[data-topic]');
+    var textarea = $('#cf-message');
+    if (pills.length && textarea) {
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var wasSelected = pill.classList.contains('is-selected');
+          pills.forEach(function (p) { p.classList.remove('is-selected'); });
+          var topic = pill.getAttribute('data-topic');
+          var cur = textarea.value;
+          var stripped = cur.replace(/^\[[^\]]+\]\s*/, '');
+          if (wasSelected) {
+            textarea.value = stripped;
+          } else {
+            pill.classList.add('is-selected');
+            textarea.value = '[' + topic + '] ' + stripped;
+            textarea.focus();
+          }
+        });
+      });
+    }
+
+    // Dedicated Hire Me button in Contact launches a crisp paper-plane arc behind #contact-form & focuses Your Name
+    $$('[data-hire-focus]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (window.__portfolio.flyToContactForm) {
+          window.__portfolio.flyToContactForm(btn, true);
+          return;
+        }
+        selectHiringTopic(true);
+      });
+    });
+  }
+
+  var activeRocketCleanup = null;
+
+  function createRocketFlightLayer(vw, vh, upward) {
+    if (activeRocketCleanup) activeRocketCleanup();
+    var ns = 'http://www.w3.org/2000/svg';
+    var stage = el('div', { class: 'rocket-stage', 'aria-hidden': 'true' });
+
+    var svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'rocket-trail');
+    svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    var defs = doc.createElementNS(ns, 'defs');
+    var grad = doc.createElementNS(ns, 'linearGradient');
+    grad.setAttribute('id', 'rocket-trail-grad');
+    grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', upward ? String(vh) : '0');
+    grad.setAttribute('x2', String(vw)); grad.setAttribute('y2', upward ? '0' : String(vh));
+    [
+      ['0%', '#14b8a6', '0.12'],
+      ['48%', '#38bdf8', '0.9'],
+      ['100%', '#f59e0b', '1']
+    ].forEach(function (st) {
+      var stop = doc.createElementNS(ns, 'stop');
+      stop.setAttribute('offset', st[0]);
+      stop.setAttribute('stop-color', st[1]);
+      stop.setAttribute('stop-opacity', st[2]);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    var glowPath = doc.createElementNS(ns, 'path');
+    glowPath.setAttribute('class', 'rocket-trail__glow');
+    var corePath = doc.createElementNS(ns, 'path');
+    corePath.setAttribute('class', 'rocket-trail__core');
+    svg.appendChild(glowPath);
+    svg.appendChild(corePath);
+    stage.appendChild(svg);
+
+    var plane = el('div', { class: 'rocket-plane' }, [
+      el('span', { class: 'rocket-plane__badge' }, [
+        el('span', { class: 'rocket-plane__flame' }),
+        el('span', { class: 'rocket-plane__nose' }, [icon('send')])
+      ])
+    ]);
+    stage.appendChild(plane);
+    doc.body.appendChild(stage);
+
+    var sparkPalette = ['#5eead4', '#38bdf8', '#fcd34d', '#14b8a6'];
+    function emitSparks(x, y, count, spread, parentNode) {
+      var host = parentNode || stage;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        var dist = spread * (0.45 + Math.random() * 0.75);
+        var sp = el('span', { class: 'rocket-spark' });
+        sp.style.setProperty('--sx', x.toFixed(1) + 'px');
+        sp.style.setProperty('--sy', y.toFixed(1) + 'px');
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--spark-c', sparkPalette[i % sparkPalette.length]);
+        sp.style.setProperty('--spark-d', Math.round(460 + Math.random() * 260) + 'ms');
+        host.appendChild(sp);
+        setTimeout(function (node) { return function () { node.remove(); }; }(sp), 820);
+      }
+    }
+
+    return { stage: stage, svg: svg, glowPath: glowPath, corePath: corePath, plane: plane, emitSparks: emitSparks };
+  }
+
+  function flyToContactForm(triggerEl, isHire) {
+    var contactSec = $('#contact');
+    var formEl = $('#contact-form');
+    if (!contactSec || !formEl) return;
+
+    if (window.__portfolio.cancelScrollGlide) window.__portfolio.cancelScrollGlide();
+
+    var header = $('.site-header');
+    var headerOffset = header ? header.getBoundingClientRect().height + 16 : 84;
+    var startScrollY = window.scrollY || root.scrollTop || 0;
+    var vw = window.innerWidth || 1200;
+    var vh = window.innerHeight || 800;
+    var maxScroll = Math.max(0, root.scrollHeight - vh);
+
+    var secDocTop = Math.max(0, contactSec.getBoundingClientRect().top + startScrollY - headerOffset);
+    var formRectInit = formEl.getBoundingClientRect();
+    var formDocTop = formRectInit.top + startScrollY;
+    var formH = formRectInit.height || 480;
+
+    // On desktop/tablet land at Contact section top when form fits comfortably; on smaller phones center #contact-form cleanly!
+    var rawDest = ((formDocTop - secDocTop) + Math.min(formH, vh * 0.65) <= vh - 20)
+      ? secDocTop
+      : Math.max(0, formDocTop - headerOffset - 16);
+    var destScrollY = Math.max(0, Math.min(maxScroll, rawDest));
+
+    try {
+      if (location.hash !== '#contact') history.pushState(null, '', '#contact');
+    } catch (err) { }
+
+    if (reduceMotion.matches) {
+      window.scrollTo(0, destScrollY);
+      if (isHire) selectHiringTopic(true);
+      else {
+        var ni = $('#cf-name', formEl);
+        if (ni) ni.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    // Measure launch point from clicked button/link (with crisp fallback if mobile drawer just closed)
+    var oRect = triggerEl ? triggerEl.getBoundingClientRect() : null;
+    var sx = (oRect && oRect.width > 4 && oRect.left >= 0 && oRect.left <= vw)
+      ? oRect.left + oRect.width * 0.5
+      : vw * 0.8;
+    var sy = (oRect && oRect.height > 4 && oRect.top >= 0 && oRect.top <= vh)
+      ? oRect.top + oRect.height * 0.5
+      : 40;
+
+    var goingUp = destScrollY < startScrollY - 40;
+    var flight = createRocketFlightLayer(vw, vh, goingUp);
+    var rafId = null;
+    var alive = true;
+
+    activeRocketCleanup = function () {
+      alive = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      flight.stage.remove();
+      activeRocketCleanup = null;
+    };
+
+    // Ignition sparks right out of the clicked Hire Me / Contact button
+    flight.emitSparks(sx, sy, 8, 42);
+
+    var estTx = formRectInit.left + formRectInit.width * 0.5;
+    var estTy = (formDocTop - destScrollY) + Math.min(formH * 0.34, 155);
+    var sideSign = sx < vw * 0.5 ? 1 : -1;
+
+    var scrollDist = Math.abs(destScrollY - startScrollY);
+    var DURATION = scrollDist < 240 ? 920 : 1480;
+    var startTs = performance.now();
+    var trail = [];
+    var prevX = sx, prevY = sy;
+    var lastSparkTs = startTs;
+
+    function bezier(a, b, c, d, u) {
+      var inv = 1 - u;
+      return inv * inv * inv * a + 3 * inv * inv * u * b + 3 * inv * u * u * c + u * u * u * d;
+    }
+
+    function step(now) {
+      if (!alive) return;
+      var rawT = Math.min(1, (now - startTs) / DURATION);
+
+      // Smoothly glide viewport to 07 Contact / #contact-form alongside the flying paper plane
+      if (scrollDist > 2) {
+        var scrollPhase = Math.max(0, Math.min(1, (rawT - 0.08) / 0.72));
+        var scrollEase = scrollPhase < 0.5
+          ? 4 * scrollPhase * scrollPhase * scrollPhase
+          : 1 - Math.pow(-2 * scrollPhase + 2, 3) / 2;
+        window.scrollTo(0, startScrollY + (destScrollY - startScrollY) * scrollEase);
+      }
+
+      // Lock onto live #contact-form rect & punch an exact GPU cutout hole so the paper plane visibly
+      // flies BEHIND #contact-form and disappears cleanly behind it!
+      var tx = estTx;
+      var ty = estTy;
+      if (rawT > 0.45) {
+        var liveRect = formEl.getBoundingClientRect();
+        var ltx = liveRect.left + liveRect.width * 0.5;
+        var lty = liveRect.top + Math.min(liveRect.height * 0.35, 160);
+        var blend = Math.min(1, (rawT - 0.45) / 0.25);
+        tx = estTx + (ltx - estTx) * blend;
+        ty = estTy + (lty - estTy) * blend;
+
+        if (rawT > 0.56 && liveRect.width > 40 && liveRect.height > 40) {
+          var l = liveRect.left + 2;
+          var t = liveRect.top + 2;
+          var r = liveRect.right - 2;
+          var b = liveRect.bottom - 2;
+          var clip = 'polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ' +
+            l.toFixed(1) + 'px ' + t.toFixed(1) + 'px, ' +
+            l.toFixed(1) + 'px ' + b.toFixed(1) + 'px, ' +
+            r.toFixed(1) + 'px ' + b.toFixed(1) + 'px, ' +
+            r.toFixed(1) + 'px ' + t.toFixed(1) + 'px, ' +
+            l.toFixed(1) + 'px ' + t.toFixed(1) + 'px)';
+          flight.stage.style.webkitClipPath = clip;
+          flight.stage.style.clipPath = clip;
+        }
+      }
+
+      var c1x = Math.max(44, Math.min(vw - 44, sx + sideSign * Math.min(185, vw * 0.24)));
+      var c1y = goingUp
+        ? Math.max(64, sy - Math.min(210, vh * 0.3))
+        : Math.min(vh - 64, sy + Math.min(210, vh * 0.3));
+      var c2x = Math.max(44, Math.min(vw - 44, tx - sideSign * Math.min(165, vw * 0.22)));
+      var c2y = Math.max(52, ty - Math.min(190, vh * 0.26));
+
+      var u = rawT < 0.5
+        ? 2 * rawT * rawT
+        : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+      var x = bezier(sx, c1x, c2x, tx, u);
+      var y = bezier(sy, c1y, c2y, ty, u);
+
+      var vx = x - prevX;
+      var vy = y - prevY;
+      var heading = (Math.abs(vx) + Math.abs(vy) > 0.2)
+        ? Math.atan2(vy, vx) * (180 / Math.PI)
+        : (goingUp ? -65 : 65);
+      prevX = x;
+      prevY = y;
+
+      var scale = rawT < 0.5
+        ? 0.82 + (rawT * 0.68)
+        : 1.16 - ((rawT - 0.5) * 0.52);
+
+      flight.plane.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + heading.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+      flight.plane.style.opacity = '1';
+
+      trail.push([x, y]);
+      if (trail.length > 26) trail.shift();
+      if (trail.length > 1) {
+        var d = 'M ' + trail[0][0].toFixed(1) + ' ' + trail[0][1].toFixed(1);
+        for (var k = 1; k < trail.length; k++) {
+          d += ' L ' + trail[k][0].toFixed(1) + ' ' + trail[k][1].toFixed(1);
+        }
+        flight.glowPath.setAttribute('d', d);
+        flight.corePath.setAttribute('d', d);
+      }
+
+      if (now - lastSparkTs > 85 && rawT < 0.86) {
+        lastSparkTs = now;
+        flight.emitSparks(x, y, 2, 18);
+      }
+
+      if (rawT < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        // Rocket vanished cleanly behind #contact-form -> spark rim & wake up the form!
+        var endR = formEl.getBoundingClientRect();
+        flight.emitSparks(endR.left + endR.width * 0.5, Math.max(12, endR.top - 4), 10, 62);
+
+        formEl.classList.remove('is-arrived');
+        void formEl.offsetWidth;
+        formEl.classList.add('is-arrived');
+        setTimeout(function () { formEl.classList.remove('is-arrived'); }, 1800);
+
+        if (isHire) selectHiringTopic(true);
+        else {
+          var nameField = $('#cf-name', formEl);
+          if (nameField) nameField.focus({ preventScroll: true });
+        }
+
+        flight.svg.style.transition = 'opacity 320ms ease-out';
+        flight.svg.style.opacity = '0';
+        flight.plane.style.opacity = '0';
+        setTimeout(function () {
+          if (alive) {
+            flight.stage.remove();
+            activeRocketCleanup = null;
+          }
+        }, 680);
+      }
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  window.__portfolio.flyToContactForm = flyToContactForm;
+
+  /* ---------- 14b. 6 Unique Section Navigation Flights (About → Certifications) ---------- */
+  var NAV_FLIGHTS = {
+    about: {
+      icon: 'user',
+      variant: 'about',
+      trail: 'solid',
+      pathMode: 'lens',
+      orientMode: 'upright',
+      colors: ['#14b8a6', '#5eead4', '#38bdf8'],
+      arriveColor: '#14b8a6',
+      targetSel: '#about .about__photo',
+      orbit: true
+    },
+    achievements: {
+      icon: 'trophy',
+      variant: 'achievements',
+      trail: 'stars',
+      pathMode: 'vault',
+      orientMode: 'tilt',
+      colors: ['#f59e0b', '#fcd34d', '#fb923c'],
+      arriveColor: '#f59e0b',
+      targetSel: '#achievements .award--feature',
+      orbit: true
+    },
+    'timeline-section': {
+      icon: 'briefcase',
+      variant: 'experience',
+      trail: 'dotted',
+      pathMode: 'blueprint',
+      orientMode: 'tilt',
+      colors: ['#0ea5e9', '#38bdf8', '#6366f1'],
+      arriveColor: '#38bdf8',
+      targetSel: '#timeline-section .timeline__item',
+      orbit: true
+    },
+    projects: {
+      icon: 'rocket',
+      variant: 'projects',
+      trail: 'plasma',
+      pathMode: 'slingshot',
+      orientMode: 'heading',
+      colors: ['#06b6d4', '#38bdf8', '#8b5cf6'],
+      arriveColor: '#8b5cf6',
+      targetSel: '#projects-grid .project__card',
+      flame: true
+    },
+    skill: {
+      icon: 'code',
+      variant: 'skills',
+      trail: 'solid',
+      pathMode: 'wave',
+      orientMode: 'spin',
+      colors: ['#10b981', '#14b8a6', '#38bdf8'],
+      arriveColor: '#10b981',
+      targetSel: '#skill .logo-stage',
+      orbit: true
+    },
+    certifications: {
+      icon: 'award',
+      variant: 'certifications',
+      trail: 'double',
+      pathMode: 'ribbon',
+      orientMode: 'tilt',
+      colors: ['#f59e0b', '#f43f5e', '#14b8a6'],
+      arriveColor: '#f59e0b',
+      targetSel: '#featured-certs-grid .cert--winner',
+      orbit: true
+    }
+  };
+
+  function flyToSection(triggerEl, sectionId) {
+    var cfg = NAV_FLIGHTS[sectionId];
+    var sectionEl = cfg && doc.getElementById(sectionId);
+    if (!cfg || !sectionEl) return false;
+
+    if (window.__portfolio.cancelScrollGlide) window.__portfolio.cancelScrollGlide();
+    if (activeRocketCleanup) activeRocketCleanup();
+
+    var header = $('.site-header');
+    var headerOffset = header ? header.getBoundingClientRect().height + 16 : 84;
+    var startScrollY = window.scrollY || root.scrollTop || 0;
+    var vw = window.innerWidth || 1200;
+    var vh = window.innerHeight || 800;
+    var maxScroll = Math.max(0, root.scrollHeight - vh);
+    var destScrollY = Math.max(0, Math.min(maxScroll, sectionEl.getBoundingClientRect().top + startScrollY - headerOffset));
+
+    try {
+      var h = '#' + sectionId;
+      if (location.hash !== h) history.pushState(null, '', h);
+    } catch (err) { }
+
+    if (reduceMotion.matches) {
+      window.scrollTo(0, destScrollY);
+      return true;
+    }
+
+    var targetCard = $(cfg.targetSel) || sectionEl;
+    var oRect = triggerEl ? triggerEl.getBoundingClientRect() : null;
+    var sx = (oRect && oRect.width > 4 && oRect.left >= 0 && oRect.left <= vw)
+      ? oRect.left + oRect.width * 0.5
+      : vw * 0.5;
+    var sy = (oRect && oRect.height > 4 && oRect.top >= 0 && oRect.top <= vh)
+      ? oRect.top + oRect.height * 0.5
+      : 38;
+
+    var goingUp = destScrollY < startScrollY - 40;
+    var ns = 'http://www.w3.org/2000/svg';
+    var stage = el('div', { class: 'nav-flight nav-flight--' + cfg.trail, 'aria-hidden': 'true' });
+
+    var svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'nav-flight__svg');
+    svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    var defs = doc.createElementNS(ns, 'defs');
+    var grad = doc.createElementNS(ns, 'linearGradient');
+    grad.setAttribute('id', 'nav-flight-grad');
+    grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', goingUp ? String(vh) : '0');
+    grad.setAttribute('x2', String(vw)); grad.setAttribute('y2', goingUp ? '0' : String(vh));
+    [
+      ['0%', cfg.colors[0], '0.14'],
+      ['50%', cfg.colors[1], '0.9'],
+      ['100%', cfg.colors[2], '1']
+    ].forEach(function (st) {
+      var stop = doc.createElementNS(ns, 'stop');
+      stop.setAttribute('offset', st[0]);
+      stop.setAttribute('stop-color', st[1]);
+      stop.setAttribute('stop-opacity', st[2]);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    var glowPath = doc.createElementNS(ns, 'path');
+    glowPath.setAttribute('class', 'nav-flight__glow');
+    var corePath = doc.createElementNS(ns, 'path');
+    corePath.setAttribute('class', 'nav-flight__core');
+    svg.appendChild(glowPath);
+    svg.appendChild(corePath);
+    stage.appendChild(svg);
+
+    var badgeKids = [];
+    if (cfg.orbit) badgeKids.push(el('span', { class: 'nav-fly__orbit' }));
+    if (cfg.flame) badgeKids.push(el('span', { class: 'nav-fly__flame' }));
+    badgeKids.push(el('span', { class: 'nav-fly__glyph' }, [icon(cfg.icon)]));
+
+    var emblem = el('div', { class: 'nav-fly nav-fly--' + cfg.variant }, [
+      el('span', { class: 'nav-fly__badge' }, badgeKids)
+    ]);
+    stage.appendChild(emblem);
+    doc.body.appendChild(stage);
+
+    function emitSparks(x, y, count, spread) {
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+        var dist = spread * (0.45 + Math.random() * 0.75);
+        var sp = el('span', { class: 'rocket-spark' });
+        sp.style.setProperty('--sx', x.toFixed(1) + 'px');
+        sp.style.setProperty('--sy', y.toFixed(1) + 'px');
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--spark-c', cfg.colors[i % cfg.colors.length]);
+        sp.style.setProperty('--spark-d', Math.round(440 + Math.random() * 240) + 'ms');
+        stage.appendChild(sp);
+        setTimeout(function (node) { return function () { node.remove(); }; }(sp), 760);
+      }
+    }
+
+    var rafId = null;
+    var alive = true;
+    function stopOnUser() {
+      if (!alive) return;
+      alive = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', stopOnUser);
+      window.removeEventListener('touchstart', stopOnUser);
+      stage.style.transition = 'opacity 200ms ease-out';
+      stage.style.opacity = '0';
+      setTimeout(function () {
+        stage.remove();
+        if (activeRocketCleanup === cleanup) activeRocketCleanup = null;
+      }, 220);
+    }
+    function cleanup() {
+      alive = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', stopOnUser);
+      window.removeEventListener('touchstart', stopOnUser);
+      stage.remove();
+      activeRocketCleanup = null;
+    }
+    activeRocketCleanup = cleanup;
+    window.addEventListener('wheel', stopOnUser, { passive: true });
+    window.addEventListener('touchstart', stopOnUser, { passive: true });
+
+    // Launch sparks right from the clicked menu item
+    emitSparks(sx, sy, 7, 38);
+
+    var tRectInit = targetCard.getBoundingClientRect();
+    var targetDocTop = tRectInit.top + startScrollY;
+    var estTx = Math.max(64, Math.min(vw - 64, tRectInit.left + tRectInit.width * 0.5));
+    var estTy = Math.max(headerOffset + 40, Math.min(vh - 90, (targetDocTop - destScrollY) + Math.min(tRectInit.height * 0.38, 150)));
+    var sideSign = sx < vw * 0.5 ? 1 : -1;
+
+    var scrollDist = Math.abs(destScrollY - startScrollY);
+    var DURATION = scrollDist < 220 ? 840 : 1320;
+    var startTs = performance.now();
+    var trail = [];
+    var prevX = sx, prevY = sy;
+    var lastSparkTs = startTs;
+
+    function bezier(a, b, c, d, u) {
+      var inv = 1 - u;
+      return inv * inv * inv * a + 3 * inv * inv * u * b + 3 * inv * u * u * c + u * u * u * d;
+    }
+
+    function step(now) {
+      if (!alive) return;
+      var rawT = Math.min(1, (now - startTs) / DURATION);
+
+      // Smoothly glide viewport to the destination section
+      if (scrollDist > 2) {
+        var sp = Math.max(0, Math.min(1, (rawT - 0.06) / 0.74));
+        var se = sp < 0.5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
+        window.scrollTo(0, startScrollY + (destScrollY - startScrollY) * se);
+      }
+
+      // Live target lock + GPU behind-the-card cutout so each emblem tucks seamlessly behind its hero card
+      var tx = estTx;
+      var ty = estTy;
+      if (rawT > 0.48) {
+        var lr = targetCard.getBoundingClientRect();
+        var ltx = Math.max(48, Math.min(vw - 48, lr.left + lr.width * 0.5));
+        var lty = Math.max(headerOffset + 24, Math.min(vh - 60, lr.top + Math.min(lr.height * 0.36, 150)));
+        var blend = Math.min(1, (rawT - 0.48) / 0.24);
+        tx = estTx + (ltx - estTx) * blend;
+        ty = estTy + (lty - estTy) * blend;
+
+        if (rawT > 0.6 && lr.width > 40 && lr.height > 40 && lr.bottom > 0 && lr.top < vh) {
+          var l = lr.left + 2, t = lr.top + 2, r = lr.right - 2, b = lr.bottom - 2;
+          var clip = 'polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ' +
+            l.toFixed(1) + 'px ' + t.toFixed(1) + 'px, ' +
+            l.toFixed(1) + 'px ' + b.toFixed(1) + 'px, ' +
+            r.toFixed(1) + 'px ' + b.toFixed(1) + 'px, ' +
+            r.toFixed(1) + 'px ' + t.toFixed(1) + 'px, ' +
+            l.toFixed(1) + 'px ' + t.toFixed(1) + 'px)';
+          stage.style.webkitClipPath = clip;
+          stage.style.clipPath = clip;
+        }
+      }
+
+      var u = cfg.pathMode === 'slingshot'
+        ? (rawT < 0.42 ? 2.4 * rawT * rawT : 1 - Math.pow(1 - rawT, 2.35) * 0.94)
+        : (rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2);
+      u = Math.max(0, Math.min(1, u));
+
+      var x, y;
+      if (cfg.pathMode === 'vault') {
+        // Heroic parabolic trophy arc vaulting upward before crowning the 1st Prize card
+        x = sx + (tx - sx) * u + Math.sin(u * Math.PI) * sideSign * Math.min(115, vw * 0.14);
+        y = sy + (ty - sy) * u - Math.sin(u * Math.PI) * Math.min(165, vh * 0.24);
+      } else if (cfg.pathMode === 'blueprint') {
+        // Architectural stepped career curve
+        x = sx + (tx - sx) * u + Math.sin(u * Math.PI * 2) * sideSign * Math.min(92, vw * 0.13);
+        y = sy + (ty - sy) * u + Math.sin(u * Math.PI) * (goingUp ? -75 : 75);
+      } else if (cfg.pathMode === 'wave') {
+        // Playful sinusoidal circuit-wave glide across the viewport
+        x = sx + (tx - sx) * u + Math.sin(u * Math.PI * 3) * sideSign * Math.min(72, vw * 0.11);
+        y = sy + (ty - sy) * u + Math.sin(u * Math.PI) * (goingUp ? -48 : 56);
+      } else if (cfg.pathMode === 'ribbon') {
+        // Wide graceful silk-ribbon sweep
+        var rc1x = Math.max(44, Math.min(vw - 44, sx - sideSign * Math.min(200, vw * 0.26)));
+        var rc1y = Math.min(vh - 64, sy + Math.min(180, vh * 0.26));
+        var rc2x = Math.max(44, Math.min(vw - 44, tx + sideSign * Math.min(190, vw * 0.24)));
+        var rc2y = Math.max(54, ty - Math.min(170, vh * 0.22));
+        x = bezier(sx, rc1x, rc2x, tx, u);
+        y = bezier(sy, rc1y, rc2y, ty, u);
+      } else {
+        // Expressive smooth lens / slingshot Bézier sweep
+        var c1x = Math.max(44, Math.min(vw - 44, sx + sideSign * Math.min(175, vw * 0.22)));
+        var c1y = goingUp
+          ? Math.max(64, sy - Math.min(190, vh * 0.28))
+          : Math.min(vh - 64, sy + Math.min(195, vh * 0.28));
+        var c2x = Math.max(44, Math.min(vw - 44, tx - sideSign * Math.min(155, vw * 0.2)));
+        var c2y = Math.max(54, ty - Math.min(175, vh * 0.24));
+        x = bezier(sx, c1x, c2x, tx, u);
+        y = bezier(sy, c1y, c2y, ty, u);
+      }
+
+      var vx = x - prevX;
+      var vy = y - prevY;
+      prevX = x;
+      prevY = y;
+
+      var rot = 0;
+      if (cfg.orientMode === 'heading') {
+        rot = (Math.abs(vx) + Math.abs(vy) > 0.2) ? Math.atan2(vy, vx) * (180 / Math.PI) : 65;
+      } else if (cfg.orientMode === 'spin') {
+        rot = rawT * 540;
+      } else if (cfg.orientMode === 'tilt') {
+        rot = Math.max(-20, Math.min(20, vx * 1.15));
+      } else {
+        rot = Math.sin(rawT * Math.PI) * -10 * sideSign;
+      }
+
+      var scale = rawT < 0.5 ? 0.8 + rawT * 0.72 : 1.16 - (rawT - 0.5) * 0.54;
+      emblem.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+
+      trail.push([x, y]);
+      if (trail.length > 26) trail.shift();
+      if (trail.length > 1) {
+        var d = 'M ' + trail[0][0].toFixed(1) + ' ' + trail[0][1].toFixed(1);
+        for (var k = 1; k < trail.length; k++) {
+          d += ' L ' + trail[k][0].toFixed(1) + ' ' + trail[k][1].toFixed(1);
+        }
+        glowPath.setAttribute('d', d);
+        corePath.setAttribute('d', d);
+      }
+
+      if (now - lastSparkTs > 90 && rawT < 0.86) {
+        lastSparkTs = now;
+        emitSparks(x, y, 2, 18);
+      }
+
+      if (rawT < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        window.removeEventListener('wheel', stopOnUser);
+        window.removeEventListener('touchstart', stopOnUser);
+
+        var endR = targetCard.getBoundingClientRect();
+        emitSparks(endR.left + endR.width * 0.5, Math.max(16, endR.top - 2), 10, 58);
+
+        targetCard.style.setProperty('--arrive-c', cfg.arriveColor);
+        targetCard.classList.remove('is-nav-arrived');
+        void targetCard.offsetWidth;
+        targetCard.classList.add('is-nav-arrived');
+        setTimeout(function () {
+          targetCard.classList.remove('is-nav-arrived');
+        }, 1500);
+
+        svg.style.transition = 'opacity 320ms ease-out';
+        svg.style.opacity = '0';
+        emblem.style.opacity = '0';
+        setTimeout(function () {
+          if (alive) {
+            stage.remove();
+            if (activeRocketCleanup === cleanup) activeRocketCleanup = null;
+          }
+        }, 620);
+      }
+    }
+
+    rafId = requestAnimationFrame(step);
+    return true;
+  }
+
+  window.__portfolio.flyToSection = flyToSection;
+
+  /* ---------- 14c. Creative Resume Actions (Download Top-Right Beacon & 3D View Launch) ---------- */
+  function initResumeActions() {
+    var largeViewport = window.matchMedia('(min-width: 48em)');
+    var activeDockTimer = null;
+
+    function launchResumeDownloadFlight(triggerEl) {
+      // Strictly Desktop, Tablet & TV ONLY — zero flight animation on mobile (< 768px) or reduced motion
+      if (!largeViewport.matches || (window.innerWidth || 0) < 768 || reduceMotion.matches) return;
+
+      var vw = window.innerWidth || 1280;
+      var vh = window.innerHeight || 800;
+      var rect = triggerEl.getBoundingClientRect();
+      var sx = rect.left + rect.width * 0.5;
+      var sy = rect.top + rect.height * 0.5;
+      var tx = vw - 52;
+      var ty = 22;
+
+      var prevDock = $('.dl-dock');
+      if (prevDock) prevDock.remove();
+      clearTimeout(activeDockTimer);
+
+      var ns = 'http://www.w3.org/2000/svg';
+      var stage = el('div', { class: 'nav-flight nav-flight--stars', 'aria-hidden': 'true' });
+
+      var svg = doc.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'nav-flight__svg');
+      svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      var defs = doc.createElementNS(ns, 'defs');
+      var grad = doc.createElementNS(ns, 'linearGradient');
+      grad.setAttribute('id', 'nav-flight-grad');
+      grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+      grad.setAttribute('x1', String(sx)); grad.setAttribute('y1', String(sy));
+      grad.setAttribute('x2', String(tx)); grad.setAttribute('y2', String(ty));
+      [
+        ['0%', '#14b8a6', '0.16'],
+        ['55%', '#38bdf8', '0.92'],
+        ['100%', '#fcd34d', '1']
+      ].forEach(function (st) {
+        var stop = doc.createElementNS(ns, 'stop');
+        stop.setAttribute('offset', st[0]);
+        stop.setAttribute('stop-color', st[1]);
+        stop.setAttribute('stop-opacity', st[2]);
+        grad.appendChild(stop);
+      });
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      var glowPath = doc.createElementNS(ns, 'path');
+      glowPath.setAttribute('class', 'nav-flight__glow');
+      var corePath = doc.createElementNS(ns, 'path');
+      corePath.setAttribute('class', 'nav-flight__core');
+      svg.appendChild(glowPath);
+      svg.appendChild(corePath);
+      stage.appendChild(svg);
+
+      var orb = el('div', { class: 'dl-orb' }, [icon('download'), 'PDF']);
+      stage.appendChild(orb);
+      doc.body.appendChild(stage);
+
+      var colors = ['#5eead4', '#38bdf8', '#fcd34d'];
+      function emitSparks(x, y, count, spread) {
+        for (var i = 0; i < count; i++) {
+          var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          var dist = spread * (0.45 + Math.random() * 0.75);
+          var sp = el('span', { class: 'rocket-spark' });
+          sp.style.setProperty('--sx', x.toFixed(1) + 'px');
+          sp.style.setProperty('--sy', y.toFixed(1) + 'px');
+          sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+          sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+          sp.style.setProperty('--spark-c', colors[i % colors.length]);
+          sp.style.setProperty('--spark-d', '480ms');
+          stage.appendChild(sp);
+          setTimeout(function (n) { return function () { n.remove(); }; }(sp), 580);
+        }
+      }
+
+      emitSparks(sx, sy, 7, 36);
+
+      var c1x = Math.min(vw - 80, sx + (tx - sx) * 0.35 + 40);
+      var c1y = Math.max(40, sy - Math.min(180, vh * 0.28));
+      var c2x = Math.min(vw - 36, tx - 30);
+      var c2y = Math.max(24, ty + Math.min(150, vh * 0.2));
+      var DURATION = 820;
+      var startTs = performance.now();
+      var trail = [];
+
+      function bezier(a, b, c, d, u) {
+        var inv = 1 - u;
+        return inv * inv * inv * a + 3 * inv * inv * u * b + 3 * inv * u * u * c + u * u * u * d;
+      }
+
+      function step(now) {
+        var rawT = Math.min(1, (now - startTs) / DURATION);
+        var u = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+        var x = bezier(sx, c1x, c2x, tx, u);
+        var y = bezier(sy, c1y, c2y, ty, u);
+        var scale = rawT < 0.5 ? 0.86 + rawT * 0.44 : 1.08 - (rawT - 0.5) * 0.52;
+        var tilt = Math.sin(rawT * Math.PI) * -10;
+
+        orb.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%) rotate(' + tilt.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+        orb.style.opacity = rawT > 0.88 ? Math.max(0, (1 - rawT) * 8).toFixed(2) : '1';
+
+        trail.push([x, y]);
+        if (trail.length > 24) trail.shift();
+        if (trail.length > 1) {
+          var d = 'M ' + trail[0][0].toFixed(1) + ' ' + trail[0][1].toFixed(1);
+          for (var k = 1; k < trail.length; k++) d += ' L ' + trail[k][0].toFixed(1) + ' ' + trail[k][1].toFixed(1);
+          glowPath.setAttribute('d', d);
+          corePath.setAttribute('d', d);
+        }
+
+        if (rawT < 1) {
+          requestAnimationFrame(step);
+        } else {
+          emitSparks(tx, ty + 6, 9, 44);
+          svg.style.transition = 'opacity 280ms ease-out';
+          svg.style.opacity = '0';
+          setTimeout(function () { stage.remove(); }, 540);
+
+          // Park a sleek top-right pointer right beneath Chrome's native Downloads icon
+          var dock = el('div', { class: 'dl-dock', role: 'status', 'aria-live': 'polite' }, [
+            el('span', { class: 'dl-dock__badge', 'aria-hidden': 'true' }, [icon('arrow-up')]),
+            el('span', { class: 'dl-dock__text' }, [
+              el('strong', { class: 'dl-dock__title', text: 'Downloading Resume' }),
+              el('span', { class: 'dl-dock__sub', text: 'Check Downloads top-right' })
+            ])
+          ]);
+          doc.body.appendChild(dock);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { dock.classList.add('is-visible'); });
+          });
+          activeDockTimer = setTimeout(function () {
+            dock.classList.add('is-leaving');
+            setTimeout(function () { dock.remove(); }, 340);
+          }, 2700);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function launchResumeViewPortal(triggerEl, href) {
+      var vw = window.innerWidth || 1200;
+      var vh = window.innerHeight || 800;
+      var rect = triggerEl.getBoundingClientRect();
+      var sx = rect.left + rect.width * 0.5;
+      var sy = rect.top + rect.height * 0.5;
+      var tx = Math.min(vw - 44, Math.max(vw * 0.65, sx + 110));
+      var ty = 22;
+
+      var stage = el('div', { class: 'nav-flight', 'aria-hidden': 'true' });
+
+      // Expanding launch portal ring right on the View Resume button
+      var ring = el('span', { class: 'resume-portal-ring' });
+      ring.style.setProperty('--px', sx.toFixed(1) + 'px');
+      ring.style.setProperty('--py', sy.toFixed(1) + 'px');
+      stage.appendChild(ring);
+
+      // 3D Miniature Resume PDF Sheet that unfolds, gleams, and soars into a new tab
+      var sheet = el('div', { class: 'resume-sheet-fly' }, [
+        el('span', { class: 'resume-sheet-fly__bar' }),
+        el('span', { class: 'resume-sheet-fly__line' }),
+        el('span', { class: 'resume-sheet-fly__line resume-sheet-fly__line--short' }),
+        el('span', { class: 'resume-sheet-fly__line' }),
+        el('span', { class: 'resume-sheet-fly__tag', text: 'PDF' }),
+        el('span', { class: 'resume-sheet-fly__shine' })
+      ]);
+      stage.appendChild(sheet);
+      doc.body.appendChild(stage);
+
+      var colors = ['#5eead4', '#38bdf8', '#fcd34d'];
+      for (var i = 0; i < 8; i++) {
+        var ang = (Math.PI * 2 * i) / 8;
+        var dist = 34 + Math.random() * 24;
+        var sp = el('span', { class: 'rocket-spark' });
+        sp.style.setProperty('--sx', sx.toFixed(1) + 'px');
+        sp.style.setProperty('--sy', sy.toFixed(1) + 'px');
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--spark-c', colors[i % colors.length]);
+        sp.style.setProperty('--spark-d', '460ms');
+        stage.appendChild(sp);
+      }
+
+      var DURATION = 480;
+      var startTs = performance.now();
+      function step(now) {
+        var t = Math.min(1, (now - startTs) / DURATION);
+        var ease = 1 - Math.pow(1 - t, 3);
+        var x = sx + (tx - sx) * ease;
+        var y = sy + (ty - sy) * ease - Math.sin(t * Math.PI) * Math.min(72, vh * 0.12);
+        var rotY = (1 - Math.min(1, t * 2.1)) * -32;
+        var rotZ = Math.sin(t * Math.PI) * 10;
+        var sc = t < 0.48 ? 0.52 + (t / 0.48) * 0.74 : 1.26 - ((t - 0.48) / 0.52) * 0.66;
+        var op = t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
+
+        sheet.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) perspective(560px) rotateY(' + rotY.toFixed(1) + 'deg) rotateZ(' + rotZ.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+        sheet.style.opacity = op.toFixed(3);
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          stage.remove();
+          var win = window.open(href, '_blank');
+          if (win) {
+            try { win.opener = null; } catch (err) { }
+          } else {
+            location.href = href;
+          }
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    doc.addEventListener('click', function (e) {
+      var dlBtn = e.target.closest('[data-resume-download]');
+      if (dlBtn) {
+        launchResumeDownloadFlight(dlBtn);
+        return;
+      }
+      var viewBtn = e.target.closest('[data-resume-view]');
+      if (viewBtn && !reduceMotion.matches && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        var href = viewBtn.getAttribute('href') || 'RESUME.pdf';
+        e.preventDefault();
+        launchResumeViewPortal(viewBtn, href);
+      }
+    });
+
+    window.__portfolio.launchResumeDownload = launchResumeDownloadFlight;
+    window.__portfolio.launchResumeView = launchResumeViewPortal;
+  }
+
+  /* ---------- 14d. Original Brand Social Icon Portal Launches (Home, Contact & Footer) ---------- */
+  function initSocialLaunches() {
+    var SOCIAL_BRANDS = {
+      github: {
+        icon: 'github',
+        fill: true,
+        colors: ['#a855f7', '#6e5494', '#f3f6fa'],
+        ring: '#a855f7'
+      },
+      linkedin: {
+        icon: 'linkedin',
+        fill: true,
+        colors: ['#0a66c2', '#38bdf8', '#bae6fd'],
+        ring: '#0a66c2'
+      },
+      email: {
+        icon: 'mail',
+        fill: false,
+        colors: ['#ea4335', '#fbbf24', '#34d399'],
+        ring: '#f59e0b'
+      },
+      whatsapp: {
+        icon: 'whatsapp',
+        fill: true,
+        colors: ['#25d366', '#4ade80', '#128c7e'],
+        ring: '#25d366'
+      },
+      instagram: {
+        icon: 'instagram',
+        fill: true,
+        colors: ['#f58529', '#dd2a7b', '#8134af'],
+        ring: '#dd2a7b'
+      }
+    };
+
+    function detectSocialBrand(link) {
+      var href = (link.getAttribute('href') || '').toLowerCase();
+      if (href.indexOf('github.com') !== -1) return 'github';
+      if (href.indexOf('linkedin.com') !== -1) return 'linkedin';
+      if (href.indexOf('mailto:') === 0) return 'email';
+      if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp.com') !== -1) return 'whatsapp';
+      if (href.indexOf('instagram.com') !== -1) return 'instagram';
+      return '';
+    }
+
+    function launchSocialPortal(link, brandKey) {
+      var cfg = SOCIAL_BRANDS[brandKey];
+      if (!cfg) return;
+      var href = link.getAttribute('href') || '';
+      var vw = window.innerWidth || 1200;
+      var vh = window.innerHeight || 800;
+      var rect = link.getBoundingClientRect();
+      var sx = rect.left + rect.width * 0.5;
+      var sy = rect.top + rect.height * 0.5;
+      var sideSign = sx < vw * 0.5 ? 1 : -1;
+      var tx = Math.max(44, Math.min(vw - 44, sx + sideSign * Math.min(130, vw * 0.2)));
+      var ty = 20;
+
+      link.classList.add('is-launching');
+      setTimeout(function () { link.classList.remove('is-launching'); }, 540);
+
+      var ns = 'http://www.w3.org/2000/svg';
+      var stage = el('div', { class: 'nav-flight', 'aria-hidden': 'true' });
+
+      var svg = doc.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'nav-flight__svg');
+      svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      var defs = doc.createElementNS(ns, 'defs');
+      var gradId = 'social-grad-' + brandKey;
+      var grad = doc.createElementNS(ns, 'linearGradient');
+      grad.setAttribute('id', gradId);
+      grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+      grad.setAttribute('x1', String(sx)); grad.setAttribute('y1', String(sy));
+      grad.setAttribute('x2', String(tx)); grad.setAttribute('y2', String(ty));
+      [
+        ['0%', cfg.colors[0], '0.16'],
+        ['50%', cfg.colors[1], '0.92'],
+        ['100%', cfg.colors[2], '1']
+      ].forEach(function (st) {
+        var stop = doc.createElementNS(ns, 'stop');
+        stop.setAttribute('offset', st[0]);
+        stop.setAttribute('stop-color', st[1]);
+        stop.setAttribute('stop-opacity', st[2]);
+        grad.appendChild(stop);
+      });
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      var glowPath = doc.createElementNS(ns, 'path');
+      glowPath.setAttribute('class', 'nav-flight__glow');
+      glowPath.style.stroke = 'url(#' + gradId + ')';
+      var corePath = doc.createElementNS(ns, 'path');
+      corePath.setAttribute('class', 'nav-flight__core');
+      corePath.style.stroke = 'url(#' + gradId + ')';
+      svg.appendChild(glowPath);
+      svg.appendChild(corePath);
+      stage.appendChild(svg);
+
+      // Brand-colored expanding portal ring right at the clicked icon
+      var ring = el('span', { class: 'social-portal-ring' });
+      ring.style.setProperty('--px', sx.toFixed(1) + 'px');
+      ring.style.setProperty('--py', sy.toFixed(1) + 'px');
+      ring.style.setProperty('--soc-c', cfg.ring);
+      stage.appendChild(ring);
+
+      // Authentic original brand icon flying smoothly into a new tab
+      var fly = el('div', { class: 'social-fly social-fly--' + brandKey }, [
+        el('span', { class: 'social-fly__badge' }, [
+          icon(cfg.icon, cfg.fill ? 'icon--fill' : '')
+        ])
+      ]);
+      stage.appendChild(fly);
+      doc.body.appendChild(stage);
+
+      for (var i = 0; i < 8; i++) {
+        var ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+        var dist = 34 + Math.random() * 26;
+        var sp = el('span', { class: 'rocket-spark' });
+        sp.style.setProperty('--sx', sx.toFixed(1) + 'px');
+        sp.style.setProperty('--sy', sy.toFixed(1) + 'px');
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--spark-c', cfg.colors[i % cfg.colors.length]);
+        sp.style.setProperty('--spark-d', '450ms');
+        stage.appendChild(sp);
+      }
+
+      var c1x = Math.max(36, Math.min(vw - 36, sx + sideSign * Math.min(105, vw * 0.16)));
+      var c1y = Math.max(36, sy - Math.min(155, vh * 0.24));
+      var c2x = Math.max(36, Math.min(vw - 36, tx - sideSign * 26));
+      var c2y = Math.max(20, ty + Math.min(125, vh * 0.18));
+      var DURATION = 460;
+      var startTs = performance.now();
+      var trail = [];
+
+      function bezier(a, b, c, d, u) {
+        var inv = 1 - u;
+        return inv * inv * inv * a + 3 * inv * inv * u * b + 3 * inv * u * u * c + u * u * u * d;
+      }
+
+      function step(now) {
+        var t = Math.min(1, (now - startTs) / DURATION);
+        var u = 1 - Math.pow(1 - t, 2.6);
+        var x = bezier(sx, c1x, c2x, tx, u);
+        var y = bezier(sy, c1y, c2y, ty, u);
+        var sc = t < 0.45 ? 0.85 + (t / 0.45) * 0.48 : 1.33 - ((t - 0.45) / 0.55) * 0.65;
+        var rot = Math.sin(t * Math.PI) * (sideSign * 14);
+        var op = t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
+
+        fly.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+        fly.style.opacity = op.toFixed(3);
+
+        trail.push([x, y]);
+        if (trail.length > 20) trail.shift();
+        if (trail.length > 1) {
+          var d = 'M ' + trail[0][0].toFixed(1) + ' ' + trail[0][1].toFixed(1);
+          for (var k = 1; k < trail.length; k++) d += ' L ' + trail[k][0].toFixed(1) + ' ' + trail[k][1].toFixed(1);
+          glowPath.setAttribute('d', d);
+          corePath.setAttribute('d', d);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          stage.remove();
+          if (href.toLowerCase().indexOf('mailto:') === 0) {
+            location.href = href;
+          } else {
+            var win = window.open(href, '_blank');
+            if (win) {
+              try { win.opener = null; } catch (err) { }
+            } else {
+              location.href = href;
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    doc.addEventListener('click', function (e) {
+      if (e.defaultPrevented || reduceMotion.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target.closest('.socials a, .contact__method a, .site-footer a[href^="mailto:"]');
+      if (!link) return;
+      var brand = detectSocialBrand(link);
+      if (!brand) return;
+      e.preventDefault();
+      launchSocialPortal(link, brand);
+    });
+
+    window.__portfolio.launchSocialPortal = launchSocialPortal;
+  }
+
+  function showHeroDeliveryConfirmation(data) {
+    var stage = $('.hero .portrait-stage');
+    var portrait = $('.hero .portrait');
+    if (!stage) return;
+
+    // Celebratory concentric ripples + highlight glow expanding from behind Lokesh's hero photo
+    if (portrait && !reduceMotion.matches) {
+      portrait.classList.add('is-delivered');
+      var r1 = el('span', { class: 'portrait-ripple', 'aria-hidden': 'true' });
+      var r2 = el('span', { class: 'portrait-ripple portrait-ripple--gold', 'aria-hidden': 'true' });
+      portrait.appendChild(r1);
+      portrait.appendChild(r2);
+      setTimeout(function () {
+        r1.remove();
+        r2.remove();
+      }, 1250);
+      setTimeout(function () {
+        portrait.classList.remove('is-delivered');
+      }, 2800);
+      if (window.__portfolio.boostSpinner) window.__portfolio.boostSpinner();
+    }
+
+    // Replace any previous emerging envelope cleanly
+    var existing = $('.mail-pop', stage);
+    if (existing) existing.remove();
+
+    var firstName = (data && data.name ? data.name.trim().split(/\s+/)[0] : '').slice(0, 32);
+    var subText = (firstName ? 'Thank you, ' + firstName + ' — ' : 'Thank you! ') +
+      (data && data.email ? 'Lokesh M will reply to ' + data.email + ' within 24 hrs.' : 'Lokesh M will reply within 24 hrs.');
+
+    var ns = 'http://www.w3.org/2000/svg';
+    function makeSvg(vb, shapes) {
+      var s = doc.createElementNS(ns, 'svg');
+      s.setAttribute('viewBox', vb);
+      s.setAttribute('preserveAspectRatio', 'none');
+      s.setAttribute('aria-hidden', 'true');
+      shapes.forEach(function (cfg) {
+        var p = doc.createElementNS(ns, cfg.tag);
+        Object.keys(cfg.attrs).forEach(function (k) { p.setAttribute(k, cfg.attrs[k]); });
+        s.appendChild(p);
+      });
+      return s;
+    }
+
+    // Front V-pocket geometric folds (borderless layered tonal shading)
+    var frontSvg = makeSvg('0 0 360 112', [
+      { tag: 'polygon', attrs: { class: 'mail-fold-left', points: '0,4 180,62 0,112' } },
+      { tag: 'polygon', attrs: { class: 'mail-fold-right', points: '360,4 180,62 360,112' } },
+      { tag: 'polygon', attrs: { class: 'mail-fold-bottom', points: '0,112 180,50 360,112' } },
+      { tag: 'polyline', attrs: { class: 'mail-fold-crease', points: '2,111 180,50 358,111' } }
+    ]);
+
+    // 3D hinged top triangular flap
+    var flapSvg = makeSvg('0 0 360 74', [
+      { tag: 'polygon', attrs: { class: 'mail-flap-fill', points: '0,0 360,0 180,72' } }
+    ]);
+
+    var closeBtn = el('button', {
+      class: 'mail-letter__close',
+      type: 'button',
+      'aria-label': 'Close mail confirmation'
+    }, [icon('x')]);
+
+    var letter = el('div', { class: 'mail-env__letter' }, [
+      el('div', { class: 'mail-letter__top' }, [
+        el('span', { class: 'mail-letter__kicker' }, [
+          el('span', { class: 'mail-letter__badge', 'aria-hidden': 'true' }, [icon('check')]),
+          'Mail Delivered'
+        ]),
+        closeBtn
+      ]),
+      el('strong', { class: 'mail-letter__title', text: 'Your form is submitted successfully!' }),
+      el('span', { class: 'mail-letter__sub', text: subText }),
+      el('span', { class: 'mail-letter__timer', 'aria-hidden': 'true' })
+    ]);
+
+    var mailPop = el('div', {
+      class: 'mail-pop',
+      role: 'status',
+      'aria-live': 'polite'
+    }, [
+      el('div', { class: 'mail-env' }, [
+        el('div', { class: 'mail-env__back', 'aria-hidden': 'true' }),
+        letter,
+        el('div', { class: 'mail-env__front', 'aria-hidden': 'true' }, [frontSvg]),
+        el('div', { class: 'mail-env__flap', 'aria-hidden': 'true' }, [
+          flapSvg,
+          el('span', { class: 'mail-env__seal' }, [icon('send')])
+        ])
+      ])
+    ]);
+
+    stage.appendChild(mailPop);
+
+    var openTimer = null;
+    if (reduceMotion.matches) {
+      mailPop.classList.add('is-emerged', 'is-open');
+    } else {
+      // Stage 1: Borderless envelope emerges smoothly out of Lokesh's photo
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          mailPop.classList.add('is-emerged');
+          // Stage 2 & 3: Envelope flap opens in 3D & crisp letter card rises out of the mail
+          openTimer = setTimeout(function () {
+            mailPop.classList.add('is-open');
+          }, 340);
+        });
+      });
+    }
+
+    var dismissTimer = null;
+    var remaining = 10000;
+    var startedAt = Date.now();
+    function dismiss() {
+      clearTimeout(openTimer);
+      clearTimeout(dismissTimer);
+      mailPop.classList.add('is-closing');
+      setTimeout(function () { mailPop.remove(); }, 360);
+    }
+    function armTimer() {
+      startedAt = Date.now();
+      clearTimeout(dismissTimer);
+      dismissTimer = setTimeout(dismiss, remaining);
+    }
+    closeBtn.addEventListener('click', dismiss);
+    mailPop.addEventListener('pointerenter', function () {
+      clearTimeout(dismissTimer);
+      remaining = Math.max(1500, remaining - (Date.now() - startedAt));
+    });
+    mailPop.addEventListener('pointerleave', armTimer);
+    armTimer();
+  }
+
+  function launchPaperPlaneRocket(submitBtn, data) {
+    var portrait = $('.hero .portrait');
+    var planeWrap = submitBtn && $('.contact__submit-plane', submitBtn);
+    if (!portrait) {
+      toast('Thank you! Your form is submitted.');
+      return;
+    }
+
+    if (window.__portfolio.cancelScrollGlide) window.__portfolio.cancelScrollGlide();
+
+    var startScrollY = window.scrollY || root.scrollTop || 0;
+    var pRectInit = portrait.getBoundingClientRect();
+    var portraitDocTop = pRectInit.top + startScrollY;
+    var portraitH = pRectInit.height || 260;
+    var vh = window.innerHeight || 800;
+    var vw = window.innerWidth || 1200;
+
+    // Land at y = 0 on desktop/tablet when portrait fits above fold; center portrait cleanly on smaller phones
+    var destScrollY = (portraitDocTop + portraitH <= vh - 24)
+      ? 0
+      : Math.max(0, portraitDocTop + portraitH * 0.5 - vh * 0.45);
+
+    if (reduceMotion.matches) {
+      window.scrollTo(0, destScrollY);
+      showHeroDeliveryConfirmation(data);
+      return;
+    }
+
+    var originRect = (planeWrap || submitBtn).getBoundingClientRect();
+    var sx = originRect.left + originRect.width * 0.5;
+    var sy = originRect.top + originRect.height * 0.5;
+
+    if (submitBtn) submitBtn.classList.add('is-launched');
+
+    var flight = createRocketFlightLayer(vw, vh, true);
+    var stage = flight.stage;
+    var svg = flight.svg;
+    var glowPath = flight.glowPath;
+    var corePath = flight.corePath;
+    var plane = flight.plane;
+    var emitSparks = flight.emitSparks;
+    var rafId = null;
+    var alive = true;
+
+    activeRocketCleanup = function () {
+      alive = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      stage.remove();
+      if (submitBtn) submitBtn.classList.remove('is-launched');
+      activeRocketCleanup = null;
+    };
+
+    // Ignition burst right at the submit button!
+    emitSparks(sx, sy, 8, 46);
+
+    // Predicted landing center on Lokesh's photo in viewport coordinates once scrolled to destScrollY
+    var estTx = pRectInit.left + pRectInit.width * 0.5;
+    var estTy = (portraitDocTop - destScrollY) + portraitH * 0.5;
+    var sideSign = sx < vw * 0.5 ? 1 : -1;
+
+    var DURATION = 1650;
+    var startTs = performance.now();
+    var trail = [];
+    var prevX = sx, prevY = sy;
+    var lastSparkTs = startTs;
+
+    function bezier(a, b, c, d, u) {
+      var inv = 1 - u;
+      return inv * inv * inv * a + 3 * inv * inv * u * b + 3 * inv * u * u * c + u * u * u * d;
+    }
+
+    function step(now) {
+      if (!alive) return;
+      var rawT = Math.min(1, (now - startTs) / DURATION);
+
+      // Smoothly glide viewport up to Home / Lokesh's portrait alongside the climbing rocket
+      var scrollPhase = Math.max(0, Math.min(1, (rawT - 0.08) / 0.72));
+      var scrollEase = scrollPhase < 0.5
+        ? 4 * scrollPhase * scrollPhase * scrollPhase
+        : 1 - Math.pow(-2 * scrollPhase + 2, 3) / 2;
+      window.scrollTo(0, startScrollY + (destScrollY - startScrollY) * scrollEase);
+
+      // Lock onto live portrait center once approaching Home & mask out the exact circular photo
+      // so the flying paper-plane rocket visibly swoops BEHIND Lokesh's profile photo and vanishes!
+      var tx = estTx;
+      var ty = estTy;
+      if (rawT > 0.52) {
+        var liveRect = portrait.getBoundingClientRect();
+        var lcx = liveRect.left + liveRect.width * 0.5;
+        var lcy = liveRect.top + liveRect.height * 0.5;
+        var lrad = liveRect.width * 0.5;
+        var blend = Math.min(1, (rawT - 0.52) / 0.22);
+        tx = estTx + (lcx - estTx) * blend;
+        ty = estTy + (lcy - estTy) * blend;
+
+        if (rawT > 0.62 && lrad > 20) {
+          var maskVal = 'radial-gradient(circle at ' + lcx.toFixed(1) + 'px ' + lcy.toFixed(1) + 'px, transparent ' + Math.max(8, lrad - 2).toFixed(1) + 'px, #000 ' + (lrad + 1).toFixed(1) + 'px)';
+          stage.style.webkitMaskImage = maskVal;
+          stage.style.maskImage = maskVal;
+        }
+      }
+
+      // Expressive upward rocket S-curve that stays safely inside viewport on mobile & desktop
+      var c1x = Math.max(44, Math.min(vw - 44, sx + sideSign * Math.min(170, vw * 0.24)));
+      var c1y = Math.max(72, sy - Math.min(240, vh * 0.36));
+      var c2x = Math.max(44, Math.min(vw - 44, tx + sideSign * Math.min(155, vw * 0.22)));
+      var c2y = Math.max(54, ty - Math.min(180, vh * 0.26));
+
+      var u = rawT < 0.5
+        ? 2 * rawT * rawT
+        : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+      var x = bezier(sx, c1x, c2x, tx, u);
+      var y = bezier(sy, c1y, c2y, ty, u);
+
+      var vx = x - prevX;
+      var vy = y - prevY;
+      var heading = (Math.abs(vx) + Math.abs(vy) > 0.2)
+        ? Math.atan2(vy, vx) * (180 / Math.PI)
+        : -65;
+      prevX = x;
+      prevY = y;
+
+      var scale = rawT < 0.5
+        ? 0.82 + (rawT * 0.72)
+        : 1.18 - ((rawT - 0.5) * 0.55);
+
+      plane.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + heading.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+      plane.style.opacity = '1';
+
+      // Rolling glowing contrail ribbon
+      trail.push([x, y]);
+      if (trail.length > 26) trail.shift();
+      if (trail.length > 1) {
+        var d = 'M ' + trail[0][0].toFixed(1) + ' ' + trail[0][1].toFixed(1);
+        for (var k = 1; k < trail.length; k++) {
+          d += ' L ' + trail[k][0].toFixed(1) + ' ' + trail[k][1].toFixed(1);
+        }
+        glowPath.setAttribute('d', d);
+        corePath.setAttribute('d', d);
+      }
+
+      // Periodic micro-ember sparks from the thruster tail
+      if (now - lastSparkTs > 85 && rawT < 0.88) {
+        lastSparkTs = now;
+        emitSparks(x, y, 2, 20);
+      }
+
+      if (rawT < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        // Rocket has vanished behind Lokesh's circular photo -> burst celebratory rim sparks & open 3D mail envelope!
+        var endRect = portrait.getBoundingClientRect();
+        var ecx = endRect.left + endRect.width * 0.5;
+        var ecy = endRect.top + endRect.height * 0.5;
+        var erad = endRect.width * 0.5;
+        for (var m = 0; m < 12; m++) {
+          var a = (Math.PI * 2 * m) / 12;
+          emitSparks(ecx + Math.cos(a) * (erad + 4), ecy + Math.sin(a) * (erad + 4), 1, 44);
+        }
+        showHeroDeliveryConfirmation(data);
+
+        // Smoothly fade contrail & clean up flight layer
+        svg.style.transition = 'opacity 360ms ease-out';
+        svg.style.opacity = '0';
+        plane.style.opacity = '0';
+        setTimeout(function () {
+          if (alive) {
+            stage.remove();
+            if (submitBtn) submitBtn.classList.remove('is-launched');
+            activeRocketCleanup = null;
+          }
+        }, 720);
+      }
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
   function initContactForm() {
     var form = $('#contact-form');
     if (!form) return;
@@ -1102,7 +2875,7 @@
         if (firstBad) firstBad.focus();
         return;
       }
-      if ($('#cf-gotcha', form).value) { form.reset(); setStatus('success', 'Thanks! Your message has been sent.'); return; }
+      if ($('#cf-gotcha', form).value) { form.reset(); setStatus('success', 'Thank you! Your form is submitted.'); return; }
 
       var data = {
         name: form.elements.name.value.trim(),
@@ -1110,7 +2883,8 @@
         message: form.elements.message.value.trim()
       };
       submit.disabled = true;
-      label.textContent = 'Sending…';
+      submit.classList.add('is-sending');
+      label.textContent = 'Launching…';
       status.className = 'contact__status';
       status.textContent = '';
 
@@ -1126,14 +2900,18 @@
       }).then(function (r) { return r.ok; }, function () { return false; });
 
       Promise.all([toFirebase, toFormspree]).then(function (results) {
+        submit.classList.remove('is-sending');
         if (results[0] || results[1]) {
           form.reset();
-          setStatus('success', 'Thanks! Your message was sent — I\u2019ll reply to ' + data.email + ' soon.');
+          $$('.topic-pill.is-selected', form).forEach(function (p) { p.classList.remove('is-selected'); });
+          setStatus('success', 'Thank you! Your form is submitted — I\u2019ll reply to ' + data.email + ' within 24 hours.');
+          launchPaperPlaneRocket(submit, data);
         } else {
-          setStatus('error', 'Sorry, the message couldn\u2019t be sent. Please email me directly at lokesh152005@gmail.com.');
+          setStatus('error', 'Sorry, the message couldn\u2019t be sent. Please email me directly at Lokesh@lokeshloki.in.');
         }
       }).finally(function () {
         submit.disabled = false;
+        submit.classList.remove('is-sending');
         label.textContent = 'Send Message';
       });
     });
@@ -1153,6 +2931,7 @@
   /* ---------- Boot ---------- */
   function boot() {
     initTheme();
+    initIstClock();
     initScrollUI();
     initMobileMenu();
     initActiveNav();
@@ -1161,33 +2940,35 @@
     initCertificates();
     initGithubProjects();
     initCopy();
+    initTopicPills();
+    initResumeActions();
+    initSocialLaunches();
     initContactForm();
     initYear();
     initRoleFlip();
     initCardSheen();
     initHeroLight();
+    initPortraitSpinner();
     initNavIndicator();
     initTimelineProgress();
+    initStickyCardStack();
     initProjectDialog();
     initCraftTabs();
     initMagneticButtons();
 
-    // Ambient drift + living starfield canvas + hero counters + parallax wake on
-    // first interaction or post-load idle (keeps initial load at 0 ms TBT).
     var fxStarted = false;
     var startFx = function () {
       if (fxStarted || reduceMotion.matches) return;
       fxStarted = true;
       root.classList.add('fx-live');
-      initSky();
       initCounters();
-      initHeroParallax();
+      onIdle(initSky, 600);
     };
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFx, { once: true, passive: true });
     });
     window.addEventListener('load', function () {
-      setTimeout(function () { onIdle(startFx, 4000); }, 9000);
+      setTimeout(function () { onIdle(startFx, 1200); }, 800);
     }, { once: true });
 
     if ($('#contact-form')) initLazyFirebase();

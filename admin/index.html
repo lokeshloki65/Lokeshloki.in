@@ -18,758 +18,923 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-:root {
-    --bg-dark: #0a0a12;
-    --glass-bg: rgba(255, 255, 255, 0.05);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --primary: #00f2ff;
-    /* Neon Cyan */
-    --secondary: #bd00ff;
-    /* Neon Purple */
-    --text-main: #ffffff;
-    --text-muted: #a0a0b0;
-    --danger: #ff4757;
-    --success: #2ed573;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Outfit', sans-serif;
-}
-
-body {
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    overflow-x: hidden;
-}
-
-/* --- UTILS --- */
-.hidden {
-    display: none !important;
-}
-
-.glass {
-    background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-}
-
-.btn-neon {
-    background: linear-gradient(45deg, var(--primary), var(--secondary));
-    border: none;
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.btn-neon:hover {
-    opacity: 0.9;
-    transform: scale(1.02);
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: #000;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.btn-sm {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-    cursor: pointer;
-    border-radius: 4px;
-    border: none;
-}
-
-.text-neon {
-    color: var(--primary);
-    text-shadow: 0 0 10px var(--primary);
-}
-
-/* --- LOGIN --- */
-#login-section {
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(circle at center, #1b1b2f 0%, #0a0a12 100%);
-}
-
-.login-card {
-    padding: 2rem;
-    width: 350px;
-    text-align: center;
-}
-
-.login-card h2 {
-    margin-bottom: 2rem;
-}
-
-.input-group {
-    background: rgba(255, 255, 255, 0.05);
-    margin-bottom: 1rem;
-    padding: 10px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-}
-
-.input-group i {
-    color: var(--text-muted);
-    margin-right: 10px;
-}
-
-.input-group input {
-    background: transparent;
-    border: none;
-    color: white;
-    width: 100%;
-    outline: none;
-}
-
-/* Login feedback (errors / password-reset status) */
-.error-msg {
-    color: var(--danger);
-    font-size: 0.9rem;
-    margin-top: 1rem;
-    min-height: 20px;
-}
-
-.error-msg.is-success {
-    color: var(--success, #2ed573);
-}
-
-.link-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    margin-top: 1rem;
-    cursor: pointer;
-    text-decoration: underline;
-}
-
-.link-btn:hover,
-.link-btn:focus-visible {
-    color: var(--primary);
-}
-
-.link-btn:disabled,
-#login-form button[type="submit"]:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/* --- DASHBOARD LAYOUT --- */
-#dashboard-container {
-    display: flex;
-    min-height: 100vh;
-}
-
-.sidebar {
-    width: 250px;
-    margin: 1rem;
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 2rem);
-    position: fixed;
-}
-
-.sidebar .logo h2 {
-    font-size: 1.5rem;
-    margin-bottom: 2rem;
-    color: var(--text-main);
-}
-
-.sidebar .logo span {
-    color: var(--primary);
-}
-
-.sidebar nav ul {
-    list-style: none;
-}
-
-.sidebar nav li {
-    padding: 1rem;
-    margin-bottom: 0.5rem;
-    border-radius: 10px;
-    cursor: pointer;
-    color: var(--text-muted);
-    transition: 0.3s;
-}
-
-.sidebar nav li:hover,
-.sidebar nav li.active {
-    background: rgba(0, 242, 255, 0.1);
-    color: var(--primary);
-}
-
-.sidebar nav li i {
-    margin-right: 10px;
-    width: 20px;
-    text-align: center;
-}
-
-.user-info {
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--glass-border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-}
-
-.main-content {
-    margin-left: 280px;
-    /* Sidebar width + margin */
-    flex: 1;
-    padding: 2rem;
-}
-
-/* --- STATS & CHARTS --- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-
-}
-
-/* FILTER BAR */
-.filter-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem;
-    margin-bottom: 2rem;
-    border-radius: 8px;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.filter-label {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin-right: 15px;
-}
-
-.filter-group {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.filter-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--text-muted);
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.filter-btn:hover,
-.filter-btn.active {
-    background: var(--primary);
-    color: #000;
-    border-color: var(--primary);
-    font-weight: bold;
-    box-shadow: 0 0 10px var(--primary);
-}
-
-/* ENHANCED MONITOR CARDS */
-.monitor-card {
-    display: flex;
-    align-items: center;
-    padding: 2rem;
-    position: relative;
-    overflow: hidden;
-}
-
-.monitor-card .card-icon {
-    font-size: 2.5rem;
-    color: rgba(255, 255, 255, 0.1);
-    margin-right: 20px;
-    background: rgba(255, 255, 255, 0.05);
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-}
-
-.monitor-card .card-info h3 {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.monitor-card .card-info .number {
-    font-size: 2.5rem;
-    font-weight: 800;
-    margin: 5px 0;
-}
-
-.monitor-card .card-info small {
-    color: var(--success);
-    font-size: 0.8rem;
-}
-
-.monitor-card:hover .card-icon {
-    color: var(--primary);
-    transform: scale(1.1);
-    transition: 0.3s;
-}
-
-/* ANIMATIONS */
-.pulsing .dot {
-    animation: pulse-green 2s infinite;
-}
-
-@keyframes pulse-green {
-    0% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7);
-    }
-
-    70% {
-        transform: scale(1);
-        box-shadow: 0 0 0 10px rgba(0, 242, 255, 0);
-    }
-
-    100% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(0, 242, 255, 0);
-    }
-}
-
-.stats-grid .card {
-    padding: 1.5rem;
-    position: relative;
-    overflow: hidden;
-}
-
-.stats-grid h3 {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin-bottom: 0.5rem;
-}
-
-.stats-grid .number {
-    font-size: 2.5rem;
-    font-weight: 700;
-}
-
-.stats-grid .icon-bg {
-    position: absolute;
-    right: -10px;
-    bottom: -10px;
-    font-size: 5rem;
-    opacity: 0.05;
-}
-
-.charts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 1.5rem;
-}
-
-.chart-container {
-    padding: 1rem;
-    height: 350px;
-}
-
-/* --- VISITORS TABLE --- */
-.table-container {
-    overflow-x: auto;
-    padding: 1rem;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--glass-border);
-}
-
-th {
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.status-online {
-    color: var(--success);
-    font-weight: bold;
-}
-
-.status-offline {
-    color: var(--text-muted);
-}
-
-/* --- CMS STYLES --- */
-.cms-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
-}
-
-.cms-card {
-    padding: 1.5rem;
-}
-
-.cms-card.full-width {
-    grid-column: 1 / -1;
-}
-
-.flex-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-textarea {
-    width: 100%;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--glass-border);
-    color: white;
-    padding: 10px;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    resize: vertical;
-}
-
-.skill-item,
-.project-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    margin-bottom: 8px;
-    border-radius: 6px;
-}
-
-.project-item img {
-    width: 40px;
-    height: 40px;
-    border-radius: 4px;
-    object-fit: cover;
-    margin-right: 10px;
-}
-
-.item-info {
-    flex: 1;
-}
-
-/* --- MODAL --- */
-#modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.modal {
-    width: 400px;
-    padding: 2rem;
-    background: #151520;
-}
-
-.modal input {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    color: white;
-    border-radius: 4px;
-}
-
-.modal-actions {
-    margin-top: 1rem;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-}
-
-.btn-secondary {
-    background: #444;
-    color: white;
-    padding: 8px 16px;
-    border-radius: 6px;
-}
-
-/* --- MESSAGES --- */
-.message-card {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 1rem;
-    margin-bottom: 1rem;
-    border-radius: 8px;
-    border-left: 3px solid var(--primary);
-}
-
-.message-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-}
-
-/* --- RESPONSIVE --- */
-@media (max-width: 768px) {
-    .sidebar {
-        width: 70px;
-        padding: 1rem 0.5rem;
-    }
-
-    .sidebar .logo h2,
-    .sidebar nav li span {
-        display: none;
-    }
-
-    .sidebar nav li i {
-        margin: 0;
-        font-size: 1.2rem;
-    }
-
-    .main-content {
-        margin-left: 90px;
-        padding: 1rem;
-    }
-
-    .charts-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* FILE UPLOAD */
-.file-upload-group {
-    margin: 10px 0;
-}
-
-input[type='file'] {
-    display: none;
-}
-
-.file-label {
-    display: inline-block;
-    padding: 10px 15px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px dashed var(--primary);
-    color: var(--primary);
-    border-radius: 6px;
-    cursor: pointer;
-    width: 100%;
-    text-align: center;
-    transition: 0.3s;
-}
-
-.file-label:hover {
-    background: rgba(0, 242, 255, 0.1);
-}
-
-/* PAGE STATS GRID */
-.page-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-}
-
-.page-stat-card {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    position: relative;
-    overflow: hidden;
-    backdrop-filter: blur(10px);
-    transition: transform 0.3s;
-}
-
-.page-stat-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--primary);
-}
-
-.page-stat-card h4 {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 10px;
-}
-
-.page-stat-card .time-val {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #fff;
-}
-
-.page-stat-card .time-val small {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    font-weight: normal;
-}
-
-.page-stat-card .meta-info {
-    margin-top: 10px;
-    font-size: 0.8rem;
-    color: var(--success);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.page-stat-card .icon-watermark {
-    position: absolute;
-    right: -10px;
-    bottom: -10px;
-    font-size: 4rem;
-    opacity: 0.05;
-    color: var(--text-main);
-}
-
-/* TABS LOGIC */
-.tab-content {
-    display: none;
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-.tab-content.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Review Cards */
-.review-list { display: flex; flex-direction: column; gap: 1.2rem; }
-.admin-review-card { background: var(--card-bg-color, var(--glass-bg)); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; transition: 0.3s; position: relative; }
-.admin-review-card:hover { border-color: rgba(0, 242, 255, 0.3); }
-.admin-review-card .review-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; justify-content: center; align-items: center; font-size: 1.3rem; font-weight: 700; color: #fff; flex-shrink: 0; }
-.review-body { flex: 1; }
-.review-body .review-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
-.review-body .review-name { font-weight: 600; font-size: 1.05rem; }
-.review-body .review-date { font-size: 0.8rem; color: var(--text-muted); }
-.review-body .review-stars { color: #FFD700; font-size: 0.9rem; margin-bottom: 0.5rem; }
-.review-body .review-text-content { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.8rem; }
-.review-body .review-service { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 242, 255, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
-.review-type-badge { position: absolute; top: 12px; right: 12px; font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-.badge-user { background: rgba(0, 242, 255, 0.15); color: var(--primary); border: 1px solid rgba(0, 242, 255, 0.3); }
-.review-actions { display: flex; gap: 8px; margin-top: 0.8rem; }
-.btn-action { padding: 6px 16px; border-radius: 8px; border: 1px solid var(--glass-border); background: transparent; color: var(--text-main); font-size: 0.85rem; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 6px; }
-.btn-action:hover { border-color: var(--primary); color: var(--primary); }
-.btn-action.btn-delete { border-color: rgba(255, 71, 87, 0.3); color: var(--danger); }
-.btn-action.btn-delete:hover { background: rgba(255, 71, 87, 0.1); border-color: var(--danger); }
-.empty-state { text-align: center; padding: 3rem; color: var(--text-muted); }
-.empty-state i { font-size: 3rem; color: var(--glass-border); margin-bottom: 1rem; }
-.admin-toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; border-radius: 12px; color: #fff; font-weight: 500; font-size: 0.9rem; z-index: 2000; transform: translateY(100px); opacity: 0; transition: all 0.4s ease; }
-.admin-toast.show { transform: translateY(0); opacity: 1; }
-.admin-toast.success { background: var(--success); color: #000; }
-.admin-toast.error { background: var(--danger); }
-
-/* Mobile Sidebar Enhancements */
-@media (max-width: 768px) {
-    .sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease-in-out;
-        z-index: 1000;
-        width: 250px;
-        background: var(--bg-dark);
-        border-right: 1px solid var(--glass-border);
-    }
-    .sidebar.active {
-        transform: translateX(0);
-    }
-    .main-content {
-        margin-left: 0 !important;
-        width: 100%;
-    }
-    .sidebar nav li span {
-        display: inline !important;
-    }
-    .sidebar .logo h2 {
-        display: block !important;
-    }
-}
-
-.mobile-nav-toggle {
-    display: none;
-}
-@media (max-width: 768px) {
-    .mobile-nav-toggle {
-        display: inline-block;
-        font-size: 1.5rem;
-        cursor: pointer;
-        margin-right: 15px;
-        color: var(--primary);
-    }
-    .header h1 {
-        display: inline-block;
-        font-size: 1.2rem;
-    }
-    .header {
-        display: flex;
-        align-items: center;
-        margin-bottom: 1rem;
-    }
-}
-
-.close-sidebar { display: none; }
-@media (max-width: 768px) {
-    .close-sidebar {
-        display: block;
-        cursor: pointer;
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        font-size: 1.5rem;
-        color: var(--text-muted);
-    }
-    .close-sidebar:hover { color: var(--danger); }
-}
-
-</style>
+        :root {
+            --bg-dark: #0a0a12;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #00f2ff;
+            /* Neon Cyan */
+            --secondary: #bd00ff;
+            /* Neon Purple */
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --danger: #ff4757;
+            --success: #2ed573;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- UTILS --- */
+        .hidden {
+            display: none !important;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-neon {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-neon:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 4px;
+            border: none;
+        }
+
+        .text-neon {
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        /* --- LOGIN --- */
+        #login-section {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1b1b2f 0%, #0a0a12 100%);
+        }
+
+        .login-card {
+            padding: 2rem;
+            width: 350px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 1rem;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group i {
+            color: var(--text-muted);
+            margin-right: 10px;
+        }
+
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 100%;
+            outline: none;
+        }
+
+        /* Login feedback (errors / password-reset status) */
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            min-height: 20px;
+        }
+
+        .error-msg.is-success {
+            color: var(--success, #2ed573);
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .link-btn:hover,
+        .link-btn:focus-visible {
+            color: var(--primary);
+        }
+
+        .link-btn:disabled,
+        #login-form button[type="submit"]:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            margin: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 2rem);
+            position: fixed;
+        }
+
+        .sidebar .logo h2 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+        }
+
+        .sidebar .logo span {
+            color: var(--primary);
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav li {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .sidebar nav li:hover,
+        .sidebar nav li.active {
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .sidebar nav li i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            /* Sidebar width + margin */
+            flex: 1;
+            padding: 2rem;
+        }
+
+        /* --- STATS & CHARTS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-right: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* ENHANCED MONITOR CARDS */
+        .monitor-card {
+            display: flex;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .monitor-card .card-icon {
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.1);
+            margin-right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .monitor-card .card-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .monitor-card .card-info .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .monitor-card .card-info small {
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+
+        .monitor-card:hover .card-icon {
+            color: var(--primary);
+            transform: scale(1.1);
+            transition: 0.3s;
+        }
+
+        /* ANIMATIONS */
+        .pulsing .dot {
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(0, 242, 255, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0);
+            }
+        }
+
+        .stats-grid .card {
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-grid h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .stats-grid .icon-bg {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 5rem;
+            opacity: 0.05;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-container {
+            padding: 1rem;
+            height: 350px;
+        }
+
+        /* --- VISITORS TABLE --- */
+        .table-container {
+            overflow-x: auto;
+            padding: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-online {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .status-offline {
+            color: var(--text-muted);
+        }
+
+        /* --- CMS STYLES --- */
+        .cms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cms-card {
+            padding: 1.5rem;
+        }
+
+        .cms-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .flex-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+
+        .skill-item,
+        .project-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .project-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        /* --- MODAL --- */
+        #modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            width: 400px;
+            padding: 2rem;
+            background: #151520;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            border-radius: 4px;
+        }
+
+        .modal-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: #444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        /* --- MESSAGES --- */
+        .message-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 1rem 0.5rem;
+            }
+
+            .sidebar .logo h2,
+            .sidebar nav li span {
+                display: none;
+            }
+
+            .sidebar nav li i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+
+            .main-content {
+                margin-left: 90px;
+                padding: 1rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* FILE UPLOAD */
+        .file-upload-group {
+            margin: 10px 0;
+        }
+
+        input[type='file'] {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .file-label:hover {
+            background: rgba(0, 242, 255, 0.1);
+        }
+
+        /* PAGE STATS GRID */
+        .page-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .page-stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+
+        .page-stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .page-stat-card h4 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .page-stat-card .time-val {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .page-stat-card .time-val small {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .page-stat-card .meta-info {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .page-stat-card .icon-watermark {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 4rem;
+            opacity: 0.05;
+            color: var(--text-main);
+        }
+
+        /* TABS LOGIC */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Review Cards */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .admin-review-card {
+            background: var(--card-bg-color, var(--glass-bg));
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .admin-review-card:hover {
+            border-color: rgba(0, 242, 255, 0.3);
+        }
+
+        .admin-review-card .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .review-body {
+            flex: 1;
+        }
+
+        .review-body .review-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .review-body .review-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .review-body .review-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .review-body .review-stars {
+            color: #FFD700;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-body .review-text-content {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .review-body .review-service {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .review-type-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-user {
+            background: rgba(0, 242, 255, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 0.8rem;
+        }
+
+        .btn-action {
+            padding: 6px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-action.btn-delete {
+            border-color: rgba(255, 71, 87, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-action.btn-delete:hover {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--glass-border);
+            margin-bottom: 1rem;
+        }
+
+        .admin-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .admin-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .admin-toast.success {
+            background: var(--success);
+            color: #000;
+        }
+
+        .admin-toast.error {
+            background: var(--danger);
+        }
+
+        /* Mobile Sidebar Enhancements */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 1000;
+                width: 250px;
+                background: var(--bg-dark);
+                border-right: 1px solid var(--glass-border);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100%;
+            }
+
+            .sidebar nav li span {
+                display: inline !important;
+            }
+
+            .sidebar .logo h2 {
+                display: block !important;
+            }
+        }
+
+        .mobile-nav-toggle {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-nav-toggle {
+                display: inline-block;
+                font-size: 1.5rem;
+                cursor: pointer;
+                margin-right: 15px;
+                color: var(--primary);
+            }
+
+            .header h1 {
+                display: inline-block;
+                font-size: 1.2rem;
+            }
+
+            .header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .close-sidebar {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .close-sidebar {
+                display: block;
+                cursor: pointer;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                font-size: 1.5rem;
+                color: var(--text-muted);
+            }
+
+            .close-sidebar:hover {
+                color: var(--danger);
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -785,7 +950,8 @@ input[type='file'] {
                 </div>
                 <div class="input-group">
                     <i class="fas fa-key"></i>
-                    <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required>
+                    <input type="password" id="login-password" placeholder="Password" autocomplete="current-password"
+                        required>
                 </div>
                 <button type="submit" class="btn-neon">Access Dashboard</button>
             </form>
@@ -1045,7 +1211,8 @@ input[type='file'] {
                                 <input type="checkbox" id="toggle-cms-text">
                             </label>
                         </div>
-                        <p style="font-size:0.75rem; color:#aaa; margin-top:6px;">Off = the site keeps the text written in index.html. Turn on only after checking the Home/About fields above.</p>
+                        <p style="font-size:0.75rem; color:#aaa; margin-top:6px;">Off = the site keeps the text written
+                            in index.html. Turn on only after checking the Home/About fields above.</p>
                         <button id="save-toggles-btn" class="btn-primary" style="margin-top:10px;">Save Changes</button>
                     </div>
                 </div>
@@ -1128,14 +1295,16 @@ input[type='file'] {
             <h3><i class="fas fa-edit"></i> Edit Review</h3>
             <input type="hidden" id="editIndex">
             <input type="text" id="editName" placeholder="Name">
-            <select id="editRating" style="width: 100%; padding: 10px; margin: 10px 0; background: rgba(255, 255, 255, 0.1); border: none; color: white; border-radius: 4px;">
+            <select id="editRating"
+                style="width: 100%; padding: 10px; margin: 10px 0; background: rgba(255, 255, 255, 0.1); border: none; color: white; border-radius: 4px;">
                 <option style="color:black;" value="5">★★★★★ (5)</option>
                 <option style="color:black;" value="4">★★★★☆ (4)</option>
                 <option style="color:black;" value="3">★★★☆☆ (3)</option>
                 <option style="color:black;" value="2">★★☆☆☆ (2)</option>
                 <option style="color:black;" value="1">★☆☆☆☆ (1)</option>
             </select>
-            <select id="editService" style="width: 100%; padding: 10px; margin: 10px 0; background: rgba(255, 255, 255, 0.1); border: none; color: white; border-radius: 4px;">
+            <select id="editService"
+                style="width: 100%; padding: 10px; margin: 10px 0; background: rgba(255, 255, 255, 0.1); border: none; color: white; border-radius: 4px;">
                 <option style="color:black;" value="Web Development with SEO">Web Development with SEO</option>
                 <option style="color:black;" value="Website Deployment">Website Deployment</option>
                 <option style="color:black;" value="Final Year Projects">Final Year Projects</option>
@@ -1145,10 +1314,11 @@ input[type='file'] {
             <input type="text" id="editDate" placeholder="Date">
             <div class="modal-actions">
                 <button id="save-review-btn" class="btn-primary">Save</button>
-                <button class="btn-secondary close-modal" onclick="document.getElementById('editModal').classList.add('hidden'); document.getElementById('modal-overlay').classList.add('hidden');">Cancel</button>
+                <button class="btn-secondary close-modal"
+                    onclick="document.getElementById('editModal').classList.add('hidden'); document.getElementById('modal-overlay').classList.add('hidden');">Cancel</button>
             </div>
         </div>
-        
+
         <!-- Reply Message Modal -->
         <div id="replyModal" class="modal glass hidden">
             <h3><i class="fas fa-reply"></i> Reply to Message</h3>
@@ -1156,8 +1326,10 @@ input[type='file'] {
             <input type="text" id="replySubject" placeholder="Subject">
             <textarea id="replyText" placeholder="Type your message here..." style="height: 150px;"></textarea>
             <div class="modal-actions">
-                <button onclick="sendEmailReply()" class="btn-primary"><i class="fas fa-paper-plane"></i> Send Reply</button>
-                <button class="btn-secondary close-modal" onclick="document.getElementById('replyModal').classList.add('hidden'); document.getElementById('modal-overlay').classList.add('hidden');">Cancel</button>
+                <button onclick="sendEmailReply()" class="btn-primary"><i class="fas fa-paper-plane"></i> Send
+                    Reply</button>
+                <button class="btn-secondary close-modal"
+                    onclick="document.getElementById('replyModal').classList.add('hidden'); document.getElementById('modal-overlay').classList.add('hidden');">Cancel</button>
             </div>
         </div>
     </div> <!-- Final closing tag for #modal-overlay -->
@@ -1165,373 +1337,373 @@ input[type='file'] {
     <div class="admin-toast" id="adminToast"></div>
 
     <script type="module">
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
-// TODO: Replace the following with your app's Firebase project configuration
-// You can get this from Firebase Console -> Project Settings -> General -> "Your apps" section
-const firebaseConfig = {
-  apiKey: "AIzaSyCOBCwwbE7xjtVDEJQxSkX7pLZdInN8ggs",
-  authDomain: "admin--portfolio.firebaseapp.com",
-  projectId: "admin--portfolio",
-  storageBucket: "admin--portfolio.firebasestorage.app",
-  messagingSenderId: "241041092728",
-  appId: "1:241041092728:web:39bec82f069cd8d1efbd8d"
-};
+        // TODO: Replace the following with your app's Firebase project configuration
+        // You can get this from Firebase Console -> Project Settings -> General -> "Your apps" section
+        const firebaseConfig = {
+            apiKey: "AIzaSyCOBCwwbE7xjtVDEJQxSkX7pLZdInN8ggs",
+            authDomain: "admin--portfolio.firebaseapp.com",
+            projectId: "admin--portfolio",
+            storageBucket: "admin--portfolio.firebasestorage.app",
+            messagingSenderId: "241041092728",
+            appId: "1:241041092728:web:39bec82f069cd8d1efbd8d"
+        };
 
-// Initialize Firebase
-let app, auth, db, storage, analytics;
+        // Initialize Firebase
+        let app, auth, db, storage, analytics;
 
-try {
-    app = initializeApp(firebaseConfig);
-    analytics = getAnalytics(app);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
-    console.log("Firebase Initialized Successfully");
-} catch (error) {
-    console.error("Firebase Initialization Failed. Please check your firebase-config.js credentials.", error);
-}
+        try {
+            app = initializeApp(firebaseConfig);
+            analytics = getAnalytics(app);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            storage = getStorage(app);
+            console.log("Firebase Initialized Successfully");
+        } catch (error) {
+            console.error("Firebase Initialization Failed. Please check your firebase-config.js credentials.", error);
+        }
 
-export { auth, db, storage, analytics };
-
-
-import {
-    signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {
-    doc, getDoc, setDoc, updateDoc, collection, addDoc, deleteDoc, onSnapshot, query, orderBy, limit
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import {
-    ref, uploadBytes, getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+        export { auth, db, storage, analytics };
 
 
-// --- DOM ELEMENTS ---
-const loginSection = document.getElementById('login-section');
-const dashboardContainer = document.getElementById('dashboard-container');
-const loginForm = document.getElementById('login-form');
-const loginEmailInput = document.getElementById('login-email');
-const loginPasswordInput = document.getElementById('login-password');
-const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
-const forgotPasswordBtn = document.getElementById('forgot-password-btn');
-const loginMsg = document.getElementById('login-error');
-const logoutBtn = document.getElementById('logout-btn');
+        import {
+            signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            doc, getDoc, setDoc, updateDoc, collection, addDoc, deleteDoc, onSnapshot, query, orderBy, limit
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import {
+            ref, uploadBytes, getDownloadURL
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
 
-// Escapes untrusted text (visitor/reviewer/sender input) before it is placed in innerHTML.
-const esc = (value) => String(value ?? '').replace(/[&<>"'`]/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
-}[c]));
-// Only allow http(s) and site-relative URLs in src/href built from stored data.
-const safeUrl = (value) => {
-    try {
-        const u = new URL(String(value || ''), location.href);
-        return /^https?:$/.test(u.protocol) ? u.href : '';
-    } catch (e) { return ''; }
-};
+        // --- DOM ELEMENTS ---
+        const loginSection = document.getElementById('login-section');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const loginForm = document.getElementById('login-form');
+        const loginEmailInput = document.getElementById('login-email');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+        const forgotPasswordBtn = document.getElementById('forgot-password-btn');
+        const loginMsg = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
 
-let visitorChartInstance = null;
-let deviceChartInstance = null;
 
-// --- AUTHENTICATION ---
-// Admin allow-list (NOT a secret: this email is already public on the site).
-// NOTE: This check is UX only. Anyone can edit client-side JavaScript, so the real
-// authorization MUST be enforced server-side by Firestore/Storage security rules that
-// only allow the admin UID to read/write admin data (analytics, messages, CMS writes, etc.).
-const ADMIN_EMAILS = ['lokesh152005@gmail.com'];
-const isAllowedAdmin = (user) =>
-    !!(user && user.email && ADMIN_EMAILS.includes(String(user.email).toLowerCase()));
+        // Escapes untrusted text (visitor/reviewer/sender input) before it is placed in innerHTML.
+        const esc = (value) => String(value ?? '').replace(/[&<>"'`]/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+        }[c]));
+        // Only allow http(s) and site-relative URLs in src/href built from stored data.
+        const safeUrl = (value) => {
+            try {
+                const u = new URL(String(value || ''), location.href);
+                return /^https?:$/.test(u.protocol) ? u.href : '';
+            } catch (e) { return ''; }
+        };
 
-const AUTH_ERROR_MESSAGES = {
-    'auth/invalid-credential': 'Incorrect email or password.',
-    'auth/wrong-password': 'Incorrect email or password.',
-    'auth/user-not-found': 'Incorrect email or password.',
-    'auth/invalid-email': 'Please enter a valid email address.',
-    'auth/missing-email': 'Please enter your email address.',
-    'auth/user-disabled': 'This account has been disabled.',
-    'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
-    'auth/network-request-failed': 'Network error. Check your connection and try again.'
-};
-const friendlyAuthError = (error) =>
-    AUTH_ERROR_MESSAGES[error && error.code] || 'Sign-in failed. Please try again.';
+        let visitorChartInstance = null;
+        let deviceChartInstance = null;
 
-// Always textContent (never innerHTML) for auth feedback.
-function setLoginMessage(text, type = 'error') {
-    loginMsg.textContent = text || '';
-    loginMsg.classList.toggle('is-success', type === 'success');
-}
+        // --- AUTHENTICATION ---
+        // Admin allow-list (NOT a secret: this email is already public on the site).
+        // NOTE: This check is UX only. Anyone can edit client-side JavaScript, so the real
+        // authorization MUST be enforced server-side by Firestore/Storage security rules that
+        // only allow the admin UID to read/write admin data (analytics, messages, CMS writes, etc.).
+        const ADMIN_EMAILS = ['Lokesh@lokeshloki.in'];
+        const isAllowedAdmin = (user) =>
+            !!(user && user.email && ADMIN_EMAILS.includes(String(user.email).toLowerCase()));
 
-function showLogin() {
-    loginSection.classList.remove('hidden');
-    dashboardContainer.classList.add('hidden');
-}
+        const AUTH_ERROR_MESSAGES = {
+            'auth/invalid-credential': 'Incorrect email or password.',
+            'auth/wrong-password': 'Incorrect email or password.',
+            'auth/user-not-found': 'Incorrect email or password.',
+            'auth/invalid-email': 'Please enter a valid email address.',
+            'auth/missing-email': 'Please enter your email address.',
+            'auth/user-disabled': 'This account has been disabled.',
+            'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+            'auth/network-request-failed': 'Network error. Check your connection and try again.'
+        };
+        const friendlyAuthError = (error) =>
+            AUTH_ERROR_MESSAGES[error && error.code] || 'Sign-in failed. Please try again.';
 
-function showDashboard(user) {
-    loginSection.classList.add('hidden');
-    dashboardContainer.classList.remove('hidden');
-    document.getElementById('admin-email-display').textContent = user.email;
-    initDashboardOnce(); // Load data
-}
+        // Always textContent (never innerHTML) for auth feedback.
+        function setLoginMessage(text, type = 'error') {
+            loginMsg.textContent = text || '';
+            loginMsg.classList.toggle('is-success', type === 'success');
+        }
 
-let dashboardInitialized = false;
-function initDashboardOnce() {
-    if (dashboardInitialized) return; // avoid duplicate Firestore listeners on re-auth
-    dashboardInitialized = true;
-    initDashboard();
-}
+        function showLogin() {
+            loginSection.classList.remove('hidden');
+            dashboardContainer.classList.add('hidden');
+        }
 
-if (!auth) {
-    // Firebase failed to initialize (blocked script, bad config, offline...).
-    showLogin();
-    setLoginMessage('Authentication service is unavailable. Please disable blockers or try again later.');
-    loginSubmitBtn.disabled = true;
-    forgotPasswordBtn.disabled = true;
-} else {
-    // The dashboard is shown ONLY when Firebase Auth reports a real, allow-listed user.
-    onAuthStateChanged(auth, async (user) => {
-        if (user && isAllowedAdmin(user)) {
-            setLoginMessage('');
-            showDashboard(user);
-        } else if (user) {
+        function showDashboard(user) {
+            loginSection.classList.add('hidden');
+            dashboardContainer.classList.remove('hidden');
+            document.getElementById('admin-email-display').textContent = user.email;
+            initDashboardOnce(); // Load data
+        }
+
+        let dashboardInitialized = false;
+        function initDashboardOnce() {
+            if (dashboardInitialized) return; // avoid duplicate Firestore listeners on re-auth
+            dashboardInitialized = true;
+            initDashboard();
+        }
+
+        if (!auth) {
+            // Firebase failed to initialize (blocked script, bad config, offline...).
             showLogin();
-            try { await signOut(auth); } catch (e) { console.error('Sign-out failed', e); }
-            setLoginMessage('This account is not authorized.');
+            setLoginMessage('Authentication service is unavailable. Please disable blockers or try again later.');
+            loginSubmitBtn.disabled = true;
+            forgotPasswordBtn.disabled = true;
         } else {
-            showLogin();
-        }
-    });
-}
-
-// Login goes exclusively through Firebase Auth. On success, onAuthStateChanged
-// (above) decides whether to show the dashboard; on failure, we only show an error.
-loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!auth) {
-        setLoginMessage('Authentication service is unavailable. Please try again later.');
-        return;
-    }
-    const email = loginEmailInput.value.trim();
-    const password = loginPasswordInput.value;
-    if (!email || !password) {
-        setLoginMessage('Please enter your email and password.');
-        return;
-    }
-
-    setLoginMessage('');
-    loginSubmitBtn.disabled = true;
-    const originalLabel = loginSubmitBtn.textContent;
-    loginSubmitBtn.textContent = 'Signing in...';
-    try {
-        await signInWithEmailAndPassword(auth, email, password);
-        loginPasswordInput.value = '';
-    } catch (error) {
-        setLoginMessage(friendlyAuthError(error));
-    } finally {
-        loginSubmitBtn.disabled = false;
-        loginSubmitBtn.textContent = originalLabel;
-    }
-});
-
-// Lets the legitimate owner recover access via Firebase's password-reset email.
-forgotPasswordBtn.addEventListener('click', async () => {
-    if (!auth) {
-        setLoginMessage('Authentication service is unavailable. Please try again later.');
-        return;
-    }
-    const email = loginEmailInput.value.trim();
-    if (!email || !loginEmailInput.checkValidity()) {
-        setLoginMessage('Enter your account email above, then click "Forgot password?".');
-        loginEmailInput.focus();
-        return;
-    }
-    forgotPasswordBtn.disabled = true;
-    try {
-        await sendPasswordResetEmail(auth, email);
-        setLoginMessage('If an account exists for that email, a password reset link has been sent.', 'success');
-    } catch (error) {
-        const code = error && error.code;
-        const resetErrors = ['auth/too-many-requests', 'auth/invalid-email', 'auth/missing-email', 'auth/network-request-failed'];
-        setLoginMessage(resetErrors.includes(code)
-            ? AUTH_ERROR_MESSAGES[code]
-            : 'Could not send the reset email. Please try again later.');
-    } finally {
-        forgotPasswordBtn.disabled = false;
-    }
-});
-
-logoutBtn.addEventListener('click', async () => {
-    try {
-        if (auth) await signOut(auth);
-    } catch (e) {
-        console.error('Sign-out failed', e);
-    }
-    // Reload so no admin data or Firestore listeners survive in this tab.
-    location.reload();
-});
-
-// --- DASHBOARD NAVIGATION ---
-// --- MOBILE & DASHBOARD NAVIGATION ---
-const tabs = document.querySelectorAll('.sidebar nav li');
-const contents = document.querySelectorAll('.tab-content');
-const sidebar = document.getElementById('sidebar');
-const mobileBtn = document.getElementById('mobile-menu-btn');
-const closeSidebarBtn = document.getElementById('close-sidebar-btn');
-
-if (mobileBtn) {
-    mobileBtn.addEventListener('click', () => {
-        sidebar.classList.add('active');
-    });
-}
-if (closeSidebarBtn) {
-    closeSidebarBtn.addEventListener('click', () => {
-        sidebar.classList.remove('active');
-    });
-}
-
-tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        // Remove active class
-        tabs.forEach(t => t.classList.remove('active'));
-        contents.forEach(c => c.classList.remove('active'));
-
-        // Add active
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.tab).classList.add('active');
-
-        // Auto close on mobile
-        if (window.innerWidth <= 768) {
-            sidebar.classList.remove('active');
-        }
-    });
-});
-
-// --- CORE FUNCTIONS ---
-function initDashboard() {
-    initAnalytics();
-    initCMS();
-    initCharts();
-    initMessages();
-    initReviews();
-}
-
-// --- 1. ANALYTICS ---
-function initAnalytics() {
-    // Filter Logic Setup
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    let currentFilter = 'today';
-    let allVisitorsData = [];
-
-    // Set loading state
-    if (document.getElementById('overview-total-count')) {
-        document.getElementById('overview-total-count').innerText = "...";
-    }
-
-    // Filter Button Click Listeners
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentFilter = btn.dataset.range;
-            if (document.getElementById('date-label')) {
-                document.getElementById('date-label').innerText = btn.innerText;
-            }
-            updateOverviewStats();
-        });
-    });
-
-    // Fetch visitors (increased limit for filtering)
-    const visitorsQuery = query(collection(db, "analytics", "visitors", "list"), orderBy("lastActive", "desc"), limit(500));
-
-    onSnapshot(visitorsQuery, (snapshot) => {
-        allVisitorsData = [];
-        let live = 0;
-        const tbody = document.getElementById('visitor-table-body');
-        const deviceList = document.getElementById('device-detailed-list');
-        const pageStatsGrid = document.getElementById('page-stats-grid');
-        tbody.innerHTML = '';
-        deviceList.innerHTML = '';
-        let pageTimeAgg = {};
-        let devicesAgg = {};
-
-        // clear table
-        tbody.innerHTML = '';
-
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            allVisitorsData.push(data);
-
-            // Custom Live Logic for Counter
-            const nowSeconds = Date.now() / 1000;
-            const diff = nowSeconds - (data.lastActive ? data.lastActive.seconds : 0);
-            let isActuallyOnline = data.online && (diff < 120);
-            if (diff > 120) isActuallyOnline = false;
-
-            if (isActuallyOnline) live++;
-
-            // Data Aggregation
-            if (data.pageTimes) {
-                for (let [p, t] of Object.entries(data.pageTimes)) {
-                    if (!pageTimeAgg[p]) pageTimeAgg[p] = { total: 0, count: 0 };
-                    pageTimeAgg[p].total += t;
-                    pageTimeAgg[p].count++;
+            // The dashboard is shown ONLY when Firebase Auth reports a real, allow-listed user.
+            onAuthStateChanged(auth, async (user) => {
+                if (user && isAllowedAdmin(user)) {
+                    setLoginMessage('');
+                    showDashboard(user);
+                } else if (user) {
+                    showLogin();
+                    try { await signOut(auth); } catch (e) { console.error('Sign-out failed', e); }
+                    setLoginMessage('This account is not authorized.');
+                } else {
+                    showLogin();
                 }
+            });
+        }
+
+        // Login goes exclusively through Firebase Auth. On success, onAuthStateChanged
+        // (above) decides whether to show the dashboard; on failure, we only show an error.
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!auth) {
+                setLoginMessage('Authentication service is unavailable. Please try again later.');
+                return;
+            }
+            const email = loginEmailInput.value.trim();
+            const password = loginPasswordInput.value;
+            if (!email || !password) {
+                setLoginMessage('Please enter your email and password.');
+                return;
             }
 
-            let osKey = data.os || "Unknown";
-            if (!devicesAgg[osKey]) devicesAgg[osKey] = 0;
-            devicesAgg[osKey]++;
+            setLoginMessage('');
+            loginSubmitBtn.disabled = true;
+            const originalLabel = loginSubmitBtn.textContent;
+            loginSubmitBtn.textContent = 'Signing in...';
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                loginPasswordInput.value = '';
+            } catch (error) {
+                setLoginMessage(friendlyAuthError(error));
+            } finally {
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.textContent = originalLabel;
+            }
+        });
 
-            // Generate Row Inline (escaped for XSS safety)
-            let detailedModelText = data.device || "Unknown";
-            let detailedModelHtml = esc(detailedModelText);
-            if (data.renderer && data.renderer !== 'Unknown GPU') {
-                let gpu = String(data.renderer).replace(/ANGLE \(/, '').replace(/\)/, '');
-                if (gpu.includes('Apple GPU')) detailedModelHtml = `${esc(data.device)} (Apple Silicon)`;
-                else if (gpu.includes('Adreno')) detailedModelHtml = `${esc(data.device)} (Snapdragon)`;
-                else detailedModelHtml = `${esc(data.device)} <small style="color:#aaa">(${esc(gpu.substring(0, 15))}...)</small>`;
-            } else if (data.os) {
-                detailedModelHtml = `${esc(data.device)} (${esc(data.os)})`;
+        // Lets the legitimate owner recover access via Firebase's password-reset email.
+        forgotPasswordBtn.addEventListener('click', async () => {
+            if (!auth) {
+                setLoginMessage('Authentication service is unavailable. Please try again later.');
+                return;
+            }
+            const email = loginEmailInput.value.trim();
+            if (!email || !loginEmailInput.checkValidity()) {
+                setLoginMessage('Enter your account email above, then click "Forgot password?".');
+                loginEmailInput.focus();
+                return;
+            }
+            forgotPasswordBtn.disabled = true;
+            try {
+                await sendPasswordResetEmail(auth, email);
+                setLoginMessage('If an account exists for that email, a password reset link has been sent.', 'success');
+            } catch (error) {
+                const code = error && error.code;
+                const resetErrors = ['auth/too-many-requests', 'auth/invalid-email', 'auth/missing-email', 'auth/network-request-failed'];
+                setLoginMessage(resetErrors.includes(code)
+                    ? AUTH_ERROR_MESSAGES[code]
+                    : 'Could not send the reset email. Please try again later.');
+            } finally {
+                forgotPasswordBtn.disabled = false;
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                if (auth) await signOut(auth);
+            } catch (e) {
+                console.error('Sign-out failed', e);
+            }
+            // Reload so no admin data or Firestore listeners survive in this tab.
+            location.reload();
+        });
+
+        // --- DASHBOARD NAVIGATION ---
+        // --- MOBILE & DASHBOARD NAVIGATION ---
+        const tabs = document.querySelectorAll('.sidebar nav li');
+        const contents = document.querySelectorAll('.tab-content');
+        const sidebar = document.getElementById('sidebar');
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                sidebar.classList.add('active');
+            });
+        }
+        if (closeSidebarBtn) {
+            closeSidebarBtn.addEventListener('click', () => {
+                sidebar.classList.remove('active');
+            });
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+
+                // Add active
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+
+                // Auto close on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+
+        // --- CORE FUNCTIONS ---
+        function initDashboard() {
+            initAnalytics();
+            initCMS();
+            initCharts();
+            initMessages();
+            initReviews();
+        }
+
+        // --- 1. ANALYTICS ---
+        function initAnalytics() {
+            // Filter Logic Setup
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            let currentFilter = 'today';
+            let allVisitorsData = [];
+
+            // Set loading state
+            if (document.getElementById('overview-total-count')) {
+                document.getElementById('overview-total-count').innerText = "...";
             }
 
-            let timeStr = "";
-            if (data.pageTimes) {
-                const sortedPages = Object.entries(data.pageTimes).sort((a, b) => b[1] - a[1]);
-                sortedPages.slice(0, 2).forEach(([p, t]) => {
-                    timeStr += `<span class="badge" style="margin-right:4px;">${esc(p)}: ${Math.round(Number(t) || 0)}s</span> `;
+            // Filter Button Click Listeners
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.range;
+                    if (document.getElementById('date-label')) {
+                        document.getElementById('date-label').innerText = btn.innerText;
+                    }
+                    updateOverviewStats();
                 });
-            } else { timeStr = "-"; }
+            });
 
-            // Relative Time Helper
-            const timeAgo = (date) => {
-                const seconds = Math.floor((new Date() - date) / 1000);
-                if (seconds < 5) return 'Just now';
-                if (seconds < 60) return `${seconds}s ago`;
-                const minutes = Math.floor(seconds / 60);
-                if (minutes < 60) return `${minutes}m ago`;
-                const hours = Math.floor(minutes / 60);
-                if (hours < 24) return `${hours}h ago`;
-                return date.toLocaleDateString();
-            };
+            // Fetch visitors (increased limit for filtering)
+            const visitorsQuery = query(collection(db, "analytics", "visitors", "list"), orderBy("lastActive", "desc"), limit(500));
 
-            const lastActiveDate = data.lastActive ? new Date(data.lastActive.seconds * 1000) : new Date();
-            const relativeTime = timeAgo(lastActiveDate);
+            onSnapshot(visitorsQuery, (snapshot) => {
+                allVisitorsData = [];
+                let live = 0;
+                const tbody = document.getElementById('visitor-table-body');
+                const deviceList = document.getElementById('device-detailed-list');
+                const pageStatsGrid = document.getElementById('page-stats-grid');
+                tbody.innerHTML = '';
+                deviceList.innerHTML = '';
+                let pageTimeAgg = {};
+                let devicesAgg = {};
 
-            const statusBadge = isActuallyOnline
-                ? `<span class="badge badge-success"><div class="dot-pulse"></div> Online</span>`
-                : `<span class="badge badge-offline">Offline</span>`;
+                // clear table
+                tbody.innerHTML = '';
 
-            let deviceIcon = 'fa-desktop';
-            if (String(detailedModelText).includes('Mobile') || String(data.os || '').includes('Android') || String(data.os || '').includes('iOS')) deviceIcon = 'fa-mobile-alt';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    allVisitorsData.push(data);
 
-            const countryCode = String(data.country || 'us').toLowerCase().replace(/[^a-z]/g, '').substring(0, 2);
-            const flagCode = countryCode === 'uk' ? 'gb' : (countryCode || 'us');
+                    // Custom Live Logic for Counter
+                    const nowSeconds = Date.now() / 1000;
+                    const diff = nowSeconds - (data.lastActive ? data.lastActive.seconds : 0);
+                    let isActuallyOnline = data.online && (diff < 120);
+                    if (diff > 120) isActuallyOnline = false;
 
-            const row = `
+                    if (isActuallyOnline) live++;
+
+                    // Data Aggregation
+                    if (data.pageTimes) {
+                        for (let [p, t] of Object.entries(data.pageTimes)) {
+                            if (!pageTimeAgg[p]) pageTimeAgg[p] = { total: 0, count: 0 };
+                            pageTimeAgg[p].total += t;
+                            pageTimeAgg[p].count++;
+                        }
+                    }
+
+                    let osKey = data.os || "Unknown";
+                    if (!devicesAgg[osKey]) devicesAgg[osKey] = 0;
+                    devicesAgg[osKey]++;
+
+                    // Generate Row Inline (escaped for XSS safety)
+                    let detailedModelText = data.device || "Unknown";
+                    let detailedModelHtml = esc(detailedModelText);
+                    if (data.renderer && data.renderer !== 'Unknown GPU') {
+                        let gpu = String(data.renderer).replace(/ANGLE \(/, '').replace(/\)/, '');
+                        if (gpu.includes('Apple GPU')) detailedModelHtml = `${esc(data.device)} (Apple Silicon)`;
+                        else if (gpu.includes('Adreno')) detailedModelHtml = `${esc(data.device)} (Snapdragon)`;
+                        else detailedModelHtml = `${esc(data.device)} <small style="color:#aaa">(${esc(gpu.substring(0, 15))}...)</small>`;
+                    } else if (data.os) {
+                        detailedModelHtml = `${esc(data.device)} (${esc(data.os)})`;
+                    }
+
+                    let timeStr = "";
+                    if (data.pageTimes) {
+                        const sortedPages = Object.entries(data.pageTimes).sort((a, b) => b[1] - a[1]);
+                        sortedPages.slice(0, 2).forEach(([p, t]) => {
+                            timeStr += `<span class="badge" style="margin-right:4px;">${esc(p)}: ${Math.round(Number(t) || 0)}s</span> `;
+                        });
+                    } else { timeStr = "-"; }
+
+                    // Relative Time Helper
+                    const timeAgo = (date) => {
+                        const seconds = Math.floor((new Date() - date) / 1000);
+                        if (seconds < 5) return 'Just now';
+                        if (seconds < 60) return `${seconds}s ago`;
+                        const minutes = Math.floor(seconds / 60);
+                        if (minutes < 60) return `${minutes}m ago`;
+                        const hours = Math.floor(minutes / 60);
+                        if (hours < 24) return `${hours}h ago`;
+                        return date.toLocaleDateString();
+                    };
+
+                    const lastActiveDate = data.lastActive ? new Date(data.lastActive.seconds * 1000) : new Date();
+                    const relativeTime = timeAgo(lastActiveDate);
+
+                    const statusBadge = isActuallyOnline
+                        ? `<span class="badge badge-success"><div class="dot-pulse"></div> Online</span>`
+                        : `<span class="badge badge-offline">Offline</span>`;
+
+                    let deviceIcon = 'fa-desktop';
+                    if (String(detailedModelText).includes('Mobile') || String(data.os || '').includes('Android') || String(data.os || '').includes('iOS')) deviceIcon = 'fa-mobile-alt';
+
+                    const countryCode = String(data.country || 'us').toLowerCase().replace(/[^a-z]/g, '').substring(0, 2);
+                    const flagCode = countryCode === 'uk' ? 'gb' : (countryCode || 'us');
+
+                    const row = `
                 <tr class="fade-in-row">
                     <td>${statusBadge}</td>
                     <td>
@@ -1556,18 +1728,18 @@ function initAnalytics() {
                         ${esc(relativeTime)}
                     </td>
                 </tr>`;
-            tbody.innerHTML += row;
-        });
+                    tbody.innerHTML += row;
+                });
 
-        document.getElementById('live-count').innerText = live;
+                document.getElementById('live-count').innerText = live;
 
-        // Populate Page Analytics (Cards)
-        if (pageStatsGrid) {
-            pageStatsGrid.innerHTML = '';
-            for (let [p, stats] of Object.entries(pageTimeAgg)) {
-                const avg = Math.round(stats.total / stats.count);
-                const totalViews = stats.count;
-                pageStatsGrid.innerHTML += `
+                // Populate Page Analytics (Cards)
+                if (pageStatsGrid) {
+                    pageStatsGrid.innerHTML = '';
+                    for (let [p, stats] of Object.entries(pageTimeAgg)) {
+                        const avg = Math.round(stats.total / stats.count);
+                        const totalViews = stats.count;
+                        pageStatsGrid.innerHTML += `
                 <div class="page-stat-card" >
                         <i class="fas fa-chart-pie icon-watermark"></i>
                         <h4>${esc(p.toUpperCase())}</h4>
@@ -1576,527 +1748,527 @@ function initAnalytics() {
                             <i class="fas fa-eye"></i> ${totalViews} visits
                         </div>
                     </div > `;
-            }
-        }
+                    }
+                }
 
-        // Populate Device list
-        for (let [os, count] of Object.entries(devicesAgg)) {
-            deviceList.innerHTML += `
+                // Populate Device list
+                for (let [os, count] of Object.entries(devicesAgg)) {
+                    deviceList.innerHTML += `
                 <div style = "display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);" >
                     <span style="display:flex; align-items:center; gap:8px;"><i class="fas fa-mobile-alt"></i> ${esc(os)}</span>
                     <span style="background:rgba(255,255,255,0.1); padding:2px 8px; border-radius:10px;">${count}</span>
                 </div > `;
-        }
+                }
 
-        // Update overview stats with current filter
-        // Update overview stats with current filter
-        updateOverviewStats();
-        updateTimeBasedStats();
-        updateChartsData(allVisitorsData);
-        updateMapMarkers(allVisitorsData);
-    });
+                // Update overview stats with current filter
+                // Update overview stats with current filter
+                updateOverviewStats();
+                updateTimeBasedStats();
+                updateChartsData(allVisitorsData);
+                updateMapMarkers(allVisitorsData);
+            });
 
-    // --- MAP & CHARTS UPDATE LOGIC ---
-    let mapInstance = null;
-    let markersLayer = null;
-    // Charts variables moved to global scope
+            // --- MAP & CHARTS UPDATE LOGIC ---
+            let mapInstance = null;
+            let markersLayer = null;
+            // Charts variables moved to global scope
 
-    function initMap() {
-        if (mapInstance) return;
-        const mapContainer = document.getElementById('visitor-map');
-        if (!mapContainer) return;
+            function initMap() {
+                if (mapInstance) return;
+                const mapContainer = document.getElementById('visitor-map');
+                if (!mapContainer) return;
 
-        mapInstance = L.map('visitor-map').setView([20, 0], 2);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(mapInstance);
+                mapInstance = L.map('visitor-map').setView([20, 0], 2);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                    subdomains: 'abcd',
+                    maxZoom: 19
+                }).addTo(mapInstance);
 
-        markersLayer = L.layerGroup().addTo(mapInstance);
-    }
+                markersLayer = L.layerGroup().addTo(mapInstance);
+            }
 
-    // Call initMap when tab is switched or initially
-    document.querySelector('[data-tab="visitors-tab"]').addEventListener('click', () => {
-        setTimeout(initMap, 100); // Small delay to ensure render
-    });
+            // Call initMap when tab is switched or initially
+            document.querySelector('[data-tab="visitors-tab"]').addEventListener('click', () => {
+                setTimeout(initMap, 100); // Small delay to ensure render
+            });
 
-    function updateMapMarkers(data) {
-        if (!mapInstance || !markersLayer) return;
-        markersLayer.clearLayers();
+            function updateMapMarkers(data) {
+                if (!mapInstance || !markersLayer) return;
+                markersLayer.clearLayers();
 
-        data.forEach(v => {
-            const rawLat = (v.loc && v.loc.lat != null) ? v.loc.lat : v.lat;
-            const rawLon = (v.loc && v.loc.lon != null) ? v.loc.lon : v.lon;
-            if (rawLat && rawLon) {
-                // Ensure lat/lon are valid numbers
-                const lat = parseFloat(rawLat);
-                const lon = parseFloat(rawLon);
-                if (isNaN(lat) || isNaN(lon)) return;
+                data.forEach(v => {
+                    const rawLat = (v.loc && v.loc.lat != null) ? v.loc.lat : v.lat;
+                    const rawLon = (v.loc && v.loc.lon != null) ? v.loc.lon : v.lon;
+                    if (rawLat && rawLon) {
+                        // Ensure lat/lon are valid numbers
+                        const lat = parseFloat(rawLat);
+                        const lon = parseFloat(rawLon);
+                        if (isNaN(lat) || isNaN(lon)) return;
 
-                const isOnline = v.online; // Simplified check or reuse detailed logic
-                const color = isOnline ? '#2ed573' : '#a4b0be';
-                const pulseClass = isOnline ? 'dot-pulse-map' : '';
+                        const isOnline = v.online; // Simplified check or reuse detailed logic
+                        const color = isOnline ? '#2ed573' : '#a4b0be';
+                        const pulseClass = isOnline ? 'dot-pulse-map' : '';
 
-                const customIcon = L.divIcon({
-                    className: 'custom-map-icon',
-                    html: `<div style = "background:${color}; width:10px; height:10px; border-radius:50%; box-shadow:0 0 5px ${color};" class="${pulseClass}" ></div > `,
-                    iconSize: [10, 10],
-                    iconAnchor: [5, 5]
+                        const customIcon = L.divIcon({
+                            className: 'custom-map-icon',
+                            html: `<div style = "background:${color}; width:10px; height:10px; border-radius:50%; box-shadow:0 0 5px ${color};" class="${pulseClass}" ></div > `,
+                            iconSize: [10, 10],
+                            iconAnchor: [5, 5]
+                        });
+
+                        L.marker([lat, lon], { icon: customIcon })
+                            .bindPopup(`<b>${esc(v.city || 'Unknown')}</b><br>${esc(v.device || 'User')}`)
+                            .addTo(markersLayer);
+                    }
+                });
+            }
+
+            function updateChartsData(data) {
+                // 1. Trend Chart (Last 7 Days)
+                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const today = new Date();
+                const labels = [];
+                const counts = [];
+
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(d.getDate() - i);
+                    labels.push(days[d.getDay()]);
+
+                    // Count for this day
+                    const startStr = d.toISOString().split('T')[0];
+                    const dayCount = data.filter(v => {
+                        if (!v.lastActive) return false;
+                        const vDate = new Date(v.lastActive.seconds * 1000).toISOString().split('T')[0];
+                        return vDate === startStr;
+                    }).length;
+                    counts.push(dayCount);
+                }
+
+                if (visitorChartInstance) {
+                    visitorChartInstance.data.labels = labels;
+                    visitorChartInstance.data.datasets[0].data = counts;
+                    visitorChartInstance.update();
+                }
+
+                // 2. Device Chart
+                let mobile = 0, desktop = 0, other = 0;
+                data.forEach(v => {
+                    const d = (v.device || '').toLowerCase();
+                    if (d.includes('mobile') || d.includes('android') || d.includes('iphone')) mobile++;
+                    else if (d.includes('windows') || d.includes('mac') || d.includes('linux')) desktop++;
+                    else other++;
                 });
 
-                L.marker([lat, lon], { icon: customIcon })
-                    .bindPopup(`<b>${esc(v.city || 'Unknown')}</b><br>${esc(v.device || 'User')}`)
-                    .addTo(markersLayer);
+                if (deviceChartInstance) {
+                    deviceChartInstance.data.datasets[0].data = [mobile, desktop, other];
+                    deviceChartInstance.update();
+                }
             }
-        });
-    }
 
-    function updateChartsData(data) {
-        // 1. Trend Chart (Last 7 Days)
-        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const today = new Date();
-        const labels = [];
-        const counts = [];
+            let searchParams = '';
 
-        for (let i = 6; i >= 0; i--) {
-            const d = new Date(today);
-            d.setDate(d.getDate() - i);
-            labels.push(days[d.getDay()]);
+            function initSearchAndExport() {
+                // SEARCH
+                const searchInput = document.getElementById('visitor-search');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        searchParams = e.target.value.toLowerCase();
+                        // Trigger re-render by calling the snapshot handler logic again? 
+                        // Better to just filter the current `allVisitorsData` and re-render table
+                        renderVisitorTable(allVisitorsData);
+                    });
+                }
 
-            // Count for this day
-            const startStr = d.toISOString().split('T')[0];
-            const dayCount = data.filter(v => {
-                if (!v.lastActive) return false;
-                const vDate = new Date(v.lastActive.seconds * 1000).toISOString().split('T')[0];
-                return vDate === startStr;
-            }).length;
-            counts.push(dayCount);
+                // EXPORT
+                const exportBtn = document.getElementById('export-btn');
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', () => {
+                        const headers = ['City', 'Country', 'Device', 'OS', 'Browser', 'Status', 'Last Active'];
+                        const rows = allVisitorsData.map(v => [
+                            v.city || 'Unknown',
+                            v.country || 'Unknown',
+                            v.device || 'Unknown',
+                            v.os || 'Unknown',
+                            v.browser || 'Unknown',
+                            v.online ? 'Online' : 'Offline',
+                            v.lastActive ? new Date(v.lastActive.seconds * 1000).toLocaleString() : ''
+                        ]);
+
+                        let csvContent = "data:text/csv;charset=utf-8,"
+                            + headers.join(",") + "\n"
+                            + rows.map(e => e.join(",")).join("\n");
+
+                        const encodedUri = encodeURI(csvContent);
+                        const link = document.createElement("a");
+                        link.setAttribute("href", encodedUri);
+                        link.setAttribute("download", "visitors_data.csv");
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    });
+                }
+            }
+
+            function renderVisitorTable(data) {
+                const tbody = document.getElementById('visitor-table-body');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                let filtered = data;
+                if (searchParams) {
+                    filtered = data.filter(v =>
+                        (v.city && v.city.toLowerCase().includes(searchParams)) ||
+                        (v.country && v.country.toLowerCase().includes(searchParams)) ||
+                        (v.device && v.device.toLowerCase().includes(searchParams))
+                    );
+                }
+
+                filtered.forEach(v => {
+                    // Reuse existing row generation logic...
+                    // For cleaner code, we should have extracted row generation.
+                    // But to avoid huge refactor, we will copy the row logic or just trigger the main loop if possible.
+                    // UPDATE: Refactoring slightly to use a helper or just duplicating the render core for now to match the existing pattern.
+
+                    // ... Actually, the main snapshot listener renders rows directly. 
+                    // To support search, we should modify the main loop to respect `searchParams`.
+                });
+
+                // Let's modify the MAIN LOOP in onSnapshot to check `searchParams` instead.
+                // So this function just triggers a "re-render" of the view.
+                // Actually, since `allVisitorsData` is available, we can just call a new function `updateVisitorTableUI`
+            }
+
+            function updateTimeBasedStats() {
+                const now = new Date();
+                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+                const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+                let today = 0, month = 0, year = 0;
+
+                allVisitorsData.forEach(v => {
+                    if (v.lastActive) {
+                        const t = v.lastActive.seconds * 1000;
+
+                        // For Historical Stats (Today, Month, Year) - Count everyone valid
+                        if (t >= startOfToday) today++;
+                        if (t >= startOfMonth) month++;
+                        if (t >= startOfYear) year++;
+                    }
+                });
+
+                if (document.getElementById('stat-today')) document.getElementById('stat-today').innerText = today;
+                if (document.getElementById('stat-month')) document.getElementById('stat-month').innerText = month;
+                if (document.getElementById('stat-year')) document.getElementById('stat-year').innerText = year;
+
+                // Total All Time
+                if (document.getElementById('stat-total')) document.getElementById('stat-total').innerText = allVisitorsData.length;
+            }
+
+            function updateOverviewStats() {
+                const now = new Date();
+                let filtered = [];
+                let startTime = new Date(0);
+
+                // Calculate time range
+                if (currentFilter === 'today') {
+                    startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+                } else if (currentFilter === 'yesterday') {
+                    const yesterday = new Date(now);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    startTime = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0, 0);
+                } else if (currentFilter === 'week') {
+                    const weekAgo = new Date(now);
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    startTime = weekAgo;
+                } else if (currentFilter === 'month') {
+                    const monthAgo = new Date(now);
+                    monthAgo.setDate(monthAgo.getDate() - 30);
+                    startTime = monthAgo;
+                }
+
+                // Filter visitors by time range
+                filtered = allVisitorsData.filter(v => {
+                    if (!v.lastActive) return false;
+                    const visitTime = v.lastActive.seconds * 1000;
+
+                    if (currentFilter === 'yesterday') {
+                        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+                        return visitTime >= startTime.getTime() && visitTime < todayStart;
+                    }
+
+                    return visitTime >= startTime.getTime();
+                });
+
+                // Update Total Visits (This is context specific to the filter card, separate from the main totals)
+                if (document.getElementById('overview-total-count')) {
+                    document.getElementById('overview-total-count').innerText = filtered.length;
+                }
+
+                // Calculate Average Duration
+                let totalTime = 0;
+                let counted = 0;
+                filtered.forEach(v => {
+                    if (v.pageTimes) {
+                        const sessionTime = Object.values(v.pageTimes).reduce((a, b) => a + b, 0);
+                        totalTime += sessionTime;
+                        counted++;
+                    }
+                });
+
+                const avg = counted > 0 ? Math.round(totalTime / counted) : 0;
+                if (document.getElementById('avg-duration')) {
+                    document.getElementById('avg-duration').innerText = avg < 60 ? `${avg}s` : `${Math.round(avg / 60)}m`;
+                }
+            }
         }
 
-        if (visitorChartInstance) {
-            visitorChartInstance.data.labels = labels;
-            visitorChartInstance.data.datasets[0].data = counts;
-            visitorChartInstance.update();
-        }
-
-        // 2. Device Chart
-        let mobile = 0, desktop = 0, other = 0;
-        data.forEach(v => {
-            const d = (v.device || '').toLowerCase();
-            if (d.includes('mobile') || d.includes('android') || d.includes('iphone')) mobile++;
-            else if (d.includes('windows') || d.includes('mac') || d.includes('linux')) desktop++;
-            else other++;
-        });
-
-        if (deviceChartInstance) {
-            deviceChartInstance.data.datasets[0].data = [mobile, desktop, other];
-            deviceChartInstance.update();
-        }
-    }
-
-    let searchParams = '';
-
-    function initSearchAndExport() {
-        // SEARCH
-        const searchInput = document.getElementById('visitor-search');
-        if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                searchParams = e.target.value.toLowerCase();
-                // Trigger re-render by calling the snapshot handler logic again? 
-                // Better to just filter the current `allVisitorsData` and re-render table
-                renderVisitorTable(allVisitorsData);
+        // --- 2. CMS (Content Management) ---
+        function initCMS() {
+            // A. HOME
+            const homeRef = doc(db, "cms", "home");
+            getDoc(homeRef).then(doc => {
+                if (doc.exists()) {
+                    const d = doc.data();
+                    if (document.getElementById('cms-home-title')) document.getElementById('cms-home-title').value = d.title || '';
+                    if (document.getElementById('cms-home-subtitle')) document.getElementById('cms-home-subtitle').value = d.subtitle || '';
+                    if (document.getElementById('cms-home-desc')) document.getElementById('cms-home-desc').value = d.description || '';
+                }
             });
-        }
 
-        // EXPORT
-        const exportBtn = document.getElementById('export-btn');
-        if (exportBtn) {
-            exportBtn.addEventListener('click', () => {
-                const headers = ['City', 'Country', 'Device', 'OS', 'Browser', 'Status', 'Last Active'];
-                const rows = allVisitorsData.map(v => [
-                    v.city || 'Unknown',
-                    v.country || 'Unknown',
-                    v.device || 'Unknown',
-                    v.os || 'Unknown',
-                    v.browser || 'Unknown',
-                    v.online ? 'Online' : 'Offline',
-                    v.lastActive ? new Date(v.lastActive.seconds * 1000).toLocaleString() : ''
-                ]);
+            if (document.getElementById('save-home-btn')) {
+                document.getElementById('save-home-btn').addEventListener('click', async () => {
+                    const title = document.getElementById('cms-home-title').value;
+                    const subtitle = document.getElementById('cms-home-subtitle').value;
+                    const desc = document.getElementById('cms-home-desc').value;
+                    await setDoc(homeRef, { title, subtitle, description: desc }, { merge: true });
+                    alert('Home section updated!');
+                });
+            }
 
-                let csvContent = "data:text/csv;charset=utf-8,"
-                    + headers.join(",") + "\n"
-                    + rows.map(e => e.join(",")).join("\n");
-
-                const encodedUri = encodeURI(csvContent);
-                const link = document.createElement("a");
-                link.setAttribute("href", encodedUri);
-                link.setAttribute("download", "visitors_data.csv");
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+            // A. ABOUT
+            const aboutRef = doc(db, "cms", "about");
+            getDoc(aboutRef).then(doc => {
+                if (doc.exists()) document.getElementById('cms-about-input').value = doc.data().content;
             });
-        }
-    }
 
-    function renderVisitorTable(data) {
-        const tbody = document.getElementById('visitor-table-body');
-        if (!tbody) return;
-        tbody.innerHTML = '';
+            document.getElementById('save-about-btn').addEventListener('click', async () => {
+                const newContent = document.getElementById('cms-about-input').value;
+                await setDoc(aboutRef, { content: newContent }, { merge: true });
+                alert('About section updated!');
+            });
 
-        let filtered = data;
-        if (searchParams) {
-            filtered = data.filter(v =>
-                (v.city && v.city.toLowerCase().includes(searchParams)) ||
-                (v.country && v.country.toLowerCase().includes(searchParams)) ||
-                (v.device && v.device.toLowerCase().includes(searchParams))
-            );
-        }
-
-        filtered.forEach(v => {
-            // Reuse existing row generation logic...
-            // For cleaner code, we should have extracted row generation.
-            // But to avoid huge refactor, we will copy the row logic or just trigger the main loop if possible.
-            // UPDATE: Refactoring slightly to use a helper or just duplicating the render core for now to match the existing pattern.
-
-            // ... Actually, the main snapshot listener renders rows directly. 
-            // To support search, we should modify the main loop to respect `searchParams`.
-        });
-
-        // Let's modify the MAIN LOOP in onSnapshot to check `searchParams` instead.
-        // So this function just triggers a "re-render" of the view.
-        // Actually, since `allVisitorsData` is available, we can just call a new function `updateVisitorTableUI`
-    }
-
-    function updateTimeBasedStats() {
-        const now = new Date();
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-        const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
-
-        let today = 0, month = 0, year = 0;
-
-        allVisitorsData.forEach(v => {
-            if (v.lastActive) {
-                const t = v.lastActive.seconds * 1000;
-
-                // For Historical Stats (Today, Month, Year) - Count everyone valid
-                if (t >= startOfToday) today++;
-                if (t >= startOfMonth) month++;
-                if (t >= startOfYear) year++;
-            }
-        });
-
-        if (document.getElementById('stat-today')) document.getElementById('stat-today').innerText = today;
-        if (document.getElementById('stat-month')) document.getElementById('stat-month').innerText = month;
-        if (document.getElementById('stat-year')) document.getElementById('stat-year').innerText = year;
-
-        // Total All Time
-        if (document.getElementById('stat-total')) document.getElementById('stat-total').innerText = allVisitorsData.length;
-    }
-
-    function updateOverviewStats() {
-        const now = new Date();
-        let filtered = [];
-        let startTime = new Date(0);
-
-        // Calculate time range
-        if (currentFilter === 'today') {
-            startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        } else if (currentFilter === 'yesterday') {
-            const yesterday = new Date(now);
-            yesterday.setDate(yesterday.getDate() - 1);
-            startTime = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0, 0);
-        } else if (currentFilter === 'week') {
-            const weekAgo = new Date(now);
-            weekAgo.setDate(weekAgo.getDate() - 7);
-            startTime = weekAgo;
-        } else if (currentFilter === 'month') {
-            const monthAgo = new Date(now);
-            monthAgo.setDate(monthAgo.getDate() - 30);
-            startTime = monthAgo;
-        }
-
-        // Filter visitors by time range
-        filtered = allVisitorsData.filter(v => {
-            if (!v.lastActive) return false;
-            const visitTime = v.lastActive.seconds * 1000;
-
-            if (currentFilter === 'yesterday') {
-                const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-                return visitTime >= startTime.getTime() && visitTime < todayStart;
-            }
-
-            return visitTime >= startTime.getTime();
-        });
-
-        // Update Total Visits (This is context specific to the filter card, separate from the main totals)
-        if (document.getElementById('overview-total-count')) {
-            document.getElementById('overview-total-count').innerText = filtered.length;
-        }
-
-        // Calculate Average Duration
-        let totalTime = 0;
-        let counted = 0;
-        filtered.forEach(v => {
-            if (v.pageTimes) {
-                const sessionTime = Object.values(v.pageTimes).reduce((a, b) => a + b, 0);
-                totalTime += sessionTime;
-                counted++;
-            }
-        });
-
-        const avg = counted > 0 ? Math.round(totalTime / counted) : 0;
-        if (document.getElementById('avg-duration')) {
-            document.getElementById('avg-duration').innerText = avg < 60 ? `${avg}s` : `${Math.round(avg / 60)}m`;
-        }
-    }
-}
-
-// --- 2. CMS (Content Management) ---
-function initCMS() {
-    // A. HOME
-    const homeRef = doc(db, "cms", "home");
-    getDoc(homeRef).then(doc => {
-        if (doc.exists()) {
-            const d = doc.data();
-            if (document.getElementById('cms-home-title')) document.getElementById('cms-home-title').value = d.title || '';
-            if (document.getElementById('cms-home-subtitle')) document.getElementById('cms-home-subtitle').value = d.subtitle || '';
-            if (document.getElementById('cms-home-desc')) document.getElementById('cms-home-desc').value = d.description || '';
-        }
-    });
-
-    if (document.getElementById('save-home-btn')) {
-        document.getElementById('save-home-btn').addEventListener('click', async () => {
-            const title = document.getElementById('cms-home-title').value;
-            const subtitle = document.getElementById('cms-home-subtitle').value;
-            const desc = document.getElementById('cms-home-desc').value;
-            await setDoc(homeRef, { title, subtitle, description: desc }, { merge: true });
-            alert('Home section updated!');
-        });
-    }
-
-    // A. ABOUT
-    const aboutRef = doc(db, "cms", "about");
-    getDoc(aboutRef).then(doc => {
-        if (doc.exists()) document.getElementById('cms-about-input').value = doc.data().content;
-    });
-
-    document.getElementById('save-about-btn').addEventListener('click', async () => {
-        const newContent = document.getElementById('cms-about-input').value;
-        await setDoc(aboutRef, { content: newContent }, { merge: true });
-        alert('About section updated!');
-    });
-
-    // B. SKILLS
-    const skillsList = document.getElementById('cms-skills-list');
-    onSnapshot(collection(db, "skills"), (snap) => {
-        if (!skillsList) return;
-        skillsList.innerHTML = '';
-        snap.forEach(docSnap => {
-            const skill = docSnap.data();
-            const div = document.createElement('div');
-            div.className = 'skill-item';
-            div.innerHTML = `
+            // B. SKILLS
+            const skillsList = document.getElementById('cms-skills-list');
+            onSnapshot(collection(db, "skills"), (snap) => {
+                if (!skillsList) return;
+                skillsList.innerHTML = '';
+                snap.forEach(docSnap => {
+                    const skill = docSnap.data();
+                    const div = document.createElement('div');
+                    div.className = 'skill-item';
+                    div.innerHTML = `
                 <div class="item-info"><strong>${esc(skill.name)}</strong> (${esc(skill.level)})</div>
                 <button class="btn-sm" style="background:var(--danger)">Del</button>
                 `;
-            div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "skills", docSnap.id)));
-            skillsList.appendChild(div);
-        });
-    });
+                    div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "skills", docSnap.id)));
+                    skillsList.appendChild(div);
+                });
+            });
 
-    // Add Skill Modal
-    const skillModal = document.getElementById('skill-modal');
-    document.getElementById('add-skill-btn').addEventListener('click', () => {
-        skillModal.classList.remove('hidden');
-        document.getElementById('modal-overlay').classList.remove('hidden');
-    });
+            // Add Skill Modal
+            const skillModal = document.getElementById('skill-modal');
+            document.getElementById('add-skill-btn').addEventListener('click', () => {
+                skillModal.classList.remove('hidden');
+                document.getElementById('modal-overlay').classList.remove('hidden');
+            });
 
-    document.getElementById('save-skill-btn').addEventListener('click', async () => {
-        const name = document.getElementById('s-name').value;
-        const icon = document.getElementById('s-icon').value;
-        const level = document.getElementById('s-level').value;
-        if (name) {
-            await addDoc(collection(db, "skills"), { name, icon, level });
-            closeModals();
-        }
-    });
+            document.getElementById('save-skill-btn').addEventListener('click', async () => {
+                const name = document.getElementById('s-name').value;
+                const icon = document.getElementById('s-icon').value;
+                const level = document.getElementById('s-level').value;
+                if (name) {
+                    await addDoc(collection(db, "skills"), { name, icon, level });
+                    closeModals();
+                }
+            });
 
-    // C. PROJECTS (Similar logic)
-    const projectsList = document.getElementById('cms-projects-list');
-    onSnapshot(collection(db, "projects"), (snap) => {
-        projectsList.innerHTML = '';
-        snap.forEach(docSnap => {
-            const p = docSnap.data();
-            const div = document.createElement('div');
-            div.className = 'project-item';
-            const imgSrc = safeUrl(p.imageUrl);
-            div.innerHTML = `
+            // C. PROJECTS (Similar logic)
+            const projectsList = document.getElementById('cms-projects-list');
+            onSnapshot(collection(db, "projects"), (snap) => {
+                projectsList.innerHTML = '';
+                snap.forEach(docSnap => {
+                    const p = docSnap.data();
+                    const div = document.createElement('div');
+                    div.className = 'project-item';
+                    const imgSrc = safeUrl(p.imageUrl);
+                    div.innerHTML = `
                 ${imgSrc ? `<img src="${esc(imgSrc)}" alt="">` : ''}
                     <div class="item-info"><strong>${esc(p.title)}</strong></div>
                     <button class="btn-sm" style="background:var(--danger)">Del</button>
                     `;
-            div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "projects", docSnap.id)));
-            projectsList.appendChild(div);
-        });
-    });
-
-    // Add Project Modal logic (Simplified for brevity, similar to skills)
-    const projectModal = document.getElementById('project-modal');
-    document.getElementById('add-project-btn').addEventListener('click', () => {
-        projectModal.classList.remove('hidden');
-        document.getElementById('modal-overlay').classList.remove('hidden');
-    });
-
-    // File Input Listener for Preview
-    const fileInput = document.getElementById('p-img-file');
-    fileInput.addEventListener('change', (e) => {
-        const fileName = e.target.files[0]?.name;
-        document.getElementById('file-name-display').innerText = fileName ? `Selected: ${fileName}` : '';
-    });
-
-    document.getElementById('save-project-btn').addEventListener('click', async () => {
-        const btn = document.getElementById('save-project-btn');
-        btn.innerText = "Saving...";
-        btn.disabled = true;
-
-        /* get values from inputs */
-        const title = document.getElementById('p-title').value;
-        const desc = document.getElementById('p-desc').value;
-        const file = fileInput.files[0];
-        const github = document.getElementById('p-github').value;
-        const live = document.getElementById('p-live').value;
-
-        if (title) {
-            let imageUrl = 'https://via.placeholder.com/300';
-
-            // Upload Image if selected
-            if (file) {
-                try {
-                    const storageRef = ref(storage, `projects/${Date.now()}_${file.name}`);
-                    const snapshot = await uploadBytes(storageRef, file);
-                    imageUrl = await getDownloadURL(snapshot.ref);
-                } catch (error) {
-                    console.error("Upload failed", error);
-                    alert("Image upload failed: " + error.message);
-                    btn.innerText = "Save";
-                    btn.disabled = false;
-                    return;
-                }
-            }
-
-
-            await addDoc(collection(db, "projects"), {
-                title,
-                description: desc,
-                imageUrl: imageUrl,
-                githubLink: github,
-                liveLink: live
+                    div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "projects", docSnap.id)));
+                    projectsList.appendChild(div);
+                });
             });
 
-            // Reset form
-            fileInput.value = '';
-            document.getElementById('file-name-display').innerText = '';
-            document.getElementById('p-title').value = '';
-            closeModals();
-        }
-        btn.innerText = "Save";
-        btn.disabled = false;
-    });
+            // Add Project Modal logic (Simplified for brevity, similar to skills)
+            const projectModal = document.getElementById('project-modal');
+            document.getElementById('add-project-btn').addEventListener('click', () => {
+                projectModal.classList.remove('hidden');
+                document.getElementById('modal-overlay').classList.remove('hidden');
+            });
 
-    // D. CERTIFICATES
-    const certsList = document.getElementById('cms-certs-list');
-    onSnapshot(collection(db, "certificates"), (snap) => {
-        certsList.innerHTML = '';
-        snap.forEach(docSnap => {
-            const c = docSnap.data();
-            const div = document.createElement('div');
-            div.className = 'project-item';
-            const certSrc = safeUrl(c.img);
-            div.innerHTML = `
+            // File Input Listener for Preview
+            const fileInput = document.getElementById('p-img-file');
+            fileInput.addEventListener('change', (e) => {
+                const fileName = e.target.files[0]?.name;
+                document.getElementById('file-name-display').innerText = fileName ? `Selected: ${fileName}` : '';
+            });
+
+            document.getElementById('save-project-btn').addEventListener('click', async () => {
+                const btn = document.getElementById('save-project-btn');
+                btn.innerText = "Saving...";
+                btn.disabled = true;
+
+                /* get values from inputs */
+                const title = document.getElementById('p-title').value;
+                const desc = document.getElementById('p-desc').value;
+                const file = fileInput.files[0];
+                const github = document.getElementById('p-github').value;
+                const live = document.getElementById('p-live').value;
+
+                if (title) {
+                    let imageUrl = 'https://via.placeholder.com/300';
+
+                    // Upload Image if selected
+                    if (file) {
+                        try {
+                            const storageRef = ref(storage, `projects/${Date.now()}_${file.name}`);
+                            const snapshot = await uploadBytes(storageRef, file);
+                            imageUrl = await getDownloadURL(snapshot.ref);
+                        } catch (error) {
+                            console.error("Upload failed", error);
+                            alert("Image upload failed: " + error.message);
+                            btn.innerText = "Save";
+                            btn.disabled = false;
+                            return;
+                        }
+                    }
+
+
+                    await addDoc(collection(db, "projects"), {
+                        title,
+                        description: desc,
+                        imageUrl: imageUrl,
+                        githubLink: github,
+                        liveLink: live
+                    });
+
+                    // Reset form
+                    fileInput.value = '';
+                    document.getElementById('file-name-display').innerText = '';
+                    document.getElementById('p-title').value = '';
+                    closeModals();
+                }
+                btn.innerText = "Save";
+                btn.disabled = false;
+            });
+
+            // D. CERTIFICATES
+            const certsList = document.getElementById('cms-certs-list');
+            onSnapshot(collection(db, "certificates"), (snap) => {
+                certsList.innerHTML = '';
+                snap.forEach(docSnap => {
+                    const c = docSnap.data();
+                    const div = document.createElement('div');
+                    div.className = 'project-item';
+                    const certSrc = safeUrl(c.img);
+                    div.innerHTML = `
                     ${certSrc ? `<img src="${esc(certSrc)}" alt="">` : ''}
                         <div class="item-info"><strong>${esc(c.title)}</strong><br><small>${esc(c.issuer)}</small></div>
                         <button class="btn-sm" style="background:var(--danger)">Del</button>
                         `;
-            div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "certificates", docSnap.id)));
-            certsList.appendChild(div);
-        });
-    });
+                    div.querySelector('button').addEventListener('click', () => deleteDoc(doc(db, "certificates", docSnap.id)));
+                    certsList.appendChild(div);
+                });
+            });
 
-    // Add Cert Modal
-    const certModal = document.getElementById('cert-modal');
-    document.getElementById('add-cert-btn').addEventListener('click', () => {
-        certModal.classList.remove('hidden');
-        document.getElementById('modal-overlay').classList.remove('hidden');
-    });
+            // Add Cert Modal
+            const certModal = document.getElementById('cert-modal');
+            document.getElementById('add-cert-btn').addEventListener('click', () => {
+                certModal.classList.remove('hidden');
+                document.getElementById('modal-overlay').classList.remove('hidden');
+            });
 
-    const certFileInput = document.getElementById('c-img-file');
-    certFileInput.addEventListener('change', (e) => {
-        document.getElementById('c-file-name').innerText = e.target.files[0] ? `Selected: ${e.target.files[0].name}` : '';
-    });
+            const certFileInput = document.getElementById('c-img-file');
+            certFileInput.addEventListener('change', (e) => {
+                document.getElementById('c-file-name').innerText = e.target.files[0] ? `Selected: ${e.target.files[0].name}` : '';
+            });
 
-    document.getElementById('save-cert-btn').addEventListener('click', async () => {
-        const title = document.getElementById('c-title').value;
-        const issuer = document.getElementById('c-issuer').value;
-        const file = certFileInput.files[0];
-        let imageUrl = document.getElementById('c-img').value || 'https://via.placeholder.com/300';
+            document.getElementById('save-cert-btn').addEventListener('click', async () => {
+                const title = document.getElementById('c-title').value;
+                const issuer = document.getElementById('c-issuer').value;
+                const file = certFileInput.files[0];
+                let imageUrl = document.getElementById('c-img').value || 'https://via.placeholder.com/300';
 
-        if (title) {
-            if (file) {
-                try {
-                    const storageRef = ref(storage, `certs/${Date.now()}_${file.name}`);
-                    const snapshot = await uploadBytes(storageRef, file);
-                    imageUrl = await getDownloadURL(snapshot.ref);
-                } catch (e) { console.error(e); alert("Upload failed"); return; }
-            }
-            await addDoc(collection(db, "certificates"), { title, issuer, img: imageUrl });
-            closeModals();
+                if (title) {
+                    if (file) {
+                        try {
+                            const storageRef = ref(storage, `certs/${Date.now()}_${file.name}`);
+                            const snapshot = await uploadBytes(storageRef, file);
+                            imageUrl = await getDownloadURL(snapshot.ref);
+                        } catch (e) { console.error(e); alert("Upload failed"); return; }
+                    }
+                    await addDoc(collection(db, "certificates"), { title, issuer, img: imageUrl });
+                    closeModals();
+                }
+            });
+
+            // E. SECTION TOGGLES
+            const configRef = doc(db, "cms", "config");
+            // Load initial state
+            getDoc(configRef).then(doc => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    document.getElementById('toggle-stats').checked = data.showStats !== false;
+                    document.getElementById('toggle-timeline').checked = data.showTimeline !== false;
+                    document.getElementById('toggle-certs').checked = data.showCerts !== false;
+                    const cmsTextEl = document.getElementById('toggle-cms-text');
+                    if (cmsTextEl) cmsTextEl.checked = data.useCmsText === true;
+                }
+            });
+
+            document.getElementById('save-toggles-btn').addEventListener('click', async () => {
+                const cmsTextEl = document.getElementById('toggle-cms-text');
+                await setDoc(configRef, {
+                    showStats: document.getElementById('toggle-stats').checked,
+                    showTimeline: document.getElementById('toggle-timeline').checked,
+                    showCerts: document.getElementById('toggle-certs').checked,
+                    useCmsText: cmsTextEl ? cmsTextEl.checked : false
+                }, { merge: true });
+                alert("Visibility settings saved!");
+            });
         }
-    });
 
-    // E. SECTION TOGGLES
-    const configRef = doc(db, "cms", "config");
-    // Load initial state
-    getDoc(configRef).then(doc => {
-        if (doc.exists()) {
-            const data = doc.data();
-            document.getElementById('toggle-stats').checked = data.showStats !== false;
-            document.getElementById('toggle-timeline').checked = data.showTimeline !== false;
-            document.getElementById('toggle-certs').checked = data.showCerts !== false;
-            const cmsTextEl = document.getElementById('toggle-cms-text');
-            if (cmsTextEl) cmsTextEl.checked = data.useCmsText === true;
-        }
-    });
+        // --- 4. MESSAGES ---
+        function initMessages() {
+            const msgContainer = document.getElementById('messages-container');
+            const q = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(20));
 
-    document.getElementById('save-toggles-btn').addEventListener('click', async () => {
-        const cmsTextEl = document.getElementById('toggle-cms-text');
-        await setDoc(configRef, {
-            showStats: document.getElementById('toggle-stats').checked,
-            showTimeline: document.getElementById('toggle-timeline').checked,
-            showCerts: document.getElementById('toggle-certs').checked,
-            useCmsText: cmsTextEl ? cmsTextEl.checked : false
-        }, { merge: true });
-        alert("Visibility settings saved!");
-    });
-}
+            onSnapshot(q, (snapshot) => {
+                msgContainer.innerHTML = '';
+                let count = 0;
+                snapshot.forEach(doc => {
+                    count++;
+                    const msg = doc.data();
+                    const date = msg.timestamp ? new Date(msg.timestamp.seconds * 1000).toLocaleString() : 'Just now';
 
-// --- 4. MESSAGES ---
-function initMessages() {
-    const msgContainer = document.getElementById('messages-container');
-    const q = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(20));
-
-    onSnapshot(q, (snapshot) => {
-        msgContainer.innerHTML = '';
-        let count = 0;
-        snapshot.forEach(doc => {
-            count++;
-            const msg = doc.data();
-            const date = msg.timestamp ? new Date(msg.timestamp.seconds * 1000).toLocaleString() : 'Just now';
-
-            const div = document.createElement('div');
-            div.className = 'message-card';
-            div.innerHTML = `
+                    const div = document.createElement('div');
+                    div.className = 'message-card';
+                    div.innerHTML = `
                         <div class="message-header">
                             <strong>${esc(msg.name)} (${esc(msg.email)})</strong>
                             <span>${esc(date)}</span>
@@ -2109,141 +2281,141 @@ function initMessages() {
                             <button class="btn-sm js-delete-btn" style="background:var(--danger)">Delete</button>
                         </div>
                         `;
-            const replyBtn = div.querySelector('.js-reply-btn');
-            if (replyBtn) {
-                replyBtn.addEventListener('click', () => window.openReply(msg.email || '', msg.name || ''));
-            }
-            const deleteBtn = div.querySelector('.js-delete-btn');
-            if (deleteBtn) {
-                deleteBtn.addEventListener('click', async () => {
-                    if (confirm('Delete this message?')) {
-                        await deleteDoc(doc.ref);
-                        showToast('Message deleted', 'error');
+                    const replyBtn = div.querySelector('.js-reply-btn');
+                    if (replyBtn) {
+                        replyBtn.addEventListener('click', () => window.openReply(msg.email || '', msg.name || ''));
                     }
+                    const deleteBtn = div.querySelector('.js-delete-btn');
+                    if (deleteBtn) {
+                        deleteBtn.addEventListener('click', async () => {
+                            if (confirm('Delete this message?')) {
+                                await deleteDoc(doc.ref);
+                                showToast('Message deleted', 'error');
+                            }
+                        });
+                    }
+                    msgContainer.appendChild(div);
                 });
-            }
-            msgContainer.appendChild(div);
-        });
-        const msgCountEl = document.getElementById('msg-count');
-        if (msgCountEl) msgCountEl.innerText = count;
-    });
-}
-
-// --- 3. CHARTS ---
-function initCharts() {
-    // Visitor Chart
-    const ctx = document.getElementById('trendChart').getContext('2d');
-    visitorChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: [], // Will be populated
-            datasets: [{
-                label: 'Visitors',
-                data: [],
-                borderColor: '#00f2ff',
-                backgroundColor: (context) => {
-                    const ctx = context.chart.ctx;
-                    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-                    gradient.addColorStop(0, 'rgba(0, 242, 255, 0.4)');
-                    gradient.addColorStop(1, 'rgba(0, 242, 255, 0)');
-                    return gradient;
-                },
-                tension: 0.4,
-                fill: true,
-                pointBackgroundColor: '#00f2ff',
-                pointBorderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: 'rgba(0,0,0,0.8)',
-                    titleColor: '#fff',
-                    bodyColor: '#fff',
-                    padding: 10,
-                    cornerRadius: 8,
-                    displayColors: false
-                }
-            },
-            scales: {
-                y: {
-                    ticks: { color: '#a0a0b0', beginAtZero: true, precision: 0 },
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    border: { display: false }
-                },
-                x: {
-                    ticks: { color: '#a0a0b0' },
-                    grid: { display: false },
-                    border: { display: false }
-                }
-            }
+                const msgCountEl = document.getElementById('msg-count');
+                if (msgCountEl) msgCountEl.innerText = count;
+            });
         }
-    });
 
-    // Device Chart
-    const devCtx = document.getElementById('deviceChart').getContext('2d');
-    deviceChartInstance = new Chart(devCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Mobile', 'Desktop', 'Other'],
-            datasets: [{
-                data: [0, 0, 0],
-                backgroundColor: ['#bd00ff', '#00f2ff', '#2ed573'],
-                borderWidth: 0,
-                hoverOffset: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '70%',
-            plugins: {
-                legend: { position: 'right', labels: { color: 'white', usePointStyle: true } }
-            }
+        // --- 3. CHARTS ---
+        function initCharts() {
+            // Visitor Chart
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            visitorChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [], // Will be populated
+                    datasets: [{
+                        label: 'Visitors',
+                        data: [],
+                        borderColor: '#00f2ff',
+                        backgroundColor: (context) => {
+                            const ctx = context.chart.ctx;
+                            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                            gradient.addColorStop(0, 'rgba(0, 242, 255, 0.4)');
+                            gradient.addColorStop(1, 'rgba(0, 242, 255, 0)');
+                            return gradient;
+                        },
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#00f2ff',
+                        pointBorderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 10,
+                            cornerRadius: 8,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#a0a0b0', beginAtZero: true, precision: 0 },
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            border: { display: false }
+                        },
+                        x: {
+                            ticks: { color: '#a0a0b0' },
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Device Chart
+            const devCtx = document.getElementById('deviceChart').getContext('2d');
+            deviceChartInstance = new Chart(devCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mobile', 'Desktop', 'Other'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#bd00ff', '#00f2ff', '#2ed573'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { color: 'white', usePointStyle: true } }
+                    }
+                }
+            });
         }
-    });
-}
 
-function closeModals() {
-    document.getElementById('modal-overlay').classList.add('hidden');
-    document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
-}
-document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', closeModals));
+        function closeModals() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+        }
+        document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', closeModals));
 
-// --- 5. REVIEWS ---
-function showToast(msg, type = 'success') {
-    const t = document.getElementById('adminToast');
-    if (!t) return;
-    t.textContent = msg;
-    t.className = 'admin-toast ' + type + ' show';
-    setTimeout(() => t.classList.remove('show'), 3000);
-}
+        // --- 5. REVIEWS ---
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('adminToast');
+            if (!t) return;
+            t.textContent = msg;
+            t.className = 'admin-toast ' + type + ' show';
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
 
-function renderStars(rating) {
-    const num = Math.max(0, Math.min(5, parseInt(rating) || 5));
-    return '<i class="fas fa-star"></i>'.repeat(num) + '<i class="far fa-star" style="color:#555"></i>'.repeat(5 - num);
-}
+        function renderStars(rating) {
+            const num = Math.max(0, Math.min(5, parseInt(rating) || 5));
+            return '<i class="fas fa-star"></i>'.repeat(num) + '<i class="far fa-star" style="color:#555"></i>'.repeat(5 - num);
+        }
 
-let currentReviews = [];
-function initReviews() {
-    const uList = document.getElementById('userList');
-    if (!uList) return;
+        let currentReviews = [];
+        function initReviews() {
+            const uList = document.getElementById('userList');
+            if (!uList) return;
 
-    onSnapshot(collection(db, "reviews"), (snapshot) => {
-        currentReviews = [];
-        snapshot.forEach((doc) => {
-            currentReviews.push({ id: doc.id, ...doc.data() });
-        });
+            onSnapshot(collection(db, "reviews"), (snapshot) => {
+                currentReviews = [];
+                snapshot.forEach((doc) => {
+                    currentReviews.push({ id: doc.id, ...doc.data() });
+                });
 
-        currentReviews.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                currentReviews.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-        if (currentReviews.length === 0) {
-            uList.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No reviews found</p></div>';
-        } else {
-            uList.innerHTML = currentReviews.map(r => `
+                if (currentReviews.length === 0) {
+                    uList.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No reviews found</p></div>';
+                } else {
+                    uList.innerHTML = currentReviews.map(r => `
             <div class="admin-review-card">
                 <span class="review-type-badge badge-user">Firebase</span>
                 <div class="review-avatar">${esc(r.avatar || (r.name ? String(r.name).charAt(0).toUpperCase() : 'U'))}</div>
@@ -2261,134 +2433,134 @@ function initReviews() {
                     </div>
                 </div>
             </div>`).join('');
-            uList.querySelectorAll('.js-edit-review').forEach(btn => btn.addEventListener('click', () => window.openEdit(btn.dataset.id)));
-            uList.querySelectorAll('.js-delete-review').forEach(btn => btn.addEventListener('click', () => window.deleteReview(btn.dataset.id)));
+                    uList.querySelectorAll('.js-edit-review').forEach(btn => btn.addEventListener('click', () => window.openEdit(btn.dataset.id)));
+                    uList.querySelectorAll('.js-delete-review').forEach(btn => btn.addEventListener('click', () => window.deleteReview(btn.dataset.id)));
+                }
+            }, (error) => {
+                console.error("Error fetching reviews:", error);
+                uList.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i><p>Error loading reviews: ${esc(error.message)}</p></div>`;
+            });
+
+            // Edit Review Save Button Listener
+            const saveBtn = document.getElementById('save-review-btn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', async () => {
+                    const id = document.getElementById('editIndex').value;
+                    const updated = {
+                        name: document.getElementById('editName').value.trim(),
+                        rating: parseInt(document.getElementById('editRating').value),
+                        service: document.getElementById('editService').value,
+                        text: document.getElementById('editText').value.trim(),
+                        date: document.getElementById('editDate').value.trim(),
+                        avatar: document.getElementById('editName').value.trim().charAt(0).toUpperCase()
+                    };
+
+                    if (!updated.name || !updated.text) {
+                        showToast('Name and review text are required', 'error');
+                        return;
+                    }
+
+                    try {
+                        await updateDoc(doc(db, "reviews", id), updated);
+                        document.getElementById('editModal').classList.add('hidden');
+                        document.getElementById('modal-overlay').classList.add('hidden');
+                        showToast('Review updated successfully!', 'success');
+                    } catch (error) {
+                        showToast('Error updating review: ' + error.message, 'error');
+                    }
+                });
+            }
         }
-    }, (error) => {
-        console.error("Error fetching reviews:", error);
-        uList.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i><p>Error loading reviews: ${esc(error.message)}</p></div>`;
-    });
 
-    // Edit Review Save Button Listener
-    const saveBtn = document.getElementById('save-review-btn');
-    if (saveBtn) {
-        saveBtn.addEventListener('click', async () => {
-            const id = document.getElementById('editIndex').value;
-            const updated = {
-                name: document.getElementById('editName').value.trim(),
-                rating: parseInt(document.getElementById('editRating').value),
-                service: document.getElementById('editService').value,
-                text: document.getElementById('editText').value.trim(),
-                date: document.getElementById('editDate').value.trim(),
-                avatar: document.getElementById('editName').value.trim().charAt(0).toUpperCase()
-            };
+        // Global functions for inline onclick handlers
+        window.deleteReview = async (id) => {
+            if (!confirm('Are you sure you want to delete this review?')) return;
+            try {
+                await deleteDoc(doc(db, "reviews", id));
+                showToast('Review deleted successfully', 'error');
+            } catch (error) {
+                showToast('Error deleting review: ' + error.message, 'error');
+            }
+        }
 
-            if (!updated.name || !updated.text) {
-                showToast('Name and review text are required', 'error');
+        window.openEdit = (id) => {
+            const review = currentReviews.find(r => r.id === id);
+            if (!review) return;
+
+            document.getElementById('editIndex').value = id;
+            document.getElementById('editName').value = review.name || '';
+            document.getElementById('editRating').value = review.rating || 5;
+            document.getElementById('editService').value = review.service || '';
+            document.getElementById('editText').value = review.text || '';
+            document.getElementById('editDate').value = review.date || '';
+
+            document.getElementById('editModal').classList.remove('hidden');
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        window.openReply = (email, name) => {
+            document.getElementById('replyEmail').value = email;
+            document.getElementById('replySubject').value = `Re: Message from ${name}`;
+            document.getElementById('replyText').value = `Hi ${name},\n\n`;
+
+            document.getElementById('replyModal').classList.remove('hidden');
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        window.sendEmailReply = () => {
+            const email = document.getElementById('replyEmail').value;
+            const subject = encodeURIComponent(document.getElementById('replySubject').value);
+            const body = encodeURIComponent(document.getElementById('replyText').value);
+
+            if (!subject || !body) {
+                alert("Please fill in the subject and message.");
                 return;
             }
 
-            try {
-                await updateDoc(doc(db, "reviews", id), updated);
-                document.getElementById('editModal').classList.add('hidden');
-                document.getElementById('modal-overlay').classList.add('hidden');
-                showToast('Review updated successfully!', 'success');
-            } catch (error) {
-                showToast('Error updating review: ' + error.message, 'error');
-            }
-        });
-    }
-}
+            // Open default mail client
+            window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
 
-// Global functions for inline onclick handlers
-window.deleteReview = async (id) => {
-    if (!confirm('Are you sure you want to delete this review?')) return;
-    try {
-        await deleteDoc(doc(db, "reviews", id));
-        showToast('Review deleted successfully', 'error');
-    } catch (error) {
-        showToast('Error deleting review: ' + error.message, 'error');
-    }
-}
-
-window.openEdit = (id) => {
-    const review = currentReviews.find(r => r.id === id);
-    if (!review) return;
-
-    document.getElementById('editIndex').value = id;
-    document.getElementById('editName').value = review.name || '';
-    document.getElementById('editRating').value = review.rating || 5;
-    document.getElementById('editService').value = review.service || '';
-    document.getElementById('editText').value = review.text || '';
-    document.getElementById('editDate').value = review.date || '';
-
-    document.getElementById('editModal').classList.remove('hidden');
-    document.getElementById('modal-overlay').classList.remove('hidden');
-}
-
-window.openReply = (email, name) => {
-    document.getElementById('replyEmail').value = email;
-    document.getElementById('replySubject').value = `Re: Message from ${name}`;
-    document.getElementById('replyText').value = `Hi ${name},\n\n`;
-    
-    document.getElementById('replyModal').classList.remove('hidden');
-    document.getElementById('modal-overlay').classList.remove('hidden');
-}
-
-window.sendEmailReply = () => {
-    const email = document.getElementById('replyEmail').value;
-    const subject = encodeURIComponent(document.getElementById('replySubject').value);
-    const body = encodeURIComponent(document.getElementById('replyText').value);
-    
-    if (!subject || !body) {
-        alert("Please fill in the subject and message.");
-        return;
-    }
-
-    // Open default mail client
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-    
-    // Close modal
-    document.getElementById('replyModal').classList.add('hidden');
-    document.getElementById('modal-overlay').classList.add('hidden');
-    showToast('Mail client opened!', 'success');
-}
-
-
-</script>
-
-<script>
-    // --- SOURCE CODE PROTECTION (ADMIN) ---
-    function killEvent(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-    }
-
-    document.addEventListener("contextmenu", e => {
-        killEvent(e);
-    });
-
-    document.addEventListener("keydown", e => {
-        // Disable F12
-        if (e.key === "F12") killEvent(e);
-        // Disable Ctrl+U
-        if (e.ctrlKey && e.key.toLowerCase() === "u") killEvent(e);
-        // Disable Ctrl+Shift+I (Inspect)
-        if (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) killEvent(e);
-        // Disable Ctrl+S
-        if (e.ctrlKey && e.key.toLowerCase() === "s") killEvent(e);
-    });
-
-    // Detect if DevTools is open by window size difference
-    setInterval(() => {
-        const widthDiff = window.outerWidth - window.innerWidth;
-        const heightDiff = window.outerHeight - window.innerHeight;
-        if (widthDiff > 160 || heightDiff > 160) {
-            document.body.innerHTML = '<div style="background:#000; color:red; height:100vh; display:flex; align-items:center; justify-content:center; font-family:sans-serif;"><h2>🚫 Access Denied: Developer Tools Detected</h2></div>';
+            // Close modal
+            document.getElementById('replyModal').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+            showToast('Mail client opened!', 'success');
         }
-    }, 2000);
-</script>
+
+
+    </script>
+
+    <script>
+        // --- SOURCE CODE PROTECTION (ADMIN) ---
+        function killEvent(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        document.addEventListener("contextmenu", e => {
+            killEvent(e);
+        });
+
+        document.addEventListener("keydown", e => {
+            // Disable F12
+            if (e.key === "F12") killEvent(e);
+            // Disable Ctrl+U
+            if (e.ctrlKey && e.key.toLowerCase() === "u") killEvent(e);
+            // Disable Ctrl+Shift+I (Inspect)
+            if (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) killEvent(e);
+            // Disable Ctrl+S
+            if (e.ctrlKey && e.key.toLowerCase() === "s") killEvent(e);
+        });
+
+        // Detect if DevTools is open by window size difference
+        setInterval(() => {
+            const widthDiff = window.outerWidth - window.innerWidth;
+            const heightDiff = window.outerHeight - window.innerHeight;
+            if (widthDiff > 160 || heightDiff > 160) {
+                document.body.innerHTML = '<div style="background:#000; color:red; height:100vh; display:flex; align-items:center; justify-content:center; font-family:sans-serif;"><h2>🚫 Access Denied: Developer Tools Detected</h2></div>';
+            }
+        }, 2000);
+    </script>
 
 </body>
 

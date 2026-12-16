@@ -232,7 +232,7 @@ Raw data: `report_chromium.json`, screenshots and section shots kept in the agen
 
 | # | Sev | Finding | Location |
 |---|---|---|---|
-| S1 | 🔴 | **Admin credentials hard-coded in public JS**: email `lokesh152005@gmail.com` + password, compared client-side. Anyone can read them at `/admin/` (view-source) and in the public GitHub repo. **If this password is used for the Google account or anything else, change it immediately.** | `admin/index.html:1406` |
+| S1 | 🔴 | **Admin credentials hard-coded in public JS**: email `Lokesh@lokeshloki.in` + password, compared client-side. Anyone can read them at `/admin/` (view-source) and in the public GitHub repo. **If this password is used for the Google account or anything else, change it immediately.** | `admin/index.html:1406` |
 | S2 | 🔴 | **Auth bypass**: if `signInWithEmailAndPassword` fails, the code calls `showDashboard()` anyway. Dashboard data access then depends entirely on Firestore rules. | `admin/index.html:1410-1415` |
 | S3 | 🔴 | **4-digit PIN hard-coded** (`SECRET_PIN`) — client-side only, trivially bypassed. | `admin/index.html:1321` |
 | S4 | 🟠 | **Firestore rules unknown / likely permissive**: public pages write `analytics/*`, `messages`, `reviews` unauthenticated; admin reads the same collections. If rules allow public reads, **anyone can download all contact messages (names, emails) and visitor IPs/geo**. Rules must be verified in the Firebase console (not in repo). | Firebase project `admin--portfolio` |
