@@ -9,7 +9,7 @@ Personal portfolio for **Lokesh M** (AI & Full-Stack Developer, Web Developer & 
 ## Project Structure
 
 ```text
-├── index.html          # Main portfolio (hero, bento about, achievements, timeline, skills, projects, 3x3 certs, services, contact)
+├── index.html          # Main portfolio (hero, bento about, achievements, timeline, projects, skills, 3x3 certs, contact)
 ├── resume.html         # Print-friendly online résumé (A4 @media print) + PDF download
 ├── 404.html            # Custom 404 error page (served automatically by Vercel)
 ├── review/index.html   # Public client review submission form → Firestore `reviews`
