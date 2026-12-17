@@ -60,12 +60,19 @@ function systemInfo() {
 }
 
 async function ipInfo() {
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) return {};
+  try {
+    const cached = sessionStorage.getItem("portfolio_geo_v1");
+    if (cached) return JSON.parse(cached);
+  } catch (e) { }
   const controller = "AbortController" in window ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
   try {
     const res = await fetch("https://ipapi.co/json/", controller ? { signal: controller.signal } : {});
-    if (!res.ok) throw new Error(String(res.status));
-    return await res.json();
+    if (!res.ok) return {};
+    const data = await res.json();
+    try { sessionStorage.setItem("portfolio_geo_v1", JSON.stringify(data || {})); } catch (e) { }
+    return data || {};
   } catch (e) {
     return {};
   } finally {

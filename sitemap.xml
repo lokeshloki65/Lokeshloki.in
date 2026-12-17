@@ -4,19 +4,104 @@
   <url>
     <loc>https://www.lokeshloki.in/</loc>
     <lastmod>2026-12-17</lastmod>
-    <changefreq>monthly</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+
+    <!-- Primary Portrait: Current About Section Cutout Photo (No Background) -->
     <image:image>
-      <image:loc>https://www.lokeshloki.in/image/optimized/lokesh-m-vellore.jpg</image:loc>
+      <image:loc>https://www.lokeshloki.in/image/optimized/lokeshm20266-cutout.png</image:loc>
       <image:title>Lokesh M — AI and Web Developer from Vellore, Tamil Nadu</image:title>
-      <image:caption>Profile photo of Lokesh M, AI and Web Developer from Vellore, Tamil Nadu, India.</image:caption>
+      <image:caption>Official profile portrait of Lokesh M (About section), AI and Web Developer from Vellore, Tamil Nadu, India.</image:caption>
       <image:geo_location>Vellore, Tamil Nadu, India</image:geo_location>
     </image:image>
+
+    <!-- Secondary Portrait: Current Home Section Cutout Photo -->
     <image:image>
-      <image:loc>https://www.lokeshloki.in/image/optimized/lokeshm20266-cutout-1080.webp</image:loc>
-      <image:title>Lokesh M About Section Portrait — Vellore, Tamil Nadu</image:title>
-      <image:caption>Lokesh M, AI and Web Developer from Vellore, Tamil Nadu.</image:caption>
+      <image:loc>https://www.lokeshloki.in/image/optimized/lokeshm2026-cutout.png</image:loc>
+      <image:title>Lokesh M — Web &amp; UI/UX Developer Portrait (Vellore)</image:title>
+      <image:caption>Home portrait of Lokesh M, B.Tech AI &amp; Data Science developer from Vellore, Tamil Nadu.</image:caption>
       <image:geo_location>Vellore, Tamil Nadu, India</image:geo_location>
+    </image:image>
+
+    <!-- Brand Monogram Logo -->
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/favicon/icon-512.png</image:loc>
+      <image:title>Lokesh M Official LM Brand Monogram</image:title>
+      <image:caption>Circular LM monogram logo of Lokesh M (lokeshloki.in).</image:caption>
+    </image:image>
+
+    <!-- Selected Work Project Visuals -->
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/ai-agro-800.jpg</image:loc>
+      <image:title>AI-Agro — Smart Agriculture AI Dashboard by Lokesh M</image:title>
+      <image:caption>AI-Agro crop recommendation, plant disease detection, and real-time weather dashboard built by Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/sv-academy-800.jpg</image:loc>
+      <image:title>SV Academy — Smart Campus Portal (SVHEC) by Lokesh M</image:title>
+      <image:caption>Official smart campus web portal built for Shree Venkateshwara Hi-Tech Engineering College (SVHEC).</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/medicine-tracker-800.jpg</image:loc>
+      <image:title>MediTrack — Medicine Tracker Web &amp; PWA App by Lokesh M</image:title>
+      <image:caption>Digital health assistant with smart pill reminders, compliance tracking, and Gemini AI Medicine Analyser.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/whatsapp-clone-800.jpg</image:loc>
+      <image:title>WhatsApp Clone — Real-Time Chat Web App by Lokesh M</image:title>
+      <image:caption>Real-time chat application built with Flask and Firebase supporting status stories, file sharing, and dark mode.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/ai-face-attendance-800.jpg</image:loc>
+      <image:title>AI Face Attendance — Python OpenCV System by Lokesh M</image:title>
+      <image:caption>Automated student face detection and biometric attendance console built with Python and OpenCV.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/projects/learnpro-800.jpg</image:loc>
+      <image:title>LearnPro — E-Learning Platform by Lokesh M</image:title>
+      <image:caption>Responsive e-learning dashboard with Firebase Authentication and course progress tracking.</image:caption>
+    </image:image>
+
+    <!-- Certifications & National Honors -->
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/nit-ideathon-2026-1600.jpg</image:loc>
+      <image:title>First Prize — AI for ALL National Ideathon 2026 (NIT Trichy &amp; TCS Foundation)</image:title>
+      <image:caption>National First Prize certificate awarded to Lokesh M at NIT Tiruchirappalli.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/oracle-apex-1600.jpg</image:loc>
+      <image:title>Oracle APEX Cloud Developer Certified Professional — Lokesh M</image:title>
+      <image:caption>Oracle University APEX Cloud Developer certification earned by Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/oracle-ai-agent-studio-1600.jpg</image:loc>
+      <image:title>Oracle AI Agent Studio Foundations Associate — Lokesh M</image:title>
+      <image:caption>Oracle University AI Agent Studio certification earned by Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/shridevi-national-hackathon-1600.jpg</image:loc>
+      <image:title>National Hackathon Certificate — Shridevi Institute</image:title>
+      <image:caption>National Hackathon participation certificate awarded to Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/velammal-project-competition-1600.jpg</image:loc>
+      <image:title>Project Competition 2K25 — Velammal Institute of Technology</image:title>
+      <image:caption>Project Competition 2K25 certificate awarded to Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/kongu-certificate-1600.jpg</image:loc>
+      <image:title>Kongu Engineering College Hackathon &amp; Gen-AI Cloud Certificate</image:title>
+      <image:caption>Kongu Engineering College technical event certificate awarded to Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/silicon-hackverse-1600.jpg</image:loc>
+      <image:title>HackVerse Certificate — Silicon Hack Club</image:title>
+      <image:caption>HackVerse hackathon certificate awarded to Lokesh M.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.lokeshloki.in/image/optimized/certs/codtech-internship-1600.jpg</image:loc>
+      <image:title>Web Development Online Internship Certificate — Codtech IT Solutions</image:title>
+      <image:caption>Web Development Internship completion certificate awarded to Lokesh M by Codtech IT Solutions.</image:caption>
     </image:image>
   </url>
   <url>
