@@ -2377,7 +2377,7 @@
       if (expandLabel) {
         expandLabel.textContent = expanded
           ? 'Show Core Stack (' + coreCount + ')'
-          : 'Show More Skills (+' + extraCount + ')';
+          : 'Showcase More Skills (+' + extraCount + ')';
       }
     }
 
@@ -2854,11 +2854,11 @@
     });
   }
 
-  /* ---------- 13. Lazy Firebase CMS + Tracking ---------- */
+  /* ---------- 13. Real-Time Firebase CMS + Instant Visitor Tracking ---------- */
   var cmsPromise = null;
   function loadCms() {
     if (!cmsPromise) {
-      cmsPromise = import('./cms.js?v=6').then(function (mod) {
+      cmsPromise = import('/js/cms.js?v=7').then(function (mod) {
         mod.initCMS();
         return mod;
       }).catch(function (err) {
@@ -2877,11 +2877,11 @@
       started = true;
       loadCms();
       if (isAdminEdit) {
-        import('./live-editor.js?v=5').then(function (m) { m.initLiveEditor(); })
+        import('/js/live-editor.js?v=7').then(function (m) { m.initLiveEditor(); })
           .catch(function (err) { console.debug('[portfolio] live-editor:', err && err.message); });
         return;
       }
-      import('./tracking.js?v=5').then(function (m) { m.startTracking(); })
+      import('/js/tracking.js?v=7').then(function (m) { m.startTracking(); })
         .catch(function (err) { console.debug('[portfolio] tracking unavailable:', err && err.message); });
     }
     if (isAdminEdit) {
@@ -2891,9 +2891,8 @@
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, start, { once: true, passive: true });
     });
-    window.addEventListener('scroll', function () { onIdle(start, 400); }, { once: true, passive: true });
-    // Start real-time CMS + visitor tracking immediately after first paint so EVERY visitor is tracked reliably!
-    setTimeout(function () { onIdle(start, 600); }, 350);
+    // Start real-time CMS + visitor tracking immediately after first paint so EVERY phone/desktop visit & live edit syncs instantly!
+    setTimeout(start, 180);
   }
 
   /* ---------- 14. Quick Topic Selector, Hire Me CTA & Rocket-Delivery Contact Form ---------- */

@@ -774,15 +774,141 @@ function renderVisitorMap() {
   }
 }
 
+function makePinIconSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.2");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z");
+  const c = document.createElementNS(ns, "circle");
+  c.setAttribute("cx", "12");
+  c.setAttribute("cy", "10");
+  c.setAttribute("r", "3");
+  svg.append(p, c);
+  return svg;
+}
+
+const KNOWN_CITY_COORDS = {
+  tiruchirappalli: [10.7905, 78.7047],
+  trichy: [10.7905, 78.7047],
+  vellore: [12.9165, 79.1325],
+  chennai: [13.0827, 80.2707],
+  coimbatore: [11.0168, 76.9558],
+  madurai: [9.9252, 78.1198],
+  salem: [11.6643, 78.146],
+  erode: [11.341, 77.7172],
+  gobichettipalayam: [11.4547, 77.4422],
+  thanjavur: [10.787, 79.1378],
+  tirunelveli: [8.7139, 77.7567],
+  hosur: [12.7409, 77.8253],
+  bengaluru: [12.9716, 77.5946],
+  bangalore: [12.9716, 77.5946],
+  hyderabad: [17.385, 78.4867],
+  mumbai: [19.076, 72.8777],
+  delhi: [28.6139, 77.209],
+  "new delhi": [28.6139, 77.209],
+  kolkata: [22.5726, 88.3639],
+  pune: [18.5204, 73.8567],
+  kochi: [9.9312, 76.2673],
+  puducherry: [11.9416, 79.8083],
+  "tamil nadu": [11.1271, 78.6569],
+  india: [20.5937, 78.9629]
+};
+
+let miniMapInst = null;
+let miniMapLayer = null;
+let miniMapCoords = [12.9165, 79.1325];
+
+async function resolveVisitorCoords(v) {
+  if (typeof v.lat === "number" && typeof v.lon === "number" && (Math.abs(v.lat) > 0.01 || Math.abs(v.lon) > 0.01)) {
+    return [v.lat, v.lon];
+  }
+  const keys = [v.city, v.stateName, v.country].map((s) => String(s || "").trim().toLowerCase()).filter(Boolean);
+  for (const k of keys) {
+    if (KNOWN_CITY_COORDS[k]) return KNOWN_CITY_COORDS[k];
+  }
+  const queryText = [v.city, v.stateName, v.country].filter((x) => x && x !== "Unknown").join(", ");
+  if (queryText) {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryText)}`);
+      if (res.ok) {
+        const arr = await res.json();
+        if (arr && arr[0] && arr[0].lat && arr[0].lon) {
+          return [Number(arr[0].lat), Number(arr[0].lon)];
+        }
+      }
+    } catch (e) {}
+  }
+  return [12.9165, 79.1325];
+}
+
+async function openVisitorLocationMap(v) {
+  const backdrop = $("#vmap-backdrop");
+  if (!backdrop) return;
+  const cityLine = [v.city, v.stateName, v.country].filter((x) => x && x !== "Unknown").join(", ") || "India";
+  const who = v.realName || v.handle || "Visitor";
+  $("#vmap-title").textContent = cityLine;
+  $("#vmap-sub").textContent = `${who} · ${v.currentPage || "/home"} · ${fmtDate(v.lastMs)}`;
+
+  const metaWrap = $("#vmap-meta");
+  metaWrap.textContent = "";
+  [
+    ["City & State", [v.city, v.stateName].filter((x) => x && x !== "Unknown").join(", ") || "Unknown"],
+    ["IP & ISP", `${v.ip || "Unknown"} · ${v.isp || "—"}`],
+    ["Device", `${v.deviceModel || v.deviceType || "Device"} · ${v.os || ""}`],
+    ["Active / Time", `${fmtRel(v.lastMs)} · Dwell ${fmtDur(v.dwell)}`]
+  ].forEach(([k, val]) => {
+    metaWrap.appendChild(el("div", { class: "vmap-meta__cell" }, [el("span", { text: k }), el("strong", { text: val })]));
+  });
+
+  backdrop.hidden = false;
+  $$("#vmap-zoom-tabs .seg-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.vzoom === "12"));
+
+  const [lat, lon] = await resolveVisitorCoords(v);
+  miniMapCoords = [lat, lon];
+  const gmaps = $("#vmap-gmaps");
+  if (gmaps) gmaps.href = `https://www.google.com/maps?q=${encodeURIComponent(lat + "," + lon)}`;
+
+  if (typeof window.L === "undefined") return;
+  const box = $("#vmap-canvas");
+  if (!miniMapInst) {
+    miniMapInst = window.L.map(box, { zoomControl: true, scrollWheelZoom: true }).setView([lat, lon], 12);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(miniMapInst);
+    miniMapLayer = window.L.layerGroup().addTo(miniMapInst);
+  }
+  setTimeout(() => {
+    miniMapInst.invalidateSize();
+    miniMapInst.setView([lat, lon], 12, { animate: true });
+    miniMapLayer.clearLayers();
+    window.L.circle([lat, lon], {
+      radius: 2600, color: "#0d9488", fillColor: "#14b8a6", fillOpacity: 0.14, weight: 1.5
+    }).addTo(miniMapLayer);
+    const pin = window.L.circleMarker([lat, lon], {
+      radius: 9, color: "#ffffff", fillColor: "#0d9488", fillOpacity: 0.96, weight: 2.5
+    }).addTo(miniMapLayer);
+    pin.bindPopup(`<strong>${who.replace(/</g, "&lt;")}</strong><br>${cityLine.replace(/</g, "&lt;")}`).openPopup();
+  }, 60);
+}
+
 function renderStatesLeaderboard() {
   const wrap = $("#states-leaderboard");
   if (!wrap) return;
   const counts = {};
+  const samples = {};
   state.visitors.map(normVisitor).filter((v) => !v.isBot).forEach((v) => {
     const label = [v.city, v.stateName].filter((x) => x && x !== "Unknown").join(", ")
       || [v.stateName, v.country].filter((x) => x && x !== "Unknown").join(", ")
       || "Unknown";
     counts[label] = (counts[label] || 0) + v.visits;
+    if (!samples[label]) samples[label] = v;
   });
   const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
   wrap.textContent = "";
@@ -792,8 +918,15 @@ function renderStatesLeaderboard() {
   }
   const max = sorted[0][1] || 1;
   sorted.forEach(([region, cnt]) => {
+    const sampleVis = samples[region];
+    const rowBtn = el("button", {
+      class: "loc-pin-btn",
+      type: "button",
+      title: `View ${region} on interactive map`,
+      onClick: () => sampleVis && openVisitorLocationMap(sampleVis)
+    }, [makePinIconSvg(), el("span", { text: region })]);
     wrap.appendChild(el("div", { class: "state-bar__row" }, [
-      el("div", { class: "state-bar__meta" }, [el("strong", { text: region }), el("span", { text: `${cnt} visit${cnt === 1 ? "" : "s"}` })]),
+      el("div", { class: "state-bar__meta" }, [rowBtn, el("span", { text: `${cnt} visit${cnt === 1 ? "" : "s"}` })]),
       el("div", { class: "state-bar__track" }, [el("div", { class: "state-bar__fill", style: { width: Math.max(8, Math.round((cnt / max) * 100)) + "%" } })])
     ]));
   });
@@ -857,7 +990,12 @@ function renderVisitors() {
         el("div", { style: { fontSize: "11.5px", color: "var(--ink-muted)", marginTop: "4px" }, text: v.pages.slice(0, 5).join(" → ") })
       ]),
       el("td", null, [
-        el("strong", { text: cityLine }),
+        el("button", {
+          class: "loc-pin-btn",
+          type: "button",
+          title: "Click to open interactive mini-map",
+          onClick: () => openVisitorLocationMap(v)
+        }, [makePinIconSvg(), el("span", { text: cityLine })]),
         el("div", { style: { fontSize: "12px", color: "var(--ink-muted)" }, text: [v.country, v.timezone].filter((x) => x && x !== "Unknown").join(" · ") })
       ]),
       el("td", null, [
@@ -889,7 +1027,15 @@ function renderVisitors() {
       ]),
       el("div", { class: "visitor-mcard__grid" }, [
         el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Page" }), el("strong", { text: v.currentPage })]),
-        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "City / State" }), el("strong", { text: `${cityLine}${v.country && v.country !== "Unknown" ? ", " + v.country : ""}` })]),
+        el("div", { class: "visitor-mcard__cell" }, [
+          el("span", { text: "City / State (Tap for Map)" }),
+          el("button", {
+            class: "loc-pin-btn",
+            type: "button",
+            style: { margin: "2px 0 0 -6px", fontSize: "12.5px" },
+            onClick: () => openVisitorLocationMap(v)
+          }, [makePinIconSvg(), el("span", { text: `${cityLine}${v.country && v.country !== "Unknown" ? ", " + v.country : ""}` })])
+        ]),
         el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "IP Address" }), el("strong", { text: v.ip || "Unknown" })]),
         el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Device" }), el("strong", { text: `${v.deviceModel || v.deviceType} · ${v.os || ""}` })]),
         el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Network ISP" }), el("strong", { text: v.isp || "—" })]),
@@ -1805,6 +1951,20 @@ function initSettingsAndActions() {
       tab.classList.add("is-active");
       state.visitorFilter = tab.dataset.vfilter;
       renderVisitors();
+    });
+  });
+
+  // Visitor Mini-Map Popup controls (zoom in/out presets + close)
+  const vmapBackdrop = $("#vmap-backdrop");
+  const closeVmap = () => { if (vmapBackdrop) vmapBackdrop.hidden = true; };
+  $("#vmap-close").addEventListener("click", closeVmap);
+  vmapBackdrop.addEventListener("click", (e) => { if (e.target === vmapBackdrop) closeVmap(); });
+  $$("#vmap-zoom-tabs .seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$("#vmap-zoom-tabs .seg-tab").forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      const z = parseInt(btn.dataset.vzoom, 10) || 11;
+      if (miniMapInst) miniMapInst.setView(miniMapCoords, z, { animate: true });
     });
   });
 }

@@ -224,7 +224,7 @@ export const DEFAULT_SITE = {
         description: "Smart AI agriculture system providing crop suggestions, plant disease detection, and real-time weather reports for farmers.",
         features: ["AI-driven crop suggestions", "Plant disease detection", "Real-time weather reports for farmers"],
         tags: ["Applied AI", "AgriTech", "Production Web"],
-        imageUrl: "image/optimized/projects/ai-agro-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/ai-agro-anim.webp?v=4",
         liveUrl: "https://ai-agro-assistant-1.onrender.com/",
         githubUrl: ""
       },
@@ -238,7 +238,7 @@ export const DEFAULT_SITE = {
         description: "Official academic portal managing student admissions, gallery, and digital notices for a smart campus experience.",
         features: ["Student admissions management", "Campus gallery", "Digital notice board"],
         tags: ["Web Portal", "EdTech"],
-        imageUrl: "image/optimized/projects/sv-academy-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/sv-academy-anim.webp?v=4",
         liveUrl: "https://quiz.lokeshloki.in/",
         githubUrl: ""
       },
@@ -252,7 +252,7 @@ export const DEFAULT_SITE = {
         description: "Digital health assistant to track prescriptions, configure pill reminders, and manage medical inventory efficiently.",
         features: ["Prescription tracking", "Configurable pill reminders", "Medical inventory management"],
         tags: ["HealthTech", "UI/UX"],
-        imageUrl: "image/optimized/projects/medicine-tracker-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/medicine-tracker-anim.webp?v=4",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/medicine-tracker-"
       },
@@ -266,7 +266,7 @@ export const DEFAULT_SITE = {
         description: "Full-featured real-time chat app built with Flask & Firebase supporting messaging, status stories, call history, file sharing, dark mode, and encryption indicators.",
         features: ["Real-time messaging", "Status stories & call history", "File sharing, dark mode & encryption indicators"],
         tags: ["Flask", "Firebase"],
-        imageUrl: "image/optimized/projects/whatsapp-clone-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/whatsapp-clone-anim.webp?v=4",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/whatsapp--Clone-chat-Application-"
       },
@@ -280,7 +280,7 @@ export const DEFAULT_SITE = {
         description: "Automated attendance system built with Python & OpenCV to detect and verify student faces accurately in real time.",
         features: ["Real-time face detection", "Student face verification", "Automated attendance marking"],
         tags: ["Python", "OpenCV"],
-        imageUrl: "image/optimized/projects/ai-face-attendance-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/ai-face-attendance-anim.webp?v=4",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/face-attendance-system"
       },
@@ -294,7 +294,7 @@ export const DEFAULT_SITE = {
         description: "E-learning platform with Firebase Authentication, structured course progress tracking, and a responsive interface.",
         features: ["Firebase Authentication", "Structured course progress tracking", "Responsive learning interface"],
         tags: ["Firebase Auth", "EdTech"],
-        imageUrl: "image/optimized/projects/learnpro-1280.webp?v=3",
+        imageUrl: "image/optimized/projects/learnpro-anim.webp?v=4",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/e-learning-platform"
       }
@@ -303,21 +303,21 @@ export const DEFAULT_SITE = {
 
   skills: {
     items: [
-      { id: "sk-html5", name: "HTML5", category: "frontend", tagline: "Semantic Markup", note: "Accessible, semantic document architecture and SEO-first markup across every web build.", core: true, iconUrl: "image/skills/html5.svg", mono: false, marqueeRow: 1 },
-      { id: "sk-css3", name: "CSS3", category: "frontend", tagline: "Design Systems", note: "Custom design systems, fluid container queries, GPU motion choreography & dark/light tokens.", core: true, iconUrl: "image/skills/css3.svg", mono: false, marqueeRow: 1 },
-      { id: "sk-js", name: "JavaScript", category: "frontend", tagline: "Interactive UI", note: "Zero-bloat interactive UI state, scroll-driven animations, Canvas & modern ES architectures.", core: true, iconUrl: "image/skills/javascript.svg", mono: false, marqueeRow: 1 },
       { id: "sk-react", name: "React", category: "frontend", tagline: "Component UI", note: "Reusable component libraries, stateful dashboards, and responsive single-page applications.", core: true, iconUrl: "image/skills/react.svg", mono: false, marqueeRow: 1 },
       { id: "sk-figma", name: "Figma", category: "frontend", tagline: "UI/UX Prototyping", note: "High-craft wireframes, design systems, component variants, and interactive UI/UX prototypes.", core: true, iconUrl: "figma:svg", mono: false, marqueeRow: 1 },
-      { id: "sk-uiux", name: "UI/UX Design", category: "frontend", tagline: "Product Craft", note: "User flows, visual hierarchy, micro-interactions, and responsive cross-device ergonomics.", core: true, iconUrl: "icon:layout-template", mono: false, marqueeRow: 0 },
+      { id: "sk-uiux", name: "UI/UX Design", category: "frontend", tagline: "Product Craft", note: "User flows, visual hierarchy, micro-interactions, and responsive cross-device ergonomics.", core: true, iconUrl: "image/skills/uiux.svg", mono: false, marqueeRow: 1 },
+      { id: "sk-js", name: "JavaScript", category: "frontend", tagline: "Interactive UI", note: "Zero-bloat interactive UI state, scroll-driven animations, Canvas & modern ES architectures.", core: true, iconUrl: "image/skills/javascript.svg", mono: false, marqueeRow: 1 },
+      { id: "sk-html5", name: "HTML5", category: "frontend", tagline: "Semantic Markup", note: "Accessible, semantic document architecture and SEO-first markup across every web build.", core: true, iconUrl: "image/skills/html5.svg", mono: false, marqueeRow: 1 },
+      { id: "sk-css3", name: "CSS3", category: "frontend", tagline: "Design Systems", note: "Custom design systems, fluid container queries, GPU motion choreography & dark/light tokens.", core: true, iconUrl: "image/skills/css3.svg", mono: false, marqueeRow: 1 },
       { id: "sk-python", name: "Python", category: "backend", tagline: "Backend & AI", note: "Powers AI-Agro advisory pipelines, OpenCV Face Attendance, Flask apps & NIT Trichy ML work.", core: true, iconUrl: "image/skills/python.svg", mono: false, marqueeRow: 1 },
-      { id: "sk-ai", name: "Artificial Intelligence", category: "ai", tagline: "Applied AI Systems", note: "Applied ML solutions for AgriTech decision support, crop diagnostics & intelligent assistants.", core: true, iconUrl: "icon:brain", mono: false, marqueeRow: 0 },
+      { id: "sk-ai", name: "Artificial Intelligence", category: "ai", tagline: "Applied AI Systems", note: "Applied ML solutions for AgriTech decision support, crop diagnostics & intelligent assistants.", core: true, iconUrl: "image/skills/ai.svg", mono: false, marqueeRow: 1 },
       { id: "sk-flutter", name: "Flutter", category: "frontend", tagline: "Cross-Platform", note: "Cross-platform mobile and web interfaces built from a single reactive widget codebase.", core: false, iconUrl: "image/skills/flutter.svg", mono: false, marqueeRow: 1 },
+      { id: "sk-ml", name: "Machine Learning", category: "ai", tagline: "Predictive Models", note: "Supervised models, feature pipelines, and evaluation workflows for real-world datasets.", core: false, iconUrl: "image/skills/ml.svg", mono: false, marqueeRow: 1 },
+      { id: "sk-cv", name: "Computer Vision (OpenCV)", category: "ai", tagline: "Real-Time Vision", note: "Real-time face detection and automated biometric verification built with Python & OpenCV.", core: false, iconUrl: "image/skills/opencv.svg", mono: false, marqueeRow: 1 },
       { id: "sk-node", name: "Node.js", category: "backend", tagline: "Server Runtime", note: "Fast REST APIs, real-time server tooling, build automation, and full-stack JS services.", core: false, iconUrl: "image/skills/nodejs.svg", mono: false, marqueeRow: 2 },
       { id: "sk-mysql", name: "MySQL", category: "backend", tagline: "Relational DB", note: "Normalized relational schema design, structured queries, and transactional web backends.", core: false, iconUrl: "image/skills/mysql.svg", mono: false, marqueeRow: 2 },
       { id: "sk-mongo", name: "MongoDB", category: "backend", tagline: "NoSQL DB", note: "Flexible document modeling for rapid full-stack web apps and real-time data pipelines.", core: false, iconUrl: "image/skills/mongodb.svg", mono: false, marqueeRow: 2 },
       { id: "sk-firebase", name: "Firebase", category: "backend", tagline: "BaaS & Auth", note: "Authentication, Firestore real-time sync & cloud storage powering LearnPro and Chat App.", core: false, iconUrl: "image/skills/firebase.svg", mono: false, marqueeRow: 2 },
-      { id: "sk-ml", name: "Machine Learning", category: "ai", tagline: "Predictive Models", note: "Supervised models, feature pipelines, and evaluation workflows for real-world datasets.", core: false, iconUrl: "icon:cog", mono: false, marqueeRow: 0 },
-      { id: "sk-cv", name: "Computer Vision (OpenCV)", category: "ai", tagline: "Real-Time Vision", note: "Real-time face detection and automated biometric verification built with Python & OpenCV.", core: false, iconUrl: "icon:eye", mono: false, marqueeRow: 0 },
       { id: "sk-vercel", name: "Vercel", category: "cloud", tagline: "Edge Cloud", note: "Zero-downtime edge hosting, CSP headers, and global CDN performance for web platforms.", core: false, iconUrl: "image/skills/vercel.svg", mono: true, marqueeRow: 2 },
       { id: "sk-render", name: "Render", category: "cloud", tagline: "API Hosting", note: "Production deployment for Python/Flask AI web backends including AI-Agro Assistant.", core: false, iconUrl: "image/skills/render.svg", mono: true, marqueeRow: 2 },
       { id: "sk-netlify", name: "Netlify", category: "cloud", tagline: "Web Delivery", note: "Instant CI/CD static hosting, previews, and custom domain routing for client sites.", core: false, iconUrl: "image/skills/netlify.svg", mono: false, marqueeRow: 2 },

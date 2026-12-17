@@ -167,19 +167,16 @@ async function fetchJsonTimeout(url, ms) {
   }
 }
 
-async function resolveGeo() {
+async function resolveEdgeGeoFast() {
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) {
     return {
       ip: "127.0.0.1 (Local)", city: "Vellore", state: "Tamil Nadu",
       country: "India", countryCode: "IN", isp: "Local Dev", lat: 12.9165, lon: 79.1325
     };
   }
-
-  // Always prefer fresh same-origin /api/geo (real visitor IP & Vercel Edge city/state)
-  let geo = null;
-  const edge = await fetchJsonTimeout("/api/geo", 2800);
+  const edge = await fetchJsonTimeout("/api/geo", 1600);
   if (edge && edge.ip && edge.ip !== "Unknown") {
-    geo = {
+    return {
       ip: edge.ip,
       city: edge.city || "Unknown",
       state: edge.state || "",
@@ -190,56 +187,54 @@ async function resolveGeo() {
       lon: Number(edge.lon) || 0
     };
   }
+  return { ip: "Unknown", city: "Unknown", state: "", country: "Unknown", countryCode: "", isp: "", lat: 0, lon: 0 };
+}
 
-  // Enrich ISP & refine local city/town using ipwho.is on the visitor's real network
-  const p1 = await fetchJsonTimeout("https://ipwho.is/", 3400);
+async function enrichGeoFromProviders(baseGeo) {
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) return null;
+  let enriched = null;
+  const p1 = await fetchJsonTimeout("https://ipwho.is/", 3200);
   if (p1 && p1.success !== false && p1.ip) {
-    geo = {
-      ip: p1.ip || (geo && geo.ip) || "Unknown",
-      city: p1.city || (geo && geo.city) || "Unknown",
-      state: p1.region || (geo && geo.state) || "",
-      country: p1.country || (geo && geo.country) || "Unknown",
-      countryCode: p1.country_code || (geo && geo.countryCode) || "",
-      isp: (p1.connection && p1.connection.isp) || (geo && geo.isp) || "",
-      lat: Number(p1.latitude) || (geo && geo.lat) || 0,
-      lon: Number(p1.longitude) || (geo && geo.lon) || 0
+    enriched = {
+      ip: p1.ip || baseGeo.ip || "Unknown",
+      city: p1.city || baseGeo.city || "Unknown",
+      state: p1.region || baseGeo.state || "",
+      country: p1.country || baseGeo.country || "Unknown",
+      countryCode: p1.country_code || baseGeo.countryCode || "",
+      isp: (p1.connection && p1.connection.isp) || baseGeo.isp || "",
+      lat: Number(p1.latitude) || baseGeo.lat || 0,
+      lon: Number(p1.longitude) || baseGeo.lon || 0
     };
-  } else if (!geo || geo.ip === "Unknown") {
-    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 3400);
+  } else {
+    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 3200);
     if (p2 && p2.ip) {
-      geo = {
-        ip: p2.ip,
-        city: p2.city || "Unknown",
-        state: p2.region || "",
-        country: p2.country || "Unknown",
-        countryCode: p2.country_code || "",
-        isp: p2.organization_name || "",
-        lat: Number(p2.latitude) || 0,
-        lon: Number(p2.longitude) || 0
+      enriched = {
+        ip: p2.ip || baseGeo.ip || "Unknown",
+        city: p2.city || baseGeo.city || "Unknown",
+        state: p2.region || baseGeo.state || "",
+        country: p2.country || baseGeo.country || "Unknown",
+        countryCode: p2.country_code || baseGeo.countryCode || "",
+        isp: p2.organization_name || baseGeo.isp || "",
+        lat: Number(p2.latitude) || baseGeo.lat || 0,
+        lon: Number(p2.longitude) || baseGeo.lon || 0
       };
+    } else if (!baseGeo.ip || baseGeo.ip === "Unknown") {
+      const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 3200);
+      if (p3 && p3.ip) {
+        enriched = {
+          ip: p3.ip,
+          city: p3.city || "Unknown",
+          state: p3.region || "",
+          country: p3.country_name || "Unknown",
+          countryCode: p3.country_code || "",
+          isp: p3.org || "",
+          lat: Number(p3.latitude) || 0,
+          lon: Number(p3.longitude) || 0
+        };
+      }
     }
   }
-
-  if (!geo || geo.ip === "Unknown") {
-    const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 3400);
-    if (p3 && p3.ip) {
-      geo = {
-        ip: p3.ip,
-        city: p3.city || "Unknown",
-        state: p3.region || "",
-        country: p3.country_name || "Unknown",
-        countryCode: p3.country_code || "",
-        isp: p3.org || "",
-        lat: Number(p3.latitude) || 0,
-        lon: Number(p3.longitude) || 0
-      };
-    }
-  }
-
-  if (!geo) {
-    geo = { ip: "Unknown", city: "Unknown", state: "", country: "Unknown", countryCode: "", isp: "", lat: 0, lon: 0 };
-  }
-  return geo;
+  return enriched;
 }
 
 function safeWrite(fn) {
@@ -338,7 +333,8 @@ export async function startTracking() {
   }
   visitorRef = doc(db, "analytics_v2", "visitors", "list", visitorId);
 
-  const [geo, sys] = await Promise.all([resolveGeo(), detectSystem()]);
+  // Fast first write using same-origin /api/geo (~40ms!) so mobile & multi-tab visits appear INSTANTLY in Admin!
+  const [geo, sys] = await Promise.all([resolveEdgeGeoFast(), detectSystem()]);
 
   // Extra datacenter bot guard (e.g., AWS / Google Cloud headless scrapers reporting UTC + Linux desktop)
   if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(geo.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
@@ -389,6 +385,27 @@ export async function startTracking() {
 
   await safeWrite(() => setDoc(visitorRef, payload, { merge: true }));
   if (disabled) return;
+
+  // Enrich ISP & local Indian city/coordinates asynchronously in the background without blocking initial live detection!
+  enrichGeoFromProviders(geo).then((rich) => {
+    if (!rich || disabled) return;
+    if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(rich.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
+      return;
+    }
+    const richLabel = [rich.city, rich.state, rich.country].filter((v) => v && v !== "Unknown").join(", ") || locationLabel;
+    safeWrite(() => setDoc(visitorRef, {
+      ip: rich.ip,
+      city: rich.city,
+      state: rich.state,
+      country: rich.country,
+      countryCode: rich.countryCode || geo.countryCode || "",
+      locationLabel: richLabel,
+      isp: rich.isp,
+      lat: rich.lat || geo.lat || 0,
+      lon: rich.lon || geo.lon || 0,
+      lastActiveMs: Date.now()
+    }, { merge: true }));
+  }).catch(() => {});
 
   const devKey = sys.device.toLowerCase();
   const summaryDevKey = devKey + "Visits";

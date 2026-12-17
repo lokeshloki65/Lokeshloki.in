@@ -659,8 +659,100 @@ html[data-theme="dark"] .ico-moon { display: none; }
 }
 
 /* Crisp dark mode OpenStreetMap tile styling — zero API key, zero watermarks! */
-html[data-theme="dark"] .map-box .leaflet-tile-pane {
+html[data-theme="dark"] .map-box .leaflet-tile-pane,
+html[data-theme="dark"] .vmap-canvas .leaflet-tile-pane {
   filter: invert(96%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(85%);
+}
+
+/* Clickable Visitor Location Pin Button + Interactive Mini-Map Modal */
+.loc-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  margin: -3px 0 3px -6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.loc-pin-btn svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.loc-pin-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-ring);
+  color: var(--accent-hover);
+}
+
+.loc-pin-btn:active {
+  transform: scale(0.97);
+}
+
+.modal--map {
+  max-width: 680px;
+}
+
+.vmap-body {
+  padding: 14px 18px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.vmap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vmap-canvas {
+  width: 100%;
+  height: 320px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.vmap-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.vmap-meta__cell {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.vmap-meta__cell span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.vmap-meta__cell strong {
+  display: block;
+  font-size: 12.5px;
+  margin-top: 2px;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .vmap-canvas { height: 260px; }
 }
 
 .state-bars { display: grid; gap: 12px; }

@@ -23,7 +23,7 @@
   <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=5">
+  <link rel="stylesheet" href="/admin/admin.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 </head>
@@ -584,8 +584,36 @@
     </div>
   </div>
 
+  <!-- Interactive Visitor Location Mini-Map Popup (Click any city e.g. Tiruchirappalli) -->
+  <div class="modal-backdrop" id="vmap-backdrop" hidden>
+    <div class="modal modal--map" role="dialog" aria-modal="true" aria-labelledby="vmap-title">
+      <div class="modal__head">
+        <div>
+          <h3 id="vmap-title">Visitor Location</h3>
+          <p class="f-hint" id="vmap-sub" style="margin:2px 0 0;">Live geographic view</p>
+        </div>
+        <button class="icon-btn" type="button" id="vmap-close" aria-label="Close map">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="vmap-body">
+        <div class="vmap-controls">
+          <div class="seg-tabs" id="vmap-zoom-tabs">
+            <button class="seg-tab is-active" type="button" data-vzoom="12">City</button>
+            <button class="seg-tab" type="button" data-vzoom="9">District</button>
+            <button class="seg-tab" type="button" data-vzoom="7">State</button>
+            <button class="seg-tab" type="button" data-vzoom="5">India</button>
+          </div>
+          <a class="btn btn--sm" id="vmap-gmaps" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        </div>
+        <div class="vmap-canvas" id="vmap-canvas"></div>
+        <div class="vmap-meta" id="vmap-meta"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/admin/admin.js?v=5"></script>
+  <script type="module" src="/admin/admin.js?v=6"></script>
 </body>
 </html>

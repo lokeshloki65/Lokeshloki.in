@@ -57,8 +57,16 @@ function makeFigmaSvg(cls) {
   return svg;
 }
 
+const LEGACY_SKILL_ICONS = {
+  "icon:brain": "image/skills/ai.svg",
+  "icon:cog": "image/skills/ml.svg",
+  "icon:eye": "image/skills/opencv.svg",
+  "icon:layout-template": "image/skills/uiux.svg"
+};
+
 function makeSkillGlyph(item, size, svgCls) {
-  const raw = String(item.iconUrl || "").trim();
+  let raw = String(item.iconUrl || "").trim();
+  if (LEGACY_SKILL_ICONS[raw]) raw = LEGACY_SKILL_ICONS[raw];
   if (raw === "figma:svg" || (!raw && /^figma$/i.test(item.name || ""))) {
     return makeFigmaSvg(svgCls || "skill__svg");
   }
@@ -579,9 +587,9 @@ function applyProjects(d) {
     const num = pad2(idx + 1);
     const cat = p.category === "ai" ? "ai" : "web";
     const rawImg = safeMediaUrl(p.imageUrl);
-    // Auto-upgrade legacy v2 local project paths to new photorealistic 3D studio renders (v3)
-    const imgUrl = rawImg && /^image\/optimized\/projects\/([a-z0-9-]+)-(?:480|800)\.(?:jpg|webp)(?:\?v=[12])?$/i.test(rawImg)
-      ? rawImg.replace(/-(?:480|800)\.(?:jpg|webp)(?:\?v=[12])?$/i, "-1280.webp?v=3")
+    // Auto-upgrade legacy local static project thumbnails to new unique looping animated WebP reels (v4)
+    const imgUrl = rawImg && /^image\/optimized\/projects\/([a-z0-9-]+)-(?:480|800|1280)\.(?:jpg|webp)(?:\?v=[123])?$/i.test(rawImg)
+      ? rawImg.replace(/-(?:480|800|1280)\.(?:jpg|webp)(?:\?v=[123])?$/i, "-anim.webp?v=4")
       : rawImg;
     const live = safeHref(p.liveUrl);
     const gh = safeHref(p.githubUrl);

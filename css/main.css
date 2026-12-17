@@ -4540,28 +4540,12 @@ main {
   block-size: 100%;
   object-fit: cover;
   transform-origin: center center;
-  animation: workCardReel 14s ease-in-out infinite;
-  animation-delay: var(--reel-delay, 0s);
-  transition: filter 420ms var(--ease-out);
+  transition: transform 480ms var(--ease-out), filter 420ms var(--ease-out);
   will-change: transform;
 }
 
-.work-slide:nth-child(2) .project__viewport img { --reel-delay: -2.4s; }
-.work-slide:nth-child(3) .project__viewport img { --reel-delay: -4.8s; }
-.work-slide:nth-child(4) .project__viewport img { --reel-delay: -7.2s; }
-.work-slide:nth-child(5) .project__viewport img { --reel-delay: -9.6s; }
-.work-slide:nth-child(6) .project__viewport img { --reel-delay: -12s; }
-
-@keyframes workCardReel {
-  0%, 100% {
-    transform: scale(1.03) translate3d(-1.2%, 0.4%, 0);
-  }
-  33% {
-    transform: scale(1.085) translate3d(1.6%, -0.8%, 0);
-  }
-  66% {
-    transform: scale(1.055) translate3d(-0.6%, -1.1%, 0);
-  }
+.project__card:hover .project__viewport img {
+  transform: scale(1.025);
 }
 
 .project__glint {
@@ -5207,6 +5191,12 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
   gap: clamp(0.75rem, 1.5vw, 1.05rem);
+}
+
+@media (min-width: 64em) {
+  .skills__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Curated Compact Mode in "All Stack": show 8 core skills initially; unfolds cleanly on Expand */
@@ -7763,24 +7753,23 @@ textarea.field__input {
   background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.68) 0%, rgb(13 148 136 / 0.16) 52%, transparent 76%);
 }
 
-/* The physical 3D tilted product showcase slab */
+/* The physical 3D product video slab (calm steady showcase; tilts smoothly on pointer hover & 3D-flips on < / >) */
 .pdialog__reel-card {
   position: relative;
   inline-size: 100%;
   block-size: 100%;
   transform-style: preserve-3d;
-  animation: pdialog3dOrbit 11s ease-in-out infinite;
+  transform: rotateX(0deg) rotateY(0deg) translateZ(0);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .pdialog__stage.is-steering .pdialog__reel-card {
-  animation: none;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(14px);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(12px);
   transition: transform 90ms linear;
 }
 
 .pdialog__stage.is-steering .pdialog__reel-shadow {
-  animation: none;
   transform: translate3d(var(--sx, 0px), 4px, 0) scale(0.98);
   transition: transform 110ms linear;
 }
@@ -7807,20 +7796,19 @@ textarea.field__input {
     inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
-/* Continuous 60fps cinema slider camera pan & dolly inside the 3D slab */
+/* Crisp edge-to-edge animated motion reel video inside the 3D showcase frame */
 .pdialog__reel-img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
   display: block;
   transform-origin: center center;
-  animation: pdialogCameraPan 11s ease-in-out infinite;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .pdialog__stage.is-steering .pdialog__reel-img {
-  animation: none;
-  transform: scale(1.075) translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transform: scale(1.03) translate3d(calc(var(--px, 0px) * 0.4), calc(var(--py, 0px) * 0.4), 0);
   transition: transform 110ms linear;
 }
 
