@@ -162,6 +162,13 @@
   --danger-soft: rgb(251 113 133 / 0.13);
 
   --name-gradient: linear-gradient(108deg, #ffffff 0%, #e4f7f5 52%, #5eead4 100%);
+  --hero-name: #f3f6fa;
+  --hero-name-accent: #2dd4bf;
+  --hero-wave-a: #2dd4bf;
+  --hero-wave-b: #14b8a6;
+  --hero-wave-c: #0d9488;
+  --hero-glow-a: rgb(20 184 166 / 0.22);
+  --hero-glow-b: rgb(56 189 248 / 0.09);
   --gold-gradient: linear-gradient(120deg, #fef3c7 0%, #fcd34d 45%, #f59e0b 100%);
   --shadow-s: 0 4px 16px rgb(0 0 0 / 0.34);
   --shadow-m: 0 20px 48px -18px rgb(0 0 0 / 0.68);
@@ -211,11 +218,19 @@
   --gold-soft: rgb(180 83 9 / 0.1);
   --gold-border: rgb(180 83 9 / 0.32);
 
-  --cta-bg: #0f1724;
-  --cta-bg-hover: #0d7a72;
+  --cta-bg: #072026;
+  --cta-bg-hover: #0b7a6b;
   --cta-ink: #ffffff;
   --cta-ink-hover: #ffffff;
-  --cta-shadow: 0 12px 26px -12px rgb(15 23 36 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --cta-shadow: 0 12px 28px -10px rgb(7 32 38 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.14);
+
+  --hero-name: #061c24;
+  --hero-name-accent: #0b8a72;
+  --hero-wave-a: #34d399;
+  --hero-wave-b: #14b8a6;
+  --hero-wave-c: #0b8a72;
+  --hero-glow-a: rgb(20 184 166 / 0.16);
+  --hero-glow-b: rgb(16 185 154 / 0.1);
 
   --success: #047857;
   --success-soft: rgb(4 120 87 / 0.1);
@@ -1507,14 +1522,24 @@ main {
   }
 }
 
-/* ---------- 9. Hero + Circular Orbital Portrait Stage ---------- */
+/* ---------- 9. Hero + Open Editorial Cutout Portrait Stage ---------- */
 .hero {
   position: relative;
   display: grid;
   align-items: center;
   min-block-size: calc(100svh - var(--header-h));
-  padding-block: clamp(2rem, 4.5vw, 4.25rem) clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: clamp(0.5rem, 2.2vw, 1.75rem) clamp(3.25rem, 5.5vw, 5rem);
   overflow: clip;
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 58% at 54% 16%, var(--hero-glow-a), var(--hero-glow-b) 44%, transparent 74%),
+    radial-gradient(ellipse 46% 42% at 92% 4%, var(--hero-glow-b), transparent 68%);
 }
 
 .hero__light {
@@ -1528,70 +1553,46 @@ main {
 }
 
 .hero.is-lit .hero__light {
-  opacity: 0.5;
+  opacity: 0.46;
 }
 
 .hero__inner {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(2.5rem, 5vw, 4.25rem);
+  gap: clamp(2.1rem, 4.4vw, 3.6rem);
+}
+
+.hero__stage {
+  position: relative;
+  isolation: isolate;
 }
 
 .hero__grid {
+  position: relative;
   display: grid;
-  gap: clamp(2.25rem, 5vw, 4rem);
-  align-items: center;
+  gap: 0;
+  align-items: start;
 }
 
 .hero__copy {
+  position: relative;
+  z-index: 4;
   display: grid;
-  gap: clamp(1.1rem, 2vw, 1.55rem);
+  gap: clamp(0.95rem, 2.2vw, 1.4rem);
   justify-items: start;
+  margin-block-start: clamp(-1.6rem, -3.8vw, -1rem);
 }
 
-.hero__eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.hero__loc-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.82rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: var(--step--2);
-  font-weight: 500;
-}
-
-.hero__loc-pill .icon {
-  inline-size: 0.88rem;
-  block-size: 0.88rem;
-  color: var(--accent-ink);
-}
-
-.hero__clock {
-  font-family: var(--font-mono);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.hero__clock:not(:empty)::before {
-  content: "· ";
-  color: var(--text-subtle);
+:root[data-theme="light"] .hero__copy {
+  margin-block-start: clamp(-2.2rem, -5vw, -1.35rem);
 }
 
 .hero__title {
-  font-size: var(--step-hero);
+  font-size: clamp(3.1rem, 2.1rem + 4.45vw, 5.95rem);
   font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 0.96;
+  letter-spacing: -0.048em;
+  line-height: 0.98;
 }
 
 .hero__name-wrap {
@@ -1601,27 +1602,27 @@ main {
 
 .hero__name {
   display: inline-block;
-  background: var(--name-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--hero-name);
+}
+
+.hero__name-accent {
+  color: var(--hero-name-accent);
 }
 
 .hero__role {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.55rem;
+  display: grid;
+  gap: 0.42rem;
+  justify-items: start;
   font-family: var(--font-display);
-  font-size: clamp(1.18rem, 1rem + 0.9vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  color: var(--text);
   max-inline-size: 40ch;
 }
 
 .hero__role-tail {
+  display: block;
+  font-size: clamp(1.18rem, 1rem + 0.78vw, 1.62rem);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
   color: var(--text-muted);
 }
 
@@ -1629,9 +1630,12 @@ main {
   position: relative;
   display: inline-grid;
   align-items: baseline;
-  padding-block-end: 0.16rem;
-  color: var(--accent-ink);
+  padding-block-end: 0.34rem;
+  font-size: clamp(1.25rem, 1.02rem + 1vw, 1.84rem);
   font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.026em;
+  color: var(--accent-ink);
   overflow: hidden;
   vertical-align: bottom;
 }
@@ -1663,9 +1667,9 @@ main {
   position: absolute;
   inset-block-end: 0;
   inset-inline: 0;
-  block-size: 2px;
+  block-size: 2.5px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 55%, var(--gold) 100%);
   transform-origin: 0 50%;
 }
 
@@ -1692,9 +1696,9 @@ main {
 
 .hero__lede {
   color: var(--text-muted);
-  font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.12rem);
-  line-height: 1.72;
-  max-inline-size: 56ch;
+  font-size: clamp(0.96rem, 0.92rem + 0.22vw, 1.1rem);
+  line-height: 1.7;
+  max-inline-size: 52ch;
 }
 
 .hero__lede strong {
@@ -1706,7 +1710,18 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem 0.8rem;
+  inline-size: 100%;
+}
+
+:root[data-theme="light"] .btn--hire .btn__orb {
+  background: rgb(20 184 166 / 0.24);
+  color: #5eead4;
+}
+
+:root[data-theme="light"] .btn--hire:hover .btn__orb {
+  background: rgb(255 255 255 / 0.2);
+  color: #ffffff;
 }
 
 .hero__links {
@@ -1714,331 +1729,198 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.5rem;
-  padding-block-start: 0.25rem;
+  padding-block-start: 0.15rem;
 }
 
-/* ---- CIRCULAR SWISS-CHRONOGRAPH × UI/UX ORBITAL PORTRAIT STAGE ---- */
+/* ---- OPEN EDITORIAL CUTOUT PORTRAIT STAGE (Mobile Top · Desktop Right) ---- */
 .hero__visual {
+  order: -1;
+  position: relative;
+  z-index: 2;
   display: grid;
-  place-items: center;
+  place-items: end center;
+  inline-size: 100%;
 }
 
-.portrait-stage {
+.portrait-stage--cutout {
   position: relative;
   display: grid;
-  place-items: center;
-  inline-size: min(100%, 33rem);
+  place-items: end center;
+  inline-size: min(100%, 26.5rem);
+  margin-inline: auto;
   isolation: isolate;
 }
 
-/* Mathematically concentric 440x440 coordinate assembly (centered from 320px to 4K TV) */
-.portrait-orbital {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: clamp(18.5rem, 88vw, 27.5rem);
-  aspect-ratio: 1 / 1;
-}
-
-.portrait-orbital>* {
-  grid-area: 1 / 1;
-}
-
-@keyframes orbit-cw {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Bold, crisp, continuous spinner typography ring (r = 165) — never spins the photo */
-.portrait-stamp {
-  inline-size: 100%;
-  block-size: 100%;
-  z-index: 1;
-  pointer-events: none;
-  overflow: visible;
-  transform-origin: center;
-  will-change: transform;
-  animation: orbit-cw 16s linear infinite;
-}
-
-.portrait-stamp.is-js-spin {
-  animation: none;
-}
-
-.portrait-stamp__text {
-  fill: var(--text);
-  font-family: var(--font-display);
-  font-size: 12.4px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  opacity: 0.94;
-}
-
-.stamp-star {
-  fill: var(--accent);
-  font-size: 13px;
-}
-
-.stamp-star--gold {
-  fill: var(--gold);
-}
-
-/* Centerpiece Sculpted Circular Portrait with tight circular border (r = 143 -> 65% of 440) */
-.portrait {
-  position: relative;
-  z-index: 2;
-  inline-size: 65%;
-  block-size: 65%;
-  perspective: 1000px;
-}
-
-.portrait__frame {
-  position: relative;
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 4px;
-  border-radius: 50%;
-  background: var(--surface-solid);
-  box-shadow: var(--shadow-l), 0 0 0 1px var(--border-strong);
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 220ms var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
-  will-change: transform;
-}
-
-.portrait:hover .portrait__frame {
-  box-shadow: var(--shadow-l), var(--shadow-accent), 0 0 0 1px var(--border-accent);
-}
-
-/* Crisp, seamless 360-degree gradient circular border hugging the photo */
-.portrait__ring {
+/* Clean minimalist studio mint circle + delicate concentric hairline ring behind cutout */
+.portrait-cutout__ring {
   position: absolute;
-  inset: -2px;
+  inset: 7% 6% auto 6%;
   z-index: 0;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: conic-gradient(from 0deg,
-      var(--accent) 0deg,
-      var(--accent-2) 125deg,
-      var(--gold) 245deg,
-      var(--accent) 360deg);
-  opacity: 0.96;
+  border: 1px solid rgb(94 234 212 / 0.22);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 96%);
 }
 
-.fx-live .portrait__ring {
-  animation: orbit-cw 10s linear infinite;
+:root[data-theme="light"] .portrait-cutout__ring {
+  border-color: rgb(13 122 114 / 0.2);
 }
 
-.portrait__card {
-  position: relative;
+.portrait-cutout__halo {
+  position: absolute;
+  inset: 14% 13% auto 13%;
   z-index: 1;
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 3.5px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: var(--bg);
+  background: radial-gradient(circle at 38% 36%, rgb(20 184 166 / 0.34) 0%, rgb(13 148 136 / 0.16) 62%, rgb(13 122 114 / 0.04) 100%);
+  pointer-events: none;
+  transition: transform 520ms var(--ease-out), opacity 420ms var(--ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 96%);
 }
 
-.portrait__inner {
+:root[data-theme="light"] .portrait-cutout__halo {
+  background: radial-gradient(circle at 36% 34%, rgb(148 228 208 / 0.66) 0%, rgb(172 235 219 / 0.42) 60%, rgb(212 246 237 / 0.14) 100%);
+}
+
+.portrait--cutout {
+  position: relative;
+  z-index: 2;
+  inline-size: 100%;
+  perspective: 1100px;
+}
+
+.portrait__frame--cutout {
   position: relative;
   inline-size: 100%;
-  block-size: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+  transition: transform 280ms var(--ease-out);
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 56%, rgb(0 0 0 / 0.7) 73%, rgb(0 0 0 / 0.22) 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 56%, rgb(0 0 0 / 0.7) 73%, rgb(0 0 0 / 0.22) 88%, transparent 100%);
 }
 
-.portrait__inner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 -24px 36px -16px rgb(4 8 15 / 0.48), inset 0 2px 12px rgb(255 255 255 / 0.14);
-  pointer-events: none;
+:root[data-theme="light"] .portrait__frame--cutout {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgb(0 0 0 / 0.74) 76%, rgb(0 0 0 / 0.26) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgb(0 0 0 / 0.74) 76%, rgb(0 0 0 / 0.26) 90%, transparent 100%);
 }
 
-/* Subtle Leica-lens glass sheen sweep on hover */
-.portrait__glint {
-  position: absolute;
-  inset: -15%;
-  z-index: 2;
-  background: linear-gradient(118deg, transparent 34%, rgb(255 255 255 / 0.24) 50%, transparent 66%);
-  transform: translateX(-115%) rotate(12deg);
-  transition: transform 850ms var(--ease-out);
-  pointer-events: none;
-}
-
-.portrait:hover .portrait__glint {
-  transform: translateX(115%) rotate(12deg);
-}
-
-.portrait__inner picture {
+.portrait__frame--cutout picture {
   display: block;
   inline-size: 100%;
-  block-size: 100%;
 }
 
-.hero__img {
+.hero__img--cutout {
+  display: block;
   inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 50% 14%;
-  transform: scale(1.03);
-  transition: transform 650ms var(--ease-out);
-}
-
-.portrait:hover .hero__img {
-  transform: scale(1.08);
-}
-
-/* 4 Minimalist Pure-Icon Craft Jewels at Outer Diagonal Vertices (r = 200 -> 17.86% inset) */
-.portrait-jewels {
-  position: relative;
-  inline-size: 100%;
-  block-size: 100%;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.orbit-jewel {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  inline-size: clamp(2.35rem, 8.8vw, 2.95rem);
-  block-size: clamp(2.35rem, 8.8vw, 2.95rem);
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-solid);
-  color: var(--accent-ink);
-  box-shadow: var(--specular), var(--shadow-m);
-  text-decoration: none;
-  pointer-events: auto;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.orbit-jewel img {
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
+  block-size: auto;
   object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.36));
 }
 
-.orbit-jewel .icon {
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
+:root[data-theme="light"] .hero__img--cutout {
+  filter: drop-shadow(0 16px 26px rgb(6 28 36 / 0.08));
 }
 
-.jewel-logo {
-  inline-size: 1.48rem;
-  block-size: 1.48rem;
-  transition: transform var(--dur-slow) var(--ease-spring);
-}
+/* Mobile compact button ergonomics: Hire Me + Download Resume neatly side-by-side, View Resume on row 2 */
+@media (max-width: 37.99em) {
+  .hero__actions .btn--hire,
+  .hero__actions [data-resume-download] {
+    min-block-size: 2.9rem;
+    padding: 0.62rem 1.08rem;
+  }
 
-.jewel-logo--figma {
-  inline-size: 1.32rem;
-  block-size: 1.32rem;
-}
-
-.orbit-jewel:hover .jewel-logo--ai {
-  transform: rotate(30deg) scale(1.08);
-}
-
-.orbit-jewel:hover .jewel-logo--figma {
-  transform: scale(1.1) rotate(-4deg);
-}
-
-.orbit-jewel--tr {
-  border-color: var(--border-accent);
-}
-
-.orbit-jewel--br {
-  color: var(--accent-2);
-  border-color: rgb(56 189 248 / 0.34);
-}
-
-.orbit-jewel--tl {
-  inset-block-start: 16.2%;
-  inset-inline-start: 16.2%;
-  transform: translate(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, 0px)));
-}
-
-.orbit-jewel--tr {
-  inset-block-start: 16.2%;
-  inset-inline-end: 16.2%;
-  transform: translate(calc(50% + var(--cx, 0px)), calc(-50% + var(--cy, 0px)));
-}
-
-.orbit-jewel--br {
-  inset-block-end: 16.2%;
-  inset-inline-end: 16.2%;
-  transform: translate(calc(50% + var(--cx, 0px)), calc(50% + var(--cy, 0px)));
-}
-
-.orbit-jewel--bl {
-  inset-block-end: 16.2%;
-  inset-inline-start: 16.2%;
-  transform: translate(calc(-50% + var(--cx, 0px)), calc(50% + var(--cy, 0px)));
-}
-
-/* Crisp micro-tooltip revealed only on hover/focus (zero visual clutter at rest) */
-.orbit-jewel::after {
-  content: attr(data-tip);
-  position: absolute;
-  inset-block-end: calc(100% + 0.5rem);
-  inset-inline-start: 50%;
-  padding: 0.28rem 0.62rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-solid);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  box-shadow: var(--shadow-m);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 4px);
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-}
-
-.orbit-jewel:hover,
-.orbit-jewel:focus-visible {
-  border-color: var(--accent);
-  background: var(--surface-2);
-  box-shadow: var(--specular), var(--shadow-accent);
-  z-index: 6;
-}
-
-.orbit-jewel:hover::after,
-.orbit-jewel:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-@media (min-width: 48em) {
-  .portrait-orbital {
-    inline-size: clamp(25.5rem, 38vw, 32.5rem);
+  .hero__actions .btn--resume-view {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    min-block-size: 2.3rem;
+    padding-inline: 0.15rem;
   }
 }
 
-@media (min-width: 64em) {
+@media (max-width: 24.5em) {
+  .hero__actions {
+    gap: 0.55rem;
+  }
+
+  .hero__actions .btn--hire,
+  .hero__actions [data-resume-download] {
+    padding: 0.58rem 0.88rem;
+    font-size: 0.84rem;
+    gap: 0.42rem;
+  }
+}
+
+/* Tablet Portrait (768px - 959px): balanced editorial centerpiece */
+@media (min-width: 48em) and (max-width: 59.99em) {
+  .portrait-stage--cutout {
+    inline-size: min(74vw, 29.5rem);
+  }
+
+  .hero__copy {
+    margin-block-start: -1.65rem;
+  }
+}
+
+/* Desktop & Laptop (>= 960px): Iconic 2-Column Editorial Split matching Reference 1 */
+@media (min-width: 60em) {
+  .hero {
+    padding-block: clamp(1.25rem, 2.8vw, 2.75rem) clamp(3.5rem, 5.5vw, 5.25rem);
+  }
+
+  .hero__canvas {
+    background:
+      radial-gradient(ellipse 64% 72% at 78% 36%, var(--hero-glow-a), var(--hero-glow-b) 44%, transparent 74%),
+      radial-gradient(ellipse 42% 40% at 62% 2%, var(--hero-glow-b), transparent 68%);
+  }
+
   .hero__grid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
-    gap: clamp(2.5rem, 4.5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: end;
+    gap: clamp(1.5rem, 3.2vw, 3.5rem);
+  }
+
+  .hero__copy,
+  :root[data-theme="light"] .hero__copy {
+    align-self: center;
+    margin-block-start: 0;
+    padding-block: clamp(1rem, 2.4vw, 2.25rem) clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .hero__visual {
+    order: 0;
+    justify-self: end;
+    align-self: end;
+  }
+
+  .portrait-stage--cutout {
+    inline-size: min(100%, 37.5rem);
+    margin-inline: auto 0;
+    margin-inline-end: clamp(-1.75rem, -2vw, -0.4rem);
+  }
+
+  .portrait__frame--cutout,
+  :root[data-theme="light"] .portrait__frame--cutout {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, rgb(0 0 0 / 0.55) 93%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 84%, rgb(0 0 0 / 0.55) 93%, transparent 100%);
+  }
+}
+
+/* Large Desktop (>= 1280px) */
+@media (min-width: 80em) {
+  .portrait-stage--cutout {
+    inline-size: min(100%, 40.5rem);
   }
 }
 
 /* Track-record telemetry metrics rail */
 .metrics {
+  position: relative;
+  z-index: 5;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
@@ -2153,142 +2035,274 @@ main {
   }
 }
 
-/* ---------- 10. 01 · About (Editorial Monograph Bento) ---------- */
-.bento {
+/* ---------- 10. 01 · About (Unboxed Editorial Monograph × 3D Pop-Out UI/UX Stage) ---------- */
+.about-editorial {
   display: grid;
-  gap: clamp(1rem, 2vw, 1.4rem);
+  gap: clamp(2.25rem, 5vw, 4.25rem);
+  align-items: center;
 }
 
-.bento__tile {
+/* Open 3D Pop-Out Cutout Stage (Zero Background Behind Subject · Zero Card Box) */
+.about__photo {
   position: relative;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-l);
-  background-color: var(--surface);
-  background-image: var(--surface-sheen);
-  box-shadow: var(--specular), var(--shadow-s);
-  overflow: hidden;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 26rem);
+  margin-inline: auto;
+  align-content: center;
+  justify-items: center;
+  align-self: center;
+  container-type: inline-size;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
 }
 
-.bento__pad {
+.about__stage {
+  position: relative;
   display: grid;
-  gap: 1.15rem;
-  padding: clamp(1.35rem, 2.8vw, 2.1rem);
-  block-size: 100%;
+  place-items: end center;
+  inline-size: min(100%, 26rem);
+  padding-block-start: 0.5rem;
+  perspective: 1100px;
+  isolation: isolate;
+}
+
+/* Soft studio depth halo behind Lokesh's shoulders */
+.about__ambient {
+  position: absolute;
+  inset: 14% 8% 8% 8%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 52% 46%, rgb(20 184 166 / 0.24) 0%, rgb(56 189 248 / 0.1) 46%, transparent 74%);
+  pointer-events: none;
+  transform: translate3d(var(--abx, 0px), var(--aby, 0px), 0);
+  transition: transform 420ms var(--ease-out);
+}
+
+:root[data-theme="light"] .about__ambient {
+  background: radial-gradient(circle at 52% 46%, rgb(20 184 166 / 0.17) 0%, rgb(14 165 233 / 0.07) 48%, transparent 74%);
+}
+
+/* Sculpted Architectural UI/UX Canvas Portal tucked BEHIND shoulders so head pops out in 3D */
+.about__backdrop {
+  position: absolute;
+  inset: 28% 3% 2% 3%;
+  z-index: 1;
+  border-radius: 2rem 2rem 1rem 1rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  background:
+    linear-gradient(160deg, rgb(20 184 166 / 0.18) 0%, rgb(15 23 36 / 0.45) 54%, transparent 94%);
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate3d(var(--abx, 0px), var(--aby, 0px), 0);
+  transition: transform 380ms var(--ease-out), border-color 360ms var(--ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+}
+
+:root[data-theme="light"] .about__backdrop {
+  border-block-start-color: rgb(13 122 114 / 0.28);
+  border-inline-color: rgb(13 122 114 / 0.16);
+  background:
+    linear-gradient(160deg, rgb(148 228 208 / 0.36) 0%, rgb(20 184 166 / 0.1) 50%, transparent 92%);
+}
+
+.about__photo:hover .about__backdrop {
+  border-block-start-color: var(--accent);
+}
+
+/* Split UI · UX outlined display flanks framing Lokesh symmetrically behind his shoulders */
+.about__ghost {
+  position: absolute;
+  inset-block-start: clamp(0.85rem, 2.5vw, 1.5rem);
+  inset-inline: clamp(0.85rem, 2.4vw, 1.45rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: clamp(3.3rem, 8.2vw, 5.15rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.3px color-mix(in srgb, var(--accent) 30%, transparent);
+  user-select: none;
+  transform: translate3d(var(--agx, 0px), var(--agy, 0px), 0);
+  transition: transform 460ms var(--ease-out), -webkit-text-stroke-color 360ms var(--ease-out);
+}
+
+.about__photo:hover .about__ghost {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 52%, transparent);
+}
+
+.about__axis {
+  position: absolute;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.about__axis--h {
+  inset-block-start: 38%;
+  inset-inline: 0;
+  block-size: 1px;
+}
+
+.about__axis--v {
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+}
+
+/* Foreground Cutout Portrait rising cleanly ABOVE the backdrop in 3D depth */
+.about__cutout-wrap {
+  position: relative;
+  z-index: 3;
+  inline-size: 98%;
+  transform: rotateX(var(--arx, 0deg)) rotateY(var(--ary, 0deg)) translate3d(var(--afx, 0px), var(--afy, 0px), 0);
+  transition: transform 280ms var(--ease-out);
+  will-change: transform;
+}
+
+.about__cutout-wrap picture {
+  display: block;
+  inline-size: 100%;
+}
+
+.about__cutout-img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.52));
+}
+
+:root[data-theme="light"] .about__cutout-img {
+  filter: drop-shadow(0 20px 30px rgb(6 28 36 / 0.16));
+}
+
+/* Monumental Fading Magazine Wordmark (LOKESH M) proportionally locked to portrait width */
+.about__wordmark {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2em;
+  inline-size: 94%;
+  margin-block-start: -0.95rem;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 18.2cqi, 5.4rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.048em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  transform: translate3d(calc(var(--afx, 0px) * 0.65), 0, 0);
+  transition:
+    letter-spacing 480ms var(--ease-out),
+    transform 340ms var(--ease-out);
+}
+
+.about__wordmark-main {
+  background: linear-gradient(180deg, rgb(243 246 250 / 0.92) 0%, rgb(94 234 212 / 0.42) 52%, transparent 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.about__wordmark-accent {
+  background: linear-gradient(180deg, #2dd4bf 0%, rgb(20 184 166 / 0.44) 52%, transparent 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .about__wordmark-main {
+  background: linear-gradient(180deg, rgb(6 28 36 / 0.86) 0%, rgb(13 122 114 / 0.34) 50%, transparent 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .about__wordmark-accent {
+  background: linear-gradient(180deg, #0b8a72 0%, rgb(13 122 114 / 0.38) 50%, transparent 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.about__photo:hover .about__wordmark {
+  letter-spacing: -0.032em;
+}
+
+/* Tailored unboxed arrival pulse when clicking About in navbar */
+.about__photo.is-nav-arrived {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+.about__photo.is-nav-arrived .about__backdrop {
+  border-block-start-color: var(--accent);
+  border-inline-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.about__photo.is-nav-arrived .about__cutout-img {
+  filter: drop-shadow(0 0 24px var(--accent-glow));
+}
+
+/* Open Unboxed Editorial Story Column (Zero Generic White Box) */
+.about__story {
+  position: relative;
+  display: grid;
+  gap: clamp(1.15rem, 2.2vw, 1.6rem);
   align-content: start;
 }
 
-.bento__label {
+.about__eyebrow {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  justify-self: start;
+  padding-block-end: 0.45rem;
   font-family: var(--font-display);
   font-size: var(--step--2);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-ink);
 }
 
-.bento__label .icon {
-  inline-size: 0.95rem;
-  block-size: 0.95rem;
-}
-
-/* Clean Gallery-framed About Portrait */
-.about__photo {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 0.75rem;
-  gap: 0.75rem;
-  background: var(--surface-solid);
-}
-
-.about__photo-media {
-  position: relative;
-  border-radius: var(--radius-m);
-  overflow: hidden;
-  aspect-ratio: 4 / 4.2;
-  background: var(--surface-2);
-}
-
-.about__photo-media picture,
-.about__photo-media img {
+.about__eyebrow::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
   inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-  transition: transform 700ms var(--ease-out);
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2) 60%, transparent);
 }
 
-.about__photo:hover .about__photo-media img {
-  transform: scale(1.04);
-}
-
-.about__photo-tag {
-  position: absolute;
-  inset-block-end: 0.75rem;
-  inset-inline-start: 0.75rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.36rem 0.72rem;
-  border-radius: var(--radius-xs);
-  background: rgb(8 11 16 / 0.86);
-  color: #f3f6fa;
-  font-size: var(--step--2);
-  font-weight: 500;
-}
-
-.about__photo-tag .icon {
-  inline-size: 0.88rem;
-  block-size: 0.88rem;
-  color: #5eead4;
-}
-
-.about__photo-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-inline: 0.4rem;
-  font-size: var(--step--2);
-  color: var(--text-muted);
-}
-
-.about__photo-footer strong {
-  color: var(--text);
-}
-
-.about__photo-year {
-  font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Editorial Story Tile */
-.about__quote-mark {
-  position: absolute;
-  inset-block-start: -0.75rem;
-  inset-inline-end: 1.25rem;
-  font-family: Georgia, serif;
-  font-size: clamp(6rem, 11vw, 9.5rem);
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.09;
-  pointer-events: none;
-  user-select: none;
+.about__eyebrow .icon {
+  inline-size: 0.92rem;
+  block-size: 0.92rem;
 }
 
 .about__quote {
   font-family: var(--font-display);
-  font-size: clamp(1.28rem, 1.08rem + 0.85vw, 1.72rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.42rem, 1.15rem + 1.15vw, 2.08rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
   color: var(--text);
-  max-inline-size: 38ch;
+  max-inline-size: 32ch;
 }
 
 .about__quote em {
@@ -2298,10 +2312,11 @@ main {
 
 .about__text {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.95rem;
   color: var(--text-muted);
-  font-size: var(--step--1);
-  line-height: 1.75;
+  font-size: clamp(0.96rem, 0.92rem + 0.18vw, 1.06rem);
+  line-height: 1.76;
+  max-inline-size: 62ch;
 }
 
 .about__text strong {
@@ -2313,177 +2328,47 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-  margin-block-start: 0.35rem;
+  gap: 0.7rem 0.8rem;
+  padding-block-start: 0.35rem;
 }
 
-/* Spec Sheet (Quick Facts) */
-.facts {
-  display: grid;
-  margin: 0;
-}
-
-.facts__row {
-  display: grid;
-  gap: 0.25rem;
-  padding-block: 0.85rem;
-  border-block-end: 1px solid var(--border);
-}
-
-.facts__row:first-child {
-  padding-block-start: 0;
-}
-
-.facts__row:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.facts dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-display);
-  font-size: var(--step--2);
-  font-weight: 700;
-  color: var(--accent-ink);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.facts dt::before {
-  content: "";
-  inline-size: 0.36rem;
-  block-size: 0.36rem;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
-}
-
-.facts__code {
-  display: none;
-}
-
-.facts dd {
-  margin: 0;
-  font-size: var(--step--1);
-  font-weight: 500;
-  color: var(--text);
-}
-
-/* Interactive Craft Tabs */
-.craft-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding: 0.32rem;
-  border-radius: var(--radius-m);
-  border: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.craft-tabs__btn {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-block-size: 2.6rem;
-  padding: 0.45rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--step--2);
-  font-weight: 600;
-  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
-}
-
-.craft-tabs__num {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  opacity: 0.7;
-}
-
-.craft-tabs__btn:hover {
-  color: var(--text);
-}
-
-.craft-tabs__btn[aria-selected="true"] {
-  background: var(--surface-solid);
-  border-color: var(--border-accent);
-  color: var(--accent-ink);
-  box-shadow: var(--shadow-s);
-}
-
-.craft-panel {
-  display: grid;
-  gap: 0.9rem;
-  animation: panel-in 380ms var(--ease-out);
-}
-
-.craft-panel[hidden] {
-  display: none;
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@media (max-width: 37.99em) {
+  .about__cta .btn--hire,
+  .about__cta [data-resume-download] {
+    min-block-size: 2.9rem;
+    padding: 0.62rem 1.08rem;
   }
 
-  to {
-    opacity: 1;
-    transform: none;
+  .about__cta .btn--resume-view {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    min-block-size: 2.3rem;
+    padding-inline: 0.15rem;
   }
-}
-
-.craft-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.craft-panel__title {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.craft-panel__text {
-  color: var(--text-muted);
-  font-size: var(--step--1);
-  line-height: 1.7;
-}
-
-.craft-panel__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
 }
 
 @media (min-width: 56em) {
-  .bento {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+  .about-editorial {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    gap: clamp(2.5rem, 4.8vw, 4.75rem);
   }
 
   .about__photo {
-    grid-column: span 5;
+    inline-size: 100%;
+    max-inline-size: 30.5rem;
+    justify-items: stretch;
   }
 
-  .about__story {
-    grid-column: span 7;
+  .about__stage {
+    inline-size: 100%;
+    max-inline-size: 30.5rem;
   }
 
-  .about__facts {
-    grid-column: span 5;
-  }
-
-  .about__craft {
-    grid-column: span 7;
+  .about__wordmark {
+    inline-size: 94%;
+    max-inline-size: 30.5rem;
+    font-size: clamp(3.15rem, 18.2cqi, 5.45rem);
+    margin-block-start: -1.1rem;
   }
 }
 
@@ -4462,11 +4347,13 @@ textarea.field__input {
   }
 }
 
-/* Portrait impact ripple rings expanding from behind Lokesh's circular photo */
+/* Portrait impact ripple rings expanding from behind Lokesh's cutout photo */
 .portrait-ripple {
   position: absolute;
-  inset: -4px;
+  inset: 12% 18% 24% 18%;
   z-index: 0;
+  aspect-ratio: 1 / 1;
+  margin: auto;
   border-radius: 50%;
   border: 2.5px solid var(--accent);
   pointer-events: none;
@@ -4482,20 +4369,21 @@ textarea.field__input {
 @keyframes portrait-ripple {
   0% {
     opacity: 0.95;
-    transform: scale(0.96);
+    transform: scale(0.92);
   }
 
   100% {
     opacity: 0;
-    transform: scale(1.44);
+    transform: scale(1.48);
   }
 }
 
-.portrait.is-delivered .portrait__frame {
-  box-shadow:
-    var(--shadow-l),
-    0 0 0 3px var(--accent),
-    0 0 42px -4px var(--accent-glow);
+.portrait.is-delivered .portrait__frame--cutout .hero__img--cutout {
+  filter: drop-shadow(0 0 26px var(--accent-glow));
+}
+
+.portrait-stage--cutout .mail-pop {
+  inset-block-end: clamp(0.75rem, 3vw, 1.85rem);
 }
 
 /* ---------- 17c. Borderless 3D Opening Mail Envelope Emerging From Hero Photo ---------- */
@@ -5048,6 +4936,16 @@ textarea.field__input {
   border: 1.5px solid rgb(251 191 36 / 0.75);
   box-shadow: 0 0 14px rgb(244 63 94 / 0.45);
   animation: fly-halo-pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fly-halo-pulse {
@@ -5884,6 +5782,10 @@ textarea.field__input {
     --container: 88rem;
   }
 
+  .portrait-stage--cutout {
+    inline-size: min(100%, 44rem);
+  }
+
   .skills__grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -5896,6 +5798,10 @@ textarea.field__input {
 
   :root {
     --container: 100rem;
+  }
+
+  .portrait-stage--cutout {
+    inline-size: min(100%, 46.5rem);
   }
 
   .skills__grid {
@@ -5955,8 +5861,6 @@ textarea.field__input {
   }
 
   .ambient__orb,
-  .portrait__ring,
-  .portrait-stamp,
   .role-flip__bar,
   .logo-rail__track,
   .hero__scroll-track::after,
@@ -5988,6 +5892,9 @@ textarea.field__input {
   .scroll-progress,
   .to-top,
   .toast,
+  .hero__canvas,
+  .portrait-cutout__ring,
+  .portrait-cutout__halo,
   .hero__scroll,
   .logo-stage,
   .site-footer__wordmark {

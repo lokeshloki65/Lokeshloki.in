@@ -81,13 +81,13 @@
 
   window.__portfolio = { el: el, icon: icon, safeUrl: safeUrl, toast: toast };
 
-  /* ---------- 1. Hero Spotlight + Circular Portrait 3D Tilt + Orbital Parallax ---------- */
+  /* ---------- 1. Hero Spotlight + Editorial Cutout Portrait 3D Depth ---------- */
   function initHeroLight() {
     var hero = $('.hero');
     if (!hero || !finePointer.matches || reduceMotion.matches) return;
     var portrait = $('[data-tilt]', hero);
     var frame = portrait && $('.portrait__frame', portrait);
-    var jewels = $$('.orbit-jewel', hero);
+    var halo = $('.portrait-cutout__halo', hero);
     var inView = true;
     var queued = false;
     var px = 0, py = 0;
@@ -110,14 +110,13 @@
         var ny = (py - (f.top + f.height / 2)) / (r.height / 2);
         nx = Math.max(-1, Math.min(1, nx));
         ny = Math.max(-1, Math.min(1, ny));
-        frame.style.setProperty('--ry', (nx * 5.2).toFixed(2) + 'deg');
-        frame.style.setProperty('--rx', (-ny * 4.4).toFixed(2) + 'deg');
-
-        jewels.forEach(function (jewel, idx) {
-          var depth = idx % 2 === 0 ? 6 : -5.5;
-          jewel.style.setProperty('--cx', (nx * depth).toFixed(1) + 'px');
-          jewel.style.setProperty('--cy', (ny * (depth * 0.8)).toFixed(1) + 'px');
-        });
+        frame.style.setProperty('--ry', (nx * 3.1).toFixed(2) + 'deg');
+        frame.style.setProperty('--rx', (-ny * 2.4).toFixed(2) + 'deg');
+        frame.style.setProperty('--tx', (nx * 5.5).toFixed(1) + 'px');
+        frame.style.setProperty('--ty', (ny * 3.5).toFixed(1) + 'px');
+        if (halo) {
+          halo.style.transform = 'translate3d(' + (-nx * 10).toFixed(1) + 'px,' + (-ny * 7).toFixed(1) + 'px,0) scale(1.03)';
+        }
       }
     }
 
@@ -133,10 +132,49 @@
       if (frame) {
         frame.style.setProperty('--rx', '0deg');
         frame.style.setProperty('--ry', '0deg');
+        frame.style.setProperty('--tx', '0px');
+        frame.style.setProperty('--ty', '0px');
       }
-      jewels.forEach(function (jewel) {
-        jewel.style.setProperty('--cx', '0px');
-        jewel.style.setProperty('--cy', '0px');
+      if (halo) {
+        halo.style.transform = '';
+      }
+    });
+  }
+
+  /* ---------- 1a-1. About Multi-Plane 3D Pop-Out Cutout Parallax ---------- */
+  function initAboutPortraitTilt() {
+    var fig = $('[data-about-tilt]');
+    if (!fig || !finePointer.matches || reduceMotion.matches) return;
+    var stage = $('.about__stage', fig);
+    if (!stage) return;
+    var queued = false;
+    var px = 0, py = 0;
+
+    function paint() {
+      queued = false;
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var nx = Math.max(-1, Math.min(1, ((px - r.left) / r.width) * 2 - 1));
+      var ny = Math.max(-1, Math.min(1, ((py - r.top) / r.height) * 2 - 1));
+      fig.style.setProperty('--ary', (nx * 3.2).toFixed(2) + 'deg');
+      fig.style.setProperty('--arx', (-ny * 2.4).toFixed(2) + 'deg');
+      fig.style.setProperty('--afx', (nx * 5).toFixed(1) + 'px');
+      fig.style.setProperty('--afy', (ny * 3.5).toFixed(1) + 'px');
+      fig.style.setProperty('--abx', (-nx * 8).toFixed(1) + 'px');
+      fig.style.setProperty('--aby', (-ny * 6).toFixed(1) + 'px');
+      fig.style.setProperty('--agx', (-nx * 14).toFixed(1) + 'px');
+      fig.style.setProperty('--agy', (-ny * 9).toFixed(1) + 'px');
+    }
+
+    stage.addEventListener('pointermove', function (e) {
+      px = e.clientX;
+      py = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+
+    stage.addEventListener('pointerleave', function () {
+      ['--arx', '--ary', '--afx', '--afy', '--abx', '--aby', '--agx', '--agy'].forEach(function (k) {
+        fig.style.setProperty(k, k.indexOf('r') !== -1 ? '0deg' : '0px');
       });
     });
   }
@@ -2701,9 +2739,9 @@
     // Ignition burst right at the submit button!
     emitSparks(sx, sy, 8, 46);
 
-    // Predicted landing center on Lokesh's photo in viewport coordinates once scrolled to destScrollY
+    // Predicted landing center behind Lokesh's cutout portrait in viewport coordinates once scrolled to destScrollY
     var estTx = pRectInit.left + pRectInit.width * 0.5;
-    var estTy = (portraitDocTop - destScrollY) + portraitH * 0.5;
+    var estTy = (portraitDocTop - destScrollY) + portraitH * 0.44;
     var sideSign = sx < vw * 0.5 ? 1 : -1;
 
     var DURATION = 1650;
@@ -2728,15 +2766,15 @@
         : 1 - Math.pow(-2 * scrollPhase + 2, 3) / 2;
       window.scrollTo(0, startScrollY + (destScrollY - startScrollY) * scrollEase);
 
-      // Lock onto live portrait center once approaching Home & mask out the exact circular photo
-      // so the flying paper-plane rocket visibly swoops BEHIND Lokesh's profile photo and vanishes!
+      // Lock onto live portrait center once approaching Home & mask out Lokesh's cutout silhouette
+      // so the flying paper-plane rocket visibly swoops BEHIND Lokesh's photo and vanishes!
       var tx = estTx;
       var ty = estTy;
       if (rawT > 0.52) {
         var liveRect = portrait.getBoundingClientRect();
         var lcx = liveRect.left + liveRect.width * 0.5;
-        var lcy = liveRect.top + liveRect.height * 0.5;
-        var lrad = liveRect.width * 0.5;
+        var lcy = liveRect.top + liveRect.height * 0.44;
+        var lrad = Math.min(liveRect.width, liveRect.height) * 0.36;
         var blend = Math.min(1, (rawT - 0.52) / 0.22);
         tx = estTx + (lcx - estTx) * blend;
         ty = estTy + (lcy - estTy) * blend;
@@ -2797,11 +2835,11 @@
       if (rawT < 1) {
         rafId = requestAnimationFrame(step);
       } else {
-        // Rocket has vanished behind Lokesh's circular photo -> burst celebratory rim sparks & open 3D mail envelope!
+        // Rocket has vanished behind Lokesh's cutout portrait -> burst celebratory rim sparks & open 3D mail envelope!
         var endRect = portrait.getBoundingClientRect();
         var ecx = endRect.left + endRect.width * 0.5;
-        var ecy = endRect.top + endRect.height * 0.5;
-        var erad = endRect.width * 0.5;
+        var ecy = endRect.top + endRect.height * 0.44;
+        var erad = Math.min(endRect.width, endRect.height) * 0.36;
         for (var m = 0; m < 12; m++) {
           var a = (Math.PI * 2 * m) / 12;
           emitSparks(ecx + Math.cos(a) * (erad + 4), ecy + Math.sin(a) * (erad + 4), 1, 44);
@@ -2948,6 +2986,7 @@
     initRoleFlip();
     initCardSheen();
     initHeroLight();
+    initAboutPortraitTilt();
     initPortraitSpinner();
     initNavIndicator();
     initTimelineProgress();
