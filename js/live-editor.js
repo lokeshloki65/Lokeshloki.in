@@ -129,10 +129,11 @@ export function initLiveEditor() {
 
   function closeInline(restore = true) {
     if (!activeInline) return;
-    const { el, origHtml, bar, onKey } = activeInline;
+    const { el, origHtml, bar, onKey, hadAriaHidden } = activeInline;
     if (onKey) el.removeEventListener("keydown", onKey);
     el.removeAttribute("contenteditable");
     el.removeAttribute("data-le-editing");
+    if (hadAriaHidden !== null) el.setAttribute("aria-hidden", hadAriaHidden);
     if (restore) el.innerHTML = origHtml;
     bar.remove();
     activeInline = null;
@@ -141,6 +142,8 @@ export function initLiveEditor() {
   function startInline(el, cfg) {
     closeInline(true);
     const origHtml = el.innerHTML;
+    const hadAriaHidden = el.getAttribute("aria-hidden");
+    if (hadAriaHidden !== null) el.removeAttribute("aria-hidden");
     const plain = el.textContent.replace(/\s+/g, " ").trim().replace(/^©\s*\d{4}\s*/, "");
     el.setAttribute("contenteditable", "true");
     el.setAttribute("data-le-editing", "true");
@@ -197,7 +200,7 @@ export function initLiveEditor() {
       closeInline(true);
     });
 
-    activeInline = { el, origHtml, bar, cfg, onKey };
+    activeInline = { el, origHtml, bar, cfg, onKey, hadAriaHidden };
   }
 
   function indexInParent(el, selector) {
