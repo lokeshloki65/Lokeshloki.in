@@ -1,9 +1,6 @@
 // Real-time Visitor Intelligence & Analytics → Firestore (analytics_v2)
-// Unified schema shared 1:1 with /admin Command Studio.
-// Captures: Real IP, City, Indian State, Country, ISP, Lat/Lon (Vercel Edge /api/geo + fallbacks),
-// Mobile/Desktop/Tablet + Exact Hardware Model, OS, Browser, Screen, Referrer,
-// Real-time Pages Visited (/home, /about, /work, ...), Section Dwell Seconds, Live Online Heartbeat,
-// and automatic Contact Name/Email linking when a visitor submits the Contact form.
+// Bot-filtered, same-origin /api/geo + multi-provider ISP/city enrichment,
+// unified schema 1:1 with /admin Command Studio.
 
 import { db } from "./firebase-config.js";
 import {
@@ -54,6 +51,20 @@ function dateKeys() {
 function shortHandle(vid) {
   const clean = String(vid || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 4).toUpperCase();
   return `Visitor #${clean || "LIVE"}`;
+}
+
+function isAutomatedBot() {
+  const ua = navigator.userAgent || "";
+  if (navigator.webdriver === true) return true;
+  if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Lighthouse|GTmetrix|Pingdom|Vercel|bot\b|crawler|spider|slurp|facebookexternalhit|WhatsApp|TelegramBot|Discordbot|Slackbot/i.test(ua)) {
+    return true;
+  }
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
+  // Classic headless AWS/Vercel screenshot viewport (800x600 Linux UTC)
+  if (/Linux/i.test(ua) && !/Android/i.test(ua) && window.screen.width === 800 && window.screen.height === 600 && (tz === "UTC" || tz === "Etc/UTC" || !tz)) {
+    return true;
+  }
+  return false;
 }
 
 async function detectSystem() {
@@ -146,7 +157,7 @@ async function fetchJsonTimeout(url, ms) {
   const controller = "AbortController" in window ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
   try {
-    const res = await fetch(url, controller ? { signal: controller.signal } : {});
+    const res = await fetch(url, controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" });
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
@@ -163,18 +174,10 @@ async function resolveGeo() {
       country: "India", countryCode: "IN", isp: "Local Dev", lat: 12.9165, lon: 79.1325
     };
   }
-  try {
-    const cached = sessionStorage.getItem("portfolio_geo_v3");
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed && parsed.ip && parsed.ip !== "Unknown") return parsed;
-    }
-  } catch (e) {}
 
+  // Always prefer fresh same-origin /api/geo (real visitor IP & Vercel Edge city/state)
   let geo = null;
-
-  // 1. Same-origin Vercel Edge Geo (/api/geo) — NEVER blocked by ad-blockers, instant, zero rate limits!
-  const edge = await fetchJsonTimeout("/api/geo", 2600);
+  const edge = await fetchJsonTimeout("/api/geo", 2800);
   if (edge && edge.ip && edge.ip !== "Unknown") {
     geo = {
       ip: edge.ip,
@@ -188,26 +191,21 @@ async function resolveGeo() {
     };
   }
 
-  // 2. Enrich ISP / fallback via ipwho.is
-  if (!geo || !geo.isp || geo.city === "Unknown") {
-    const p1 = await fetchJsonTimeout("https://ipwho.is/", 3500);
-    if (p1 && p1.success !== false && p1.ip) {
-      geo = {
-        ip: (geo && geo.ip !== "Unknown" ? geo.ip : p1.ip),
-        city: (geo && geo.city !== "Unknown" ? geo.city : (p1.city || "Unknown")),
-        state: (geo && geo.state ? geo.state : (p1.region || "")),
-        country: (geo && geo.country !== "Unknown" ? geo.country : (p1.country || "Unknown")),
-        countryCode: (geo && geo.countryCode ? geo.countryCode : (p1.country_code || "")),
-        isp: (p1.connection && p1.connection.isp) || (geo && geo.isp) || "",
-        lat: (geo && geo.lat ? geo.lat : (Number(p1.latitude) || 0)),
-        lon: (geo && geo.lon ? geo.lon : (Number(p1.longitude) || 0))
-      };
-    }
-  }
-
-  // 3. Fallback: get.geojs.io
-  if (!geo || geo.ip === "Unknown") {
-    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 3500);
+  // Enrich ISP & refine local city/town using ipwho.is on the visitor's real network
+  const p1 = await fetchJsonTimeout("https://ipwho.is/", 3400);
+  if (p1 && p1.success !== false && p1.ip) {
+    geo = {
+      ip: p1.ip || (geo && geo.ip) || "Unknown",
+      city: p1.city || (geo && geo.city) || "Unknown",
+      state: p1.region || (geo && geo.state) || "",
+      country: p1.country || (geo && geo.country) || "Unknown",
+      countryCode: p1.country_code || (geo && geo.countryCode) || "",
+      isp: (p1.connection && p1.connection.isp) || (geo && geo.isp) || "",
+      lat: Number(p1.latitude) || (geo && geo.lat) || 0,
+      lon: Number(p1.longitude) || (geo && geo.lon) || 0
+    };
+  } else if (!geo || geo.ip === "Unknown") {
+    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 3400);
     if (p2 && p2.ip) {
       geo = {
         ip: p2.ip,
@@ -222,9 +220,8 @@ async function resolveGeo() {
     }
   }
 
-  // 4. Fallback: ipapi.co
   if (!geo || geo.ip === "Unknown") {
-    const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 3500);
+    const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 3400);
     if (p3 && p3.ip) {
       geo = {
         ip: p3.ip,
@@ -242,7 +239,6 @@ async function resolveGeo() {
   if (!geo) {
     geo = { ip: "Unknown", city: "Unknown", state: "", country: "Unknown", countryCode: "", isp: "", lat: 0, lon: 0 };
   }
-  try { sessionStorage.setItem("portfolio_geo_v3", JSON.stringify(geo)); } catch (e) {}
   return geo;
 }
 
@@ -327,9 +323,9 @@ export async function linkVisitorIdentity(name, email) {
 }
 
 export async function startTracking() {
-  // Never track Admin Visual Editor iframe preview sessions
   if (started || !db) return;
-  if (location.search.includes("admin_edit=1")) return;
+  if ((location.search || "").includes("admin_edit=1")) return;
+  if (isAutomatedBot()) return;
   try { if (window.self !== window.top) return; } catch (e) {}
 
   started = true;
@@ -343,6 +339,12 @@ export async function startTracking() {
   visitorRef = doc(db, "analytics_v2", "visitors", "list", visitorId);
 
   const [geo, sys] = await Promise.all([resolveGeo(), detectSystem()]);
+
+  // Extra datacenter bot guard (e.g., AWS / Google Cloud headless scrapers reporting UTC + Linux desktop)
+  if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(geo.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
+    return;
+  }
+
   const { day, month } = dateKeys();
   const isNewSessionToday = store("v2_last_day") !== day;
   if (isNewSessionToday) store("v2_last_day", day);
@@ -388,8 +390,8 @@ export async function startTracking() {
   await safeWrite(() => setDoc(visitorRef, payload, { merge: true }));
   if (disabled) return;
 
-  const devKey = sys.device.toLowerCase(); // mobile | desktop | tablet
-  const summaryDevKey = devKey + "Visits"; // mobileVisits | desktopVisits | tabletVisits
+  const devKey = sys.device.toLowerCase();
+  const summaryDevKey = devKey + "Visits";
   const summaryRef = doc(db, "analytics_v2", "summary");
   const dayRef = doc(db, "analytics_v2", "daily", "days", day);
   const monthRef = doc(db, "analytics_v2", "monthly", "months", month);
@@ -416,7 +418,6 @@ export async function startTracking() {
     updatedAt: serverTimestamp()
   }, { merge: true }));
 
-  // Live 10s presence heartbeat
   heartbeat = setInterval(() => {
     if (document.visibilityState === "visible" && !disabled) {
       safeWrite(() => updateDoc(visitorRef, {

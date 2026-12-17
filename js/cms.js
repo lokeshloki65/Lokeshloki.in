@@ -96,15 +96,26 @@ function applyBrand(d) {
         wrap.textContent = fullName;
       }
     });
-    const wmMain = $(".site-footer__wm-main");
-    const wmAcc = $(".site-footer__wm-accent");
-    if (wmMain && first) wmMain.textContent = first.toUpperCase();
-    if (wmAcc) wmAcc.textContent = last.toUpperCase();
+  }
 
-    const abMain = $(".about__wordmark-main");
-    const abAcc = $(".about__wordmark-accent");
-    if (abMain && first) abMain.textContent = first.toUpperCase();
-    if (abAcc) abAcc.textContent = last.toUpperCase();
+  const renderWordmark = (containerSel, mainCls, accCls, customText) => {
+    const box = $(containerSel);
+    if (!box) return;
+    const raw = (customText && String(customText).trim()) ? String(customText).trim() : fullName;
+    if (!raw) return;
+    const parts = raw.split(/\s+/);
+    const lastPart = parts.length > 1 ? parts.pop() : "";
+    const mainPart = parts.join(" ");
+    box.textContent = "";
+    if (mainPart) box.appendChild(el("span", { class: mainCls, text: mainPart.toUpperCase() }));
+    if (lastPart) box.appendChild(el("span", { class: accCls, text: lastPart.toUpperCase() }));
+  };
+
+  if (d.footerWordmark || first || last) {
+    renderWordmark(".site-footer__wordmark", "site-footer__wm-main", "site-footer__wm-accent", d.footerWordmark);
+  }
+  if (d.aboutWordmark || first || last) {
+    renderWordmark(".about__wordmark", "about__wordmark-main", "about__wordmark-accent", d.aboutWordmark);
   }
 
   if (typeof d.tagline === "string" && d.tagline.trim()) {

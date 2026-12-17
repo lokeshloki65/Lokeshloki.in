@@ -1,7 +1,8 @@
-// Lokesh M — Admin Studio v4
-// Strict Firebase Auth (lokesh152005@gmail.com), Animated Multi-Theme Canvas,
-// True Visual Click-to-Edit Live Website Editor, Unified Real-Time Visitor Intelligence,
-// Full Section CRUD, Cloudinary Signed Upload & 1-Click Fresh Firebase Reset.
+// Lokesh M — Portfolio Admin v5
+// Light/Dark theme synced with main site, OpenStreetMap (zero API key),
+// Mobile-first Visitor Cards + Bot Cleanup, Full Bulk Inbox + Live Notifications,
+// Visual Click-to-Edit Live Website Editor (including Footer LOKESH M & Photo Roles),
+// Cloudinary Signed Upload & Fresh Firebase Setup.
 
 import { app, db } from "/js/firebase-config.js";
 import {
@@ -94,6 +95,26 @@ function toast(msg, isErr = false) {
   toastTimer = setTimeout(() => t.classList.remove("is-open"), 3400);
 }
 
+/* ---------- Soft Web Audio Notification Chime (Zero external files) ---------- */
+function playSoftChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.34);
+  } catch (e) {}
+}
+
 /* ---------- State ---------- */
 const state = {
   user: null,
@@ -101,7 +122,11 @@ const state = {
   seededDocs: new Set(),
   settings: { cloudinaryPreset: "" },
   messages: [],
+  messagesHydrated: false,
+  knownMsgIds: new Set(),
+  selectedMsgIds: new Set(),
   msgFilter: "all",
+  msgSearch: "",
   visitors: [],
   visitorFilter: "all",
   visitorSearch: "",
@@ -113,7 +138,6 @@ const state = {
   charts: {},
   map: null,
   mapLayer: null,
-  mapTileLayer: null,
   currentView: "overview",
   editorLoaded: false
 };
@@ -123,54 +147,33 @@ function getPreset() {
     || (() => { try { return localStorage.getItem("cloudinary_preset") || ""; } catch (e) { return ""; } })();
 }
 
-function getStudioTheme() {
-  return document.documentElement.getAttribute("data-studio-theme") || "noir";
+function isDarkTheme() {
+  return document.documentElement.getAttribute("data-theme") === "dark";
 }
 
-function isLightStudio() {
-  return getStudioTheme() === "light";
+/* ---------- 1. Main-Site-Matched Light / Dark Theme Toggle ---------- */
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", next === "dark" ? "#080b10" : "#f8f7f4");
+  if (state.user) renderCharts();
 }
 
-function getAccentHex() {
-  const t = getStudioTheme();
-  if (t === "indigo") return ["#818cf8", "#c084fc"];
-  if (t === "emerald") return ["#14b8a6", "#34d399"];
-  if (t === "light") return ["#0d9488", "#2563eb"];
-  return ["#38bdf8", "#818cf8"];
-}
-
-/* ---------- 1. Multi-Theme Studio Switcher ---------- */
-function applyStudioTheme(theme) {
-  document.documentElement.setAttribute("data-studio-theme", theme);
-  try { localStorage.setItem("studio_theme", theme); } catch (e) {}
-  $$("[data-set-theme]").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.setTheme === theme);
-  });
-  const metaTheme = $('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute("content", theme === "light" ? "#f6f6f3" : theme === "indigo" ? "#070714" : "#05070b");
-  }
-  if (state.user) {
-    renderCharts();
-    updateMapTiles();
-  }
-}
-
-function initStudioThemes() {
-  applyStudioTheme(getStudioTheme());
-  $$("[data-set-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => applyStudioTheme(btn.dataset.setTheme));
+function initThemeToggle() {
+  $$("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(isDarkTheme() ? "light" : "dark"));
   });
 }
 
-/* ---------- 2. Living Login Constellation Canvas Animation ---------- */
+/* ---------- 2. Subtle Animated Login Canvas ---------- */
 let stopAuthFx = null;
 function initAuthCanvas() {
   const canvas = $("#auth-fx");
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, raf = 0;
-  let mx = -999, my = -999;
   const pts = [];
 
   function resize() {
@@ -181,14 +184,12 @@ function initAuthCanvas() {
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pts.length = 0;
-    const n = w < 700 ? 28 : 54;
+    const n = w < 700 ? 22 : 42;
     for (let i = 0; i < n; i++) {
       pts.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.42,
-        vy: (Math.random() - 0.5) * 0.42,
-        r: 1.2 + Math.random() * 1.8
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.34, vy: (Math.random() - 0.5) * 0.34,
+        r: 1.2 + Math.random() * 1.4
       });
     }
   }
@@ -196,37 +197,27 @@ function initAuthCanvas() {
   function step() {
     if ($("#auth-gate").hidden) { raf = 0; return; }
     ctx.clearRect(0, 0, w, h);
-    const [c1, c2] = getAccentHex();
-    const light = isLightStudio();
+    const dark = isDarkTheme();
+    const col = dark ? "#14b8a6" : "#0d9488";
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      p.x += p.vx;
-      p.y += p.vy;
+      p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
-      if (mx > 0) {
-        const dx = p.x - mx, dy = p.y - my;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 130 && dist > 1) {
-          p.x += (dx / dist) * 0.45;
-          p.y += (dy / dist) * 0.45;
-        }
-      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = i % 2 === 0 ? c1 : c2;
-      ctx.globalAlpha = light ? 0.32 : 0.48;
+      ctx.fillStyle = col;
+      ctx.globalAlpha = dark ? 0.36 : 0.24;
       ctx.fill();
-
       for (let j = i + 1; j < pts.length; j++) {
         const q = pts[j];
         const d = Math.hypot(p.x - q.x, p.y - q.y);
-        if (d < 125) {
+        if (d < 120) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = c1;
-          ctx.globalAlpha = (1 - d / 125) * (light ? 0.14 : 0.2);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = (1 - d / 120) * (dark ? 0.14 : 0.1);
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -236,27 +227,17 @@ function initAuthCanvas() {
     raf = requestAnimationFrame(step);
   }
 
-  const onMove = (e) => { mx = e.clientX; my = e.clientY; };
-  const onLeave = () => { mx = -999; my = -999; };
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("pointermove", onMove, { passive: true });
-  window.addEventListener("pointerleave", onLeave, { passive: true });
   resize();
   raf = requestAnimationFrame(step);
-
-  stopAuthFx = () => {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-  };
-  window.__restartAuthFx = () => {
-    if (!raf && !$("#auth-gate").hidden) raf = requestAnimationFrame(step);
-  };
+  stopAuthFx = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+  window.__restartAuthFx = () => { if (!raf && !$("#auth-gate").hidden) raf = requestAnimationFrame(step); };
 }
 
-/* ---------- 3. Cloudinary Uploader (Signed Vercel API + Unsigned Fallback) ---------- */
+/* ---------- 3. Cloudinary Uploader ---------- */
 async function uploadToCloudinary(file, folder = "portfolio", onProgress) {
   if (!file) throw new Error("No file selected");
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file (PNG, JPG, WebP, SVG).");
+  if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
   if (file.size > 12 * 1024 * 1024) throw new Error("Image must be under 12 MB.");
 
   if (onProgress) onProgress("Authorizing upload…");
@@ -275,7 +256,6 @@ async function uploadToCloudinary(file, folder = "portfolio", onProgress) {
 
   const fd = new FormData();
   fd.append("file", file);
-
   let cloudName = CLOUDINARY_CLOUD_NAME;
   if (signed && signed.signature && signed.apiKey) {
     cloudName = signed.cloudName || CLOUDINARY_CLOUD_NAME;
@@ -286,17 +266,14 @@ async function uploadToCloudinary(file, folder = "portfolio", onProgress) {
   } else {
     const preset = getPreset().trim();
     if (!preset) {
-      throw new Error("Add CLOUDINARY_API_KEY & CLOUDINARY_API_SECRET in Vercel Env Vars, OR enter an Unsigned Upload Preset in Firebase & Cloud Settings.");
+      throw new Error("Add CLOUDINARY_API_KEY & CLOUDINARY_API_SECRET in Vercel Env Vars, OR set an Unsigned Upload Preset in Firebase & Cloud.");
     }
     fd.append("upload_preset", preset);
     fd.append("folder", folder);
   }
 
   if (onProgress) onProgress("Uploading to Cloudinary…");
-  const upRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
-    method: "POST",
-    body: fd
-  });
+  const upRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, { method: "POST", body: fd });
   const data = await upRes.json();
   if (!upRes.ok || !data.secure_url) {
     throw new Error((data && data.error && data.error.message) || "Cloudinary upload failed");
@@ -326,12 +303,8 @@ function closeModal() {
 function initModalEvents() {
   $("#modal-close").addEventListener("click", closeModal);
   $("#modal-cancel").addEventListener("click", closeModal);
-  $("#modal-backdrop").addEventListener("click", (e) => {
-    if (e.target === $("#modal-backdrop")) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("#modal-backdrop").hidden) closeModal();
-  });
+  $("#modal-backdrop").addEventListener("click", (e) => { if (e.target === $("#modal-backdrop")) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal-backdrop").hidden) closeModal(); });
   $("#modal-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!modalSubmitHandler) return;
@@ -354,19 +327,13 @@ function initModalEvents() {
 function fieldInput(name, label, value = "", opts = {}) {
   return el("div", { class: "f-group" }, [
     el("label", { for: "f-" + name, text: label }),
-    el("input", {
-      class: "f-input", id: "f-" + name, name, type: opts.type || "text",
-      value: value ?? "", placeholder: opts.placeholder || "", required: !!opts.required
-    }),
+    el("input", { class: "f-input", id: "f-" + name, name, type: opts.type || "text", value: value ?? "", placeholder: opts.placeholder || "", required: !!opts.required }),
     opts.hint ? el("span", { class: "f-hint", text: opts.hint }) : null
   ]);
 }
 
 function fieldTextarea(name, label, value = "", opts = {}) {
-  const ta = el("textarea", {
-    class: "f-textarea", id: "f-" + name, name,
-    placeholder: opts.placeholder || "", required: !!opts.required
-  });
+  const ta = el("textarea", { class: "f-textarea", id: "f-" + name, name, placeholder: opts.placeholder || "", required: !!opts.required });
   ta.value = value ?? "";
   if (opts.rows) ta.rows = opts.rows;
   return el("div", { class: "f-group" }, [
@@ -394,23 +361,13 @@ function fieldCheck(name, label, checked = false) {
 }
 
 function fieldCloudinaryImage(name, label, currentUrl = "", folder = "portfolio") {
-  const urlInput = el("input", {
-    class: "f-input", id: "f-" + name, name, type: "text",
-    value: currentUrl || "", placeholder: "https://res.cloudinary.com/... or image/..."
-  });
-  const imgPrev = el("img", {
-    class: "cloud-upload__preview",
-    src: previewSrc(currentUrl) || "/image/optimized/logo-128.png?v=6",
-    alt: "Preview"
-  });
-  const statusEl = el("span", { class: "f-hint", text: "Upload straight to Cloudinary or paste any image URL." });
+  const urlInput = el("input", { class: "f-input", id: "f-" + name, name, type: "text", value: currentUrl || "", placeholder: "https://res.cloudinary.com/... or image/..." });
+  const imgPrev = el("img", { class: "cloud-upload__preview", src: previewSrc(currentUrl) || "/image/optimized/logo-128.png?v=6", alt: "Preview" });
+  const statusEl = el("span", { class: "f-hint", text: "Upload directly to Cloudinary or paste URL." });
   const fileInput = el("input", { type: "file", accept: "image/*", hidden: true });
   const uploadBtn = el("button", { class: "btn btn--sm btn--primary", type: "button", text: "Upload to Cloudinary" });
 
-  urlInput.addEventListener("input", () => {
-    const p = previewSrc(urlInput.value);
-    if (p) imgPrev.src = p;
-  });
+  urlInput.addEventListener("input", () => { const p = previewSrc(urlInput.value); if (p) imgPrev.src = p; });
   uploadBtn.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
@@ -425,10 +382,7 @@ function fieldCloudinaryImage(name, label, currentUrl = "", folder = "portfolio"
     } catch (err) {
       statusEl.textContent = err.message;
       toast(err.message, true);
-    } finally {
-      uploadBtn.disabled = false;
-      fileInput.value = "";
-    }
+    } finally { uploadBtn.disabled = false; fileInput.value = ""; }
   });
 
   return el("div", { class: "f-group" }, [
@@ -441,30 +395,26 @@ function fieldCloudinaryImage(name, label, currentUrl = "", folder = "portfolio"
   ]);
 }
 
-/* ---------- Firestore Save Helper ---------- */
 async function saveSiteDoc(docId, data, msg = "Saved & published live!") {
-  if (!db) throw new Error("Firestore not initialized");
-  await setDoc(doc(db, "site_v2", docId), {
-    ...data,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
+  if (!db) throw new Error("Firestore unavailable");
+  await setDoc(doc(db, "site_v2", docId), { ...data, updatedAt: serverTimestamp() }, { merge: true });
   state.site[docId] = clone(data);
   state.seededDocs.add(docId);
   toast(msg);
 }
 
-/* ---------- Navigation & Live Visual Editor Loader ---------- */
+/* ---------- 5. Navigation (Desktop Sidebar + Mobile Bottom Bar) ---------- */
 const VIEW_TITLES = {
   overview: "Overview",
-  visitors: "Live Visitors",
-  messages: "Messages Inbox",
-  editor: "Visual Live Website Editor",
+  visitors: "Visitors",
+  messages: "Inbox",
+  editor: "Live Website Editor",
   experience: "Experience & Education",
   projects: "Work / Projects",
   skills: "Technical Skills",
   certifications: "Certifications",
   achievements: "Achievements",
-  settings: "Firebase & Cloud Center"
+  settings: "Firebase & Cloud"
 };
 
 function ensureLiveEditorLoaded() {
@@ -476,41 +426,72 @@ function ensureLiveEditorLoaded() {
 
 function switchView(viewId) {
   state.currentView = viewId;
-  $$(".side-btn[data-view]").forEach((b) => b.classList.toggle("is-active", b.dataset.view === viewId));
+  $$("[data-view]").forEach((b) => b.classList.toggle("is-active", b.dataset.view === viewId));
   $$(".view").forEach((v) => v.classList.toggle("is-active", v.id === "view-" + viewId));
-  $("#topbar-title").textContent = VIEW_TITLES[viewId] || "Admin Studio";
+  $("#topbar-title").textContent = VIEW_TITLES[viewId] || "Admin";
   $("#sidebar").classList.remove("is-open");
   $("#drawer-scrim").classList.remove("is-open");
 
   if (viewId === "overview") {
-    setTimeout(() => {
-      renderCharts();
-      if (state.map) state.map.invalidateSize();
-    }, 80);
+    setTimeout(() => { renderCharts(); if (state.map) state.map.invalidateSize(); }, 80);
   }
-  if (viewId === "editor") {
-    ensureLiveEditorLoaded();
-  }
-  if (viewId === "settings") {
-    scanCollections();
-  }
+  if (viewId === "editor") ensureLiveEditorLoaded();
+  if (viewId === "settings") scanCollections();
 }
 
 function initNav() {
-  $$(".side-btn[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
-  $("#mobile-drawer-btn").addEventListener("click", () => {
+  $$("[data-view]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+  const toggleDrawer = () => {
     $("#sidebar").classList.toggle("is-open");
     $("#drawer-scrim").classList.toggle("is-open");
-  });
+  };
+  $("#mobile-drawer-btn").addEventListener("click", toggleDrawer);
+  $("#mobile-more-btn").addEventListener("click", toggleDrawer);
   $("#drawer-scrim").addEventListener("click", () => {
     $("#sidebar").classList.remove("is-open");
     $("#drawer-scrim").classList.remove("is-open");
   });
+
+  // Live notification bell
+  $("#notif-bell-btn").addEventListener("click", async () => {
+    if ("Notification" in window && Notification.permission === "default") {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") toast("Browser notifications enabled for incoming messages!");
+      } catch (e) {}
+    }
+    switchView("messages");
+  });
+
+  $("#live-alert-open").addEventListener("click", () => {
+    $("#live-alert").hidden = true;
+    switchView("messages");
+  });
+  $("#live-alert-close").addEventListener("click", () => { $("#live-alert").hidden = true; });
 }
 
-/* ---------- Real-Time Firestore Listeners ---------- */
+/* ---------- 6. Live Incoming Message Alert ---------- */
+let alertTimer = null;
+function triggerIncomingMessageAlert(msg) {
+  playSoftChime();
+  $("#live-alert-title").textContent = `New message from ${msg.name || "Visitor"}`;
+  $("#live-alert-text").textContent = `${msg.email || ""} — ${String(msg.message || "").slice(0, 90)}`;
+  $("#live-alert").hidden = false;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => { $("#live-alert").hidden = true; }, 9000);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      const n = new Notification(`New Message: ${msg.name || "Portfolio Visitor"}`, {
+        body: String(msg.message || "").slice(0, 120),
+        icon: "/image/favicon/icon-192.png?v=6"
+      });
+      n.onclick = () => { window.focus(); switchView("messages"); n.close(); };
+    } catch (e) {}
+  }
+}
+
+/* ---------- 7. Real-Time Firestore Listeners ---------- */
 function detachListeners() {
   state.unsubs.forEach((u) => { try { u(); } catch (e) {} });
   state.unsubs = [];
@@ -519,8 +500,10 @@ function detachListeners() {
 function attachListeners() {
   detachListeners();
   if (!db) return;
+  state.messagesHydrated = false;
+  state.knownMsgIds.clear();
 
-  // 1. site_v2 real-time CMS
+  // 1. site_v2 CMS
   state.unsubs.push(onSnapshot(collection(db, "site_v2"), (snap) => {
     state.seededDocs.clear();
     snap.forEach((d) => {
@@ -539,29 +522,36 @@ function attachListeners() {
     renderAllCmsViews();
   }, (err) => toast("Firestore site_v2: " + err.message, true)));
 
-  // 2. Contact Messages Inbox
-  const msgQ = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(150));
-  state.unsubs.push(onSnapshot(msgQ, (snap) => {
-    state.messages = [];
+  // 2. Contact Messages Inbox + Live Incoming Alert
+  const handleMessagesSnap = (snap) => {
+    const incoming = [];
+    const nextList = [];
     snap.forEach((d) => {
       const data = d.data();
       const tsMs = data.createdAtMs || (data.timestamp && data.timestamp.toMillis ? data.timestamp.toMillis() : 0);
-      state.messages.push({ id: d.id, ...data, _tsMs: tsMs });
+      const item = { id: d.id, ...data, _tsMs: tsMs };
+      nextList.push(item);
+      if (state.messagesHydrated && !state.knownMsgIds.has(d.id)) {
+        incoming.push(item);
+      }
+      state.knownMsgIds.add(d.id);
     });
+    nextList.sort((a, b) => (b._tsMs || 0) - (a._tsMs || 0));
+    state.messages = nextList;
+    state.messagesHydrated = true;
+
+    // Prune deleted IDs from selection
+    const validIds = new Set(nextList.map((m) => m.id));
+    Array.from(state.selectedMsgIds).forEach((id) => { if (!validIds.has(id)) state.selectedMsgIds.delete(id); });
+
     renderMessages();
     renderOverviewKPIs();
-  }, () => {
-    state.unsubs.push(onSnapshot(collection(db, "messages"), (snap2) => {
-      state.messages = [];
-      snap2.forEach((d) => {
-        const data = d.data();
-        const tsMs = data.createdAtMs || (data.timestamp && data.timestamp.toMillis ? data.timestamp.toMillis() : 0);
-        state.messages.push({ id: d.id, ...data, _tsMs: tsMs });
-      });
-      state.messages.sort((a, b) => (b._tsMs || 0) - (a._tsMs || 0));
-      renderMessages();
-      renderOverviewKPIs();
-    }));
+    if (incoming.length) triggerIncomingMessageAlert(incoming[0]);
+  };
+
+  const msgQ = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(200));
+  state.unsubs.push(onSnapshot(msgQ, handleMessagesSnap, () => {
+    state.unsubs.push(onSnapshot(collection(db, "messages"), handleMessagesSnap));
   }));
 
   // 3. Analytics v2 Summary
@@ -571,30 +561,23 @@ function attachListeners() {
     renderCharts();
   }, () => {}));
 
-  // 4. Analytics v2 Live Visitors (Ordered by most recent activity)
-  const visQ = query(collection(db, "analytics_v2", "visitors", "list"), orderBy("lastActiveMs", "desc"), limit(250));
-  state.unsubs.push(onSnapshot(visQ, (snap) => {
+  // 4. Analytics v2 Visitors
+  const handleVisSnap = (snap) => {
     state.visitors = [];
     snap.forEach((d) => state.visitors.push({ id: d.id, ...d.data() }));
+    state.visitors.sort((a, b) => (b.lastActiveMs || 0) - (a.lastActiveMs || 0));
     renderOverviewKPIs();
-    renderVisitorsTable();
+    renderVisitors();
     renderStatesLeaderboard();
     renderVisitorMap();
     renderCharts();
-  }, () => {
-    state.unsubs.push(onSnapshot(collection(db, "analytics_v2", "visitors", "list"), (snap2) => {
-      state.visitors = [];
-      snap2.forEach((d) => state.visitors.push({ id: d.id, ...d.data() }));
-      state.visitors.sort((a, b) => (b.lastActiveMs || 0) - (a.lastActiveMs || 0));
-      renderOverviewKPIs();
-      renderVisitorsTable();
-      renderStatesLeaderboard();
-      renderVisitorMap();
-      renderCharts();
-    }));
+  };
+  const visQ = query(collection(db, "analytics_v2", "visitors", "list"), orderBy("lastActiveMs", "desc"), limit(250));
+  state.unsubs.push(onSnapshot(visQ, handleVisSnap, () => {
+    state.unsubs.push(onSnapshot(collection(db, "analytics_v2", "visitors", "list"), handleVisSnap));
   }));
 
-  // 5. Daily & Monthly & Pages
+  // 5. Daily, Monthly, Pages
   state.unsubs.push(onSnapshot(collection(db, "analytics_v2", "daily", "days"), (snap) => {
     state.daily = {};
     snap.forEach((d) => { state.daily[d.id] = d.data(); });
@@ -615,7 +598,15 @@ function attachListeners() {
   }, () => {}));
 }
 
-/* ---------- Unified Visitor Normalization Helpers ---------- */
+/* ---------- 8. Visitor Normalization, Bot Detection & Overview ---------- */
+function isBotVisitorRecord(v) {
+  const isp = String(v.isp || "");
+  const tz = String(v.timezone || "");
+  const scr = String(v.screen || "");
+  return (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(isp) && (tz === "UTC" || tz === "Etc/UTC"))
+    || (scr === "800x600" && (tz === "UTC" || !tz) && /Linux/i.test(String(v.os || "")));
+}
+
 function normVisitor(v) {
   const cutoff = Date.now() - 95 * 1000;
   const lastMs = v.lastActiveMs || (v.lastActive && v.lastActive.toMillis ? v.lastActive.toMillis() : 0);
@@ -630,12 +621,12 @@ function normVisitor(v) {
     : (v.pageTimes ? Object.keys(v.pageTimes).map((s) => "/" + s) : [v.currentPath || v.lastPath || "/home"]);
   const currentPage = v.currentPath || v.lastPath || pages[pages.length - 1] || "/home";
   const dwell = totalDwellFromVisitor(v);
-  return { ...v, lastMs, online, deviceType, stateName, visits, realName, realEmail, pages, currentPage, dwell };
+  const isBot = isBotVisitorRecord(v);
+  return { ...v, lastMs, online, deviceType, stateName, visits, realName, realEmail, pages, currentPage, dwell, isBot };
 }
 
-/* ---------- Overview KPIs, Charts, Map & India States ---------- */
 function renderOverviewKPIs() {
-  const norm = state.visitors.map(normVisitor);
+  const norm = state.visitors.map(normVisitor).filter((v) => !v.isBot);
   const online = norm.filter((v) => v.online).length;
   const now = new Date();
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -646,38 +637,41 @@ function renderOverviewKPIs() {
 
   const todayUnique = todayDoc.unique ?? todayDoc.uniqueVisits ?? 0;
   const monthUnique = monthDoc.unique ?? monthDoc.uniqueVisits ?? 0;
-  const totalUnique = state.summary.uniqueVisitors ?? state.summary.totalUnique ?? norm.length;
+  const totalUnique = norm.length || (state.summary.uniqueVisitors ?? state.summary.totalUnique ?? 0);
 
   $("#live-now-count").textContent = String(online);
   $("#kpi-live").textContent = String(online);
-  $("#kpi-today").textContent = String(todayDoc.visits || 0);
+  $("#kpi-today").textContent = String(todayDoc.visits || norm.filter((v) => v.lastDay === todayKey).length || 0);
   $("#kpi-today-sub").textContent = `${todayUnique} unique today`;
-  $("#kpi-month").textContent = String(monthDoc.visits || 0);
+  $("#kpi-month").textContent = String(monthDoc.visits || norm.length || 0);
   $("#kpi-month-sub").textContent = `${monthUnique} unique in ${monthKey}`;
   $("#kpi-total").textContent = String(state.summary.totalVisits || norm.reduce((s, v) => s + v.visits, 0) || 0);
   $("#kpi-unique-sub").textContent = `${totalUnique} unique devices`;
   $("#kpi-unread").textContent = String(unread);
   $("#kpi-msg-total").textContent = `${state.messages.length} total messages`;
 
-  $("#nav-visitors-count").textContent = String(norm.length);
-  const badge = $("#nav-unread-badge");
-  badge.textContent = String(unread);
-  badge.hidden = unread === 0;
+  $("#nav-visitors-count").textContent = String(state.visitors.length);
+  ["#nav-unread-badge", "#topbar-unread-count", "#mob-unread-badge"].forEach((sel) => {
+    const b = $(sel);
+    if (!b) return;
+    b.textContent = String(unread);
+    b.hidden = unread === 0;
+  });
 }
 
 function renderCharts() {
   if (typeof window.Chart === "undefined") return;
-  const [c1, c2] = getAccentHex();
-  const light = isLightStudio();
-  const gridCol = light ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.07)";
-  const tickCol = light ? "#4b5a6e" : "#94a3b8";
+  const dark = isDarkTheme();
+  const c1 = dark ? "#14b8a6" : "#0d9488";
+  const c2 = dark ? "#38bdf8" : "#2563eb";
+  const gridCol = dark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.07)";
+  const tickCol = dark ? "#98a6b9" : "#526074";
 
   const baseScales = {
     x: { grid: { display: false }, ticks: { color: tickCol, font: { size: 11 } } },
     y: { beginAtZero: true, grid: { color: gridCol }, ticks: { color: tickCol, precision: 0, font: { size: 11 } } }
   };
 
-  // Daily 14d
   const dLabels = [], dVisits = [], dUnique = [];
   for (let i = 13; i >= 0; i--) {
     const dt = new Date(Date.now() - i * 86400000);
@@ -692,14 +686,13 @@ function renderCharts() {
     data: {
       labels: dLabels,
       datasets: [
-        { label: "Visits", data: dVisits, borderColor: c1, backgroundColor: c1 + "26", fill: true, tension: 0.36, borderWidth: 2.2, pointRadius: 3 },
-        { label: "Unique", data: dUnique, borderColor: c2, backgroundColor: "transparent", borderDash: [5, 4], tension: 0.36, borderWidth: 2, pointRadius: 2.5 }
+        { label: "Visits", data: dVisits, borderColor: c1, backgroundColor: c1 + "22", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2.5 },
+        { label: "Unique", data: dUnique, borderColor: c2, backgroundColor: "transparent", borderDash: [5, 4], tension: 0.35, borderWidth: 1.8, pointRadius: 2 }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickCol, boxWidth: 11, font: { size: 11 } } } }, scales: baseScales }
   });
 
-  // Monthly 6m
   const mLabels = [], mVisits = [];
   const now = new Date();
   for (let i = 5; i >= 0; i--) {
@@ -710,11 +703,10 @@ function renderCharts() {
   }
   upsertChart("monthly", "#chart-monthly", {
     type: "bar",
-    data: { labels: mLabels, datasets: [{ label: "Visits", data: mVisits, backgroundColor: c1 + "cc", borderRadius: 8, maxBarThickness: 34 }] },
+    data: { labels: mLabels, datasets: [{ label: "Visits", data: mVisits, backgroundColor: c1 + "cc", borderRadius: 7, maxBarThickness: 32 }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales }
   });
 
-  // Top Pages
   const secOrder = [
     ["home", "/home"], ["about", "/about"], ["achievements", "/achievements"],
     ["timeline-section", "/experience"], ["projects", "/work"],
@@ -724,20 +716,18 @@ function renderCharts() {
     type: "bar",
     data: {
       labels: secOrder.map((s) => s[1]),
-      datasets: [{ label: "Views", data: secOrder.map((s) => Number(state.pages[s[0] + "_views"] || 0)), backgroundColor: c2 + "cc", borderRadius: 6, maxBarThickness: 26 }]
+      datasets: [{ label: "Views", data: secOrder.map((s) => Number(state.pages[s[0] + "_views"] || 0)), backgroundColor: c2 + "cc", borderRadius: 6, maxBarThickness: 24 }]
     },
     options: {
-      indexAxis: "y", responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: { x: { beginAtZero: true, grid: { color: gridCol }, ticks: { color: tickCol, precision: 0 } }, y: { grid: { display: false }, ticks: { color: tickCol, font: { size: 11 } } } }
     }
   });
 
-  // Devices
-  const norm = state.visitors.map(normVisitor);
-  const mob = (state.summary.mobileVisits ?? state.summary.mobile) || norm.filter((v) => v.deviceType === "Mobile").length;
-  const desk = (state.summary.desktopVisits ?? state.summary.desktop) || norm.filter((v) => v.deviceType === "Desktop").length;
-  const tab = (state.summary.tabletVisits ?? state.summary.tablet) || norm.filter((v) => v.deviceType === "Tablet").length;
+  const norm = state.visitors.map(normVisitor).filter((v) => !v.isBot);
+  const mob = norm.filter((v) => v.deviceType === "Mobile").length || (state.summary.mobileVisits ?? 0);
+  const desk = norm.filter((v) => v.deviceType === "Desktop").length || (state.summary.desktopVisits ?? 0);
+  const tab = norm.filter((v) => v.deviceType === "Tablet").length || (state.summary.tabletVisits ?? 0);
   upsertChart("devices", "#chart-devices", {
     type: "doughnut",
     data: { labels: ["Mobile", "Desktop", "Tablet"], datasets: [{ data: [mob, desk, tab], backgroundColor: [c1, c2, "#f59e0b"], borderWidth: 0 }] },
@@ -752,32 +742,26 @@ function upsertChart(key, selector, config) {
   state.charts[key] = new window.Chart(canvas, config);
 }
 
-function updateMapTiles() {
-  if (!state.map || typeof window.L === "undefined") return;
-  const url = isLightStudio()
-    ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-  if (state.mapTileLayer) state.map.removeLayer(state.mapTileLayer);
-  state.mapTileLayer = window.L.tileLayer(url, { attribution: "© OpenStreetMap © CARTO", maxZoom: 18 }).addTo(state.map);
-}
-
+/* ---------- OpenStreetMap (100% Free, Zero API Key, Zero Watermarks) ---------- */
 function renderVisitorMap() {
   const box = $("#visitor-map");
   if (!box || typeof window.L === "undefined") return;
   if (!state.map) {
-    state.map = window.L.map(box, { zoomControl: true, scrollWheelZoom: false }).setView([18.5, 78.9], 4);
-    updateMapTiles();
+    state.map = window.L.map(box, { zoomControl: true, scrollWheelZoom: false }).setView([13.08, 79.13], 5);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(state.map);
     state.mapLayer = window.L.layerGroup().addTo(state.map);
   }
   state.mapLayer.clearLayers();
-  const [c1] = getAccentHex();
-  state.visitors.map(normVisitor).forEach((v) => {
-    if (typeof v.lat !== "number" || typeof v.lon !== "number" || (!v.lat && !v.lon)) return;
+  const realVisitors = state.visitors.map(normVisitor).filter((v) => !v.isBot && typeof v.lat === "number" && typeof v.lon === "number" && (v.lat || v.lon));
+  realVisitors.forEach((v) => {
     const marker = window.L.circleMarker([v.lat, v.lon], {
-      radius: v.online ? 8 : 5.5,
-      color: v.online ? "#34d399" : c1,
-      fillColor: v.online ? "#10b981" : c1,
-      fillOpacity: 0.78,
+      radius: v.online ? 8 : 6,
+      color: "#0d9488",
+      fillColor: "#14b8a6",
+      fillOpacity: 0.8,
       weight: 2
     });
     const who = (v.realName || v.handle || "Visitor").replace(/</g, "&lt;");
@@ -785,13 +769,16 @@ function renderVisitorMap() {
     marker.bindPopup(`<strong>${who}</strong><br>${loc}<br><small>${(v.deviceModel || v.deviceType).replace(/</g, "&lt;")} · ${(v.ip || "").replace(/</g, "&lt;")}</small>`);
     marker.addTo(state.mapLayer);
   });
+  if (realVisitors.length === 1) {
+    state.map.setView([realVisitors[0].lat, realVisitors[0].lon], 9);
+  }
 }
 
 function renderStatesLeaderboard() {
   const wrap = $("#states-leaderboard");
   if (!wrap) return;
   const counts = {};
-  state.visitors.map(normVisitor).forEach((v) => {
+  state.visitors.map(normVisitor).filter((v) => !v.isBot).forEach((v) => {
     const label = [v.city, v.stateName].filter((x) => x && x !== "Unknown").join(", ")
       || [v.stateName, v.country].filter((x) => x && x !== "Unknown").join(", ")
       || "Unknown";
@@ -800,7 +787,7 @@ function renderStatesLeaderboard() {
   const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
   wrap.textContent = "";
   if (!sorted.length) {
-    wrap.appendChild(el("div", { class: "empty-state", text: "Open your live portfolio in a tab — live city & state telemetry will appear here immediately." }));
+    wrap.appendChild(el("div", { class: "empty-state", text: "Open lokeshloki.in in another tab to see your real city & state appear here." }));
     return;
   }
   const max = sorted[0][1] || 1;
@@ -812,10 +799,12 @@ function renderStatesLeaderboard() {
   });
 }
 
-/* ---------- Live Visitors Table (Real-Time User, Pages, City/State, IP, Mobile) ---------- */
-function renderVisitorsTable() {
+/* ---------- 9. Visitors (Desktop Table + Mobile Stacked Cards + Bot Cleanup) ---------- */
+function renderVisitors() {
   const tbody = $("#visitors-tbody");
-  if (!tbody) return;
+  const mobileWrap = $("#visitors-mobile-list");
+  if (!tbody || !mobileWrap) return;
+
   const q = state.visitorSearch.trim().toLowerCase();
   const filtered = state.visitors.map(normVisitor).filter((v) => {
     if (state.visitorFilter === "online" && !v.online) return false;
@@ -833,25 +822,38 @@ function renderVisitorsTable() {
   });
 
   tbody.textContent = "";
+  mobileWrap.textContent = "";
+
   if (!filtered.length) {
-    tbody.appendChild(el("tr", null, [el("td", { colspan: "6", class: "empty-state", text: "No visitors recorded for this filter yet." })]));
+    tbody.appendChild(el("tr", null, [el("td", { colspan: "7", class: "empty-state", text: "No visitors yet." })]));
+    mobileWrap.appendChild(el("div", { class: "panel" }, [el("div", { class: "empty-state", text: "No visitors yet." })]));
     return;
   }
 
   filtered.forEach((v) => {
     const displayName = v.realName || v.handle || ("Visitor #" + String(v.id || "").slice(-4).toUpperCase());
-    const cityLine = [v.city, v.stateName].filter((x) => x && x !== "Unknown").join(", ") || "Resolving…";
+    const cityLine = [v.city, v.stateName].filter((x) => x && x !== "Unknown").join(", ") || "Unknown";
+    const statusPill = v.isBot
+      ? el("span", { class: "pill pill--gold", text: "Bot / Crawler" })
+      : el("span", { class: v.online ? "pill pill--live" : "pill", text: v.online ? "Online" : "Offline" });
+
+    const delVisitor = async () => {
+      await deleteDoc(doc(db, "analytics_v2", "visitors", "list", v.id));
+      toast("Visitor entry removed");
+    };
+
+    // Desktop Row
     tbody.appendChild(el("tr", null, [
       el("td", null, [
         el("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } }, [
-          el("span", { class: v.online ? "pill pill--live" : "pill", text: v.online ? "● Live" : "Offline" }),
+          statusPill.cloneNode(true),
           el("strong", { text: displayName })
         ]),
-        v.realEmail ? el("div", { style: { fontSize: "12px", color: "var(--accent-bright)", marginTop: "3px" }, text: v.realEmail }) : null,
-        el("div", { style: { fontSize: "11.5px", color: "var(--ink-faint)", marginTop: "2px" }, text: `${v.visits} visit${v.visits === 1 ? "" : "s"} · Ref: ${v.referrer || "Direct"}` })
+        v.realEmail ? el("div", { style: { fontSize: "12px", color: "var(--accent)", marginTop: "3px" }, text: v.realEmail }) : null,
+        el("div", { style: { fontSize: "11.5px", color: "var(--ink-faint)", marginTop: "2px" }, text: `${v.visits} visit${v.visits === 1 ? "" : "s"} · ${v.referrer || "Direct"}` })
       ]),
       el("td", null, [
-        el("span", { class: "pill pill--accent", text: v.currentPage }),
+        el("span", { class: "pill pill--live", text: v.currentPage }),
         el("div", { style: { fontSize: "11.5px", color: "var(--ink-muted)", marginTop: "4px" }, text: v.pages.slice(0, 5).join(" → ") })
       ]),
       el("td", null, [
@@ -860,48 +862,123 @@ function renderVisitorsTable() {
       ]),
       el("td", null, [
         el("code", { style: { fontFamily: "var(--mono)", fontSize: "12px" }, text: v.ip || "Unknown" }),
-        el("div", { style: { fontSize: "11.5px", color: "var(--ink-faint)", marginTop: "2px" }, text: v.isp || "Direct Network" })
+        el("div", { style: { fontSize: "11.5px", color: "var(--ink-faint)", marginTop: "2px" }, text: v.isp || "—" })
       ]),
       el("td", null, [
         el("strong", { text: v.deviceModel || v.deviceType }),
-        el("div", { style: { fontSize: "12px", color: "var(--ink-muted)" }, text: `${v.deviceType} · ${v.os || "—"} · ${v.browser || "—"}` }),
-        v.screen ? el("div", { style: { fontSize: "11px", color: "var(--ink-faint)" }, text: v.screen }) : null
+        el("div", { style: { fontSize: "12px", color: "var(--ink-muted)" }, text: `${v.deviceType} · ${v.os || "—"} · ${v.browser || "—"}` })
       ]),
       el("td", null, [
         el("strong", { text: fmtRel(v.lastMs) }),
-        el("div", { style: { fontSize: "11.5px", color: "var(--green)" }, text: "Dwell: " + fmtDur(v.dwell) }),
+        el("div", { style: { fontSize: "11.5px", color: "var(--accent)" }, text: "Dwell: " + fmtDur(v.dwell) }),
         el("div", { style: { fontSize: "11px", color: "var(--ink-faint)" }, text: fmtDate(v.lastMs) })
+      ]),
+      el("td", null, [
+        el("button", { class: "btn btn--sm btn--ghost", type: "button", text: "×", title: "Remove entry", onClick: delVisitor })
+      ])
+    ]));
+
+    // Mobile Stacked Card
+    mobileWrap.appendChild(el("article", { class: "visitor-mcard" }, [
+      el("div", { class: "visitor-mcard__top" }, [
+        el("div", { style: { display: "flex", alignItems: "center", gap: "7px", flexWrap: "wrap" } }, [
+          statusPill,
+          el("strong", { text: displayName })
+        ]),
+        el("button", { class: "btn btn--sm btn--ghost", type: "button", text: "Remove", onClick: delVisitor })
+      ]),
+      el("div", { class: "visitor-mcard__grid" }, [
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Page" }), el("strong", { text: v.currentPage })]),
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "City / State" }), el("strong", { text: `${cityLine}${v.country && v.country !== "Unknown" ? ", " + v.country : ""}` })]),
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "IP Address" }), el("strong", { text: v.ip || "Unknown" })]),
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Device" }), el("strong", { text: `${v.deviceModel || v.deviceType} · ${v.os || ""}` })]),
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Network ISP" }), el("strong", { text: v.isp || "—" })]),
+        el("div", { class: "visitor-mcard__cell" }, [el("span", { text: "Active / Dwell" }), el("strong", { text: `${fmtRel(v.lastMs)} · ${fmtDur(v.dwell)}` })])
       ])
     ]));
   });
 }
 
-/* ---------- Messages Inbox ---------- */
+/* ---------- 10. Full Power Inbox (Select All, Mark All Read, Delete Selected, Delete All) ---------- */
+function getFilteredMessages() {
+  const q = state.msgSearch.trim().toLowerCase();
+  return state.messages.filter((m) => {
+    if (state.msgFilter === "unread" && m.read === true) return false;
+    if (state.msgFilter === "read" && m.read !== true) return false;
+    if (q) {
+      const hay = [m.name, m.email, m.message].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function syncInboxBulkBar(visibleList) {
+  const selCount = state.selectedMsgIds.size;
+  $("#msg-selected-info").textContent = `${selCount} selected`;
+  const delSelBtn = $("#msg-delete-selected");
+  delSelBtn.disabled = selCount === 0;
+  delSelBtn.textContent = selCount ? `Delete Selected (${selCount})` : "Delete Selected";
+
+  const allChecked = visibleList.length > 0 && visibleList.every((m) => state.selectedMsgIds.has(m.id));
+  $("#msg-select-all").checked = allChecked;
+  $("#msg-delete-all").disabled = state.messages.length === 0;
+  $("#msg-mark-all-read").disabled = state.messages.filter((m) => m.read !== true).length === 0;
+}
+
 function renderMessages() {
   const wrap = $("#messages-list");
   if (!wrap) return;
-  const list = state.msgFilter === "unread" ? state.messages.filter((m) => m.read !== true) : state.messages;
+  const list = getFilteredMessages();
+  syncInboxBulkBar(list);
+
   wrap.textContent = "";
   if (!list.length) {
-    wrap.appendChild(el("div", { class: "panel" }, [el("div", { class: "empty-state", text: state.msgFilter === "unread" ? "All caught up!" : "No contact messages yet." })]));
+    wrap.appendChild(el("div", { class: "panel" }, [
+      el("div", { class: "empty-state", text: state.msgFilter === "unread" ? "No unread messages." : "No messages found." })
+    ]));
     return;
   }
+
   list.forEach((m) => {
     const unread = m.read !== true;
-    wrap.appendChild(el("article", { class: "msg-card" + (unread ? " is-unread" : "") }, [
+    const checked = state.selectedMsgIds.has(m.id);
+    const cb = el("input", { class: "msg-check", type: "checkbox", "aria-label": `Select message from ${m.name || "sender"}` });
+    cb.checked = checked;
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.selectedMsgIds.add(m.id);
+      else state.selectedMsgIds.delete(m.id);
+      renderMessages();
+    });
+
+    wrap.appendChild(el("article", { class: "msg-card" + (unread ? " is-unread" : "") + (checked ? " is-selected" : "") }, [
       el("div", { class: "msg-card__top" }, [
         el("div", { class: "msg-card__sender" }, [
+          cb,
           el("span", { class: "msg-avatar", text: (String(m.name || "?").trim().charAt(0) || "?").toUpperCase() }),
-          el("div", null, [
+          el("div", { style: { minWidth: 0 } }, [
             el("strong", { text: m.name || "Unknown" }),
-            el("div", { style: { fontSize: "12px", color: "var(--ink-muted)" }, text: `${m.email || "No email"} · ${fmtDate(m._tsMs)}` })
+            el("div", { style: { fontSize: "12px", color: "var(--ink-muted)", wordBreak: "break-word" }, text: `${m.email || "No email"} · ${fmtDate(m._tsMs)}` })
           ])
         ]),
         el("div", { class: "entity-row__actions" }, [
           el("span", { class: unread ? "pill pill--live" : "pill", text: unread ? "Unread" : "Read" }),
-          m.email ? el("a", { class: "btn btn--sm btn--primary", href: `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: Your message on lokeshloki.in")}` }, ["Reply"]) : null,
-          el("button", { class: "btn btn--sm", type: "button", text: unread ? "Mark Read" : "Mark Unread", onClick: async () => { await updateDoc(doc(db, "messages", m.id), { read: unread }); toast(unread ? "Marked as read" : "Marked unread"); } }),
-          el("button", { class: "btn btn--sm btn--danger", type: "button", text: "Delete", onClick: async () => { if (!confirm(`Delete message from ${m.name || "sender"}?`)) return; await deleteDoc(doc(db, "messages", m.id)); toast("Deleted"); } })
+          m.email ? el("button", {
+            class: "btn btn--sm", type: "button", text: "Copy Email",
+            onClick: async () => { try { await navigator.clipboard.writeText(m.email); toast("Copied " + m.email); } catch (e) {} }
+          }) : null,
+          m.email ? el("a", {
+            class: "btn btn--sm btn--primary",
+            href: `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: Your message on lokeshloki.in")}`
+          }, ["Reply"]) : null,
+          el("button", {
+            class: "btn btn--sm", type: "button", text: unread ? "Mark Read" : "Mark Unread",
+            onClick: async () => { await updateDoc(doc(db, "messages", m.id), { read: unread }); toast(unread ? "Marked as read" : "Marked unread"); }
+          }),
+          el("button", {
+            class: "btn btn--sm btn--danger", type: "button", text: "Delete",
+            onClick: async () => { if (!confirm(`Delete message from ${m.name || "sender"}?`)) return; await deleteDoc(doc(db, "messages", m.id)); toast("Message deleted"); }
+          })
         ])
       ]),
       el("p", { class: "msg-card__body", text: m.message || "" })
@@ -909,59 +986,43 @@ function renderMessages() {
   });
 }
 
-/* ---------- Dedicated Modals (Including Photo Roles Editor for "Full Stack Developer" below photo!) ---------- */
+/* ---------- 11. Modals (Photo Roles, Brand/Footer LOKESH M, Hero, About, Contact, CRUD) ---------- */
 function editPhotoRolesModal() {
   const h = state.site.hero;
   let draft = clone(h.roles || DEFAULT_SITE.hero.roles);
-
-  openModal("Edit Rotating Roles (Below Photo & Hero)", (body) => {
+  openModal("Edit Roles Below Photo & Hero", (body) => {
     const listWrap = el("div", { style: { display: "grid", gap: "10px" } });
-
     function drawRows() {
       listWrap.textContent = "";
       draft.forEach((r, idx) => {
-        const card = el("div", {
-          style: { padding: "12px", borderRadius: "12px", background: "var(--bg-input)", border: "1px solid var(--border)", display: "grid", gap: "8px" }
+        listWrap.appendChild(el("div", {
+          style: { padding: "12px", borderRadius: "12px", background: "var(--bg-subtle)", border: "1px solid var(--border)", display: "grid", gap: "8px" }
         }, [
           el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, [
-            el("strong", { style: { fontSize: "12px", color: "var(--accent-bright)" }, text: `Role #${idx + 1}` }),
-            draft.length > 1 ? el("button", {
-              class: "btn btn--sm btn--danger", type: "button", text: "Remove",
-              onClick: () => { draft.splice(idx, 1); drawRows(); }
-            }) : null
+            el("strong", { style: { fontSize: "12px", color: "var(--accent)" }, text: `Role #${idx + 1}` }),
+            draft.length > 1 ? el("button", { class: "btn btn--sm btn--danger", type: "button", text: "Remove", onClick: () => { draft.splice(idx, 1); drawRows(); } }) : null
           ]),
           el("div", { class: "f-group" }, [
-            el("label", { text: "Hero Top Rotating Label" }),
-            el("input", {
-              class: "f-input", value: r.label || "", placeholder: "e.g. Full Stack Developer",
-              onInput: (e) => { draft[idx].label = e.target.value; }
-            })
+            el("label", { text: "Hero Top Rotating Text" }),
+            el("input", { class: "f-input", value: r.label || "", onInput: (e) => { draft[idx].label = e.target.value; } })
           ]),
           el("div", { class: "form-grid-2" }, [
             el("div", { class: "f-group" }, [
               el("label", { text: "Below Photo — Word 1" }),
-              el("input", {
-                class: "f-input", value: r.main || "", placeholder: "e.g. FULL STACK",
-                onInput: (e) => { draft[idx].main = e.target.value; }
-              })
+              el("input", { class: "f-input", value: r.main || "", onInput: (e) => { draft[idx].main = e.target.value; } })
             ]),
             el("div", { class: "f-group" }, [
-              el("label", { text: "Below Photo — Green Accent Word 2" }),
-              el("input", {
-                class: "f-input", value: r.accent || "", placeholder: "e.g. DEVELOPER",
-                onInput: (e) => { draft[idx].accent = e.target.value; }
-              })
+              el("label", { text: "Below Photo — Word 2 (Emerald)" }),
+              el("input", { class: "f-input", value: r.accent || "", onInput: (e) => { draft[idx].accent = e.target.value; } })
             ])
           ])
-        ]);
-        listWrap.appendChild(card);
+        ]));
       });
     }
-
     drawRows();
     body.appendChild(listWrap);
     body.appendChild(el("button", {
-      class: "btn btn--sm", type: "button", text: "+ Add Another Role",
+      class: "btn btn--sm", type: "button", text: "+ Add Role",
       onClick: () => { draft.push({ label: "Full Stack Developer", main: "FULL STACK", accent: "DEVELOPER" }); drawRows(); }
     }));
   }, async () => {
@@ -970,30 +1031,33 @@ function editPhotoRolesModal() {
       main: (r.main || "DEVELOPER").trim().toUpperCase(),
       accent: (r.accent || "").trim().toUpperCase()
     }));
-    await saveSiteDoc("hero", { ...state.site.hero, roles: cleanRoles }, "Roles below photo updated live!");
+    await saveSiteDoc("hero", { ...state.site.hero, roles: cleanRoles }, "Photo roles updated live!");
   });
 }
 
 function editBrandModal() {
   const b = state.site.brand;
-  openModal("Edit Brand Name & Identity", (body) => {
+  openModal("Edit Brand & Footer Name", (body) => {
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldInput("firstName", "First Name (e.g. Lokesh)", b.firstName, { required: true }),
       fieldInput("lastName", "Initial / Last Name (e.g. M)", b.lastName)
     ]));
-    body.appendChild(fieldCheck("syncHeroName", "Also update Hero Display Name immediately", true));
+    body.appendChild(fieldCheck("syncHeroName", "Also update Hero Display Name", true));
     body.appendChild(fieldInput("tagline", "Navbar Tagline", b.tagline));
+    body.appendChild(fieldInput("footerWordmark", "Footer Large Wordmark (e.g. LOKESH M)", b.footerWordmark || `${b.firstName || "LOKESH"} ${b.lastName || "M"}`));
     body.appendChild(fieldTextarea("footerBio", "Footer Bio", b.footerBio, { rows: 2 }));
-    body.appendChild(fieldInput("copyright", "Footer Copyright", b.copyright));
+    body.appendChild(fieldInput("copyright", "Copyright Line", b.copyright));
   }, async (fd, form) => {
     const next = {
+      ...state.site.brand,
       firstName: fd.get("firstName").trim(),
       lastName: fd.get("lastName").trim(),
       tagline: fd.get("tagline").trim(),
+      footerWordmark: fd.get("footerWordmark").trim(),
       footerBio: fd.get("footerBio").trim(),
       copyright: fd.get("copyright").trim()
     };
-    await saveSiteDoc("brand", next, "Brand updated live!");
+    await saveSiteDoc("brand", next, "Brand & Footer updated live!");
     if (form.elements.syncHeroName && form.elements.syncHeroName.checked) {
       await saveSiteDoc("hero", { ...state.site.hero, firstName: next.firstName, lastName: next.lastName }, "Brand & Hero updated live!");
     }
@@ -1009,10 +1073,10 @@ function editHeroModal() {
       fieldInput("lastName", "Hero Accent Initial", h.lastName)
     ]));
     body.appendChild(fieldInput("roleTail", "Role Tagline Tail", h.roleTail));
-    body.appendChild(fieldTextarea("lede", "Hero Summary Paragraph", h.lede, { rows: 4 }));
-    body.appendChild(fieldTextarea("metrics", "4 Metrics Strip (1 per line: 65+ | Projects Built | Subtitle)", metricsText, { rows: 4 }));
+    body.appendChild(fieldTextarea("lede", "Hero Bio", h.lede, { rows: 4 }));
+    body.appendChild(fieldTextarea("metrics", "4 Metrics (1 per line: 65+ | Projects Built | Subtitle)", metricsText, { rows: 4 }));
     body.appendChild(fieldInput("resumeUrl", "Resume PDF URL", h.resumeUrl || "RESUME.pdf"));
-    body.appendChild(fieldCloudinaryImage("photoUrl", "Custom Hero Photo Override (blank keeps built-in cutout)", h.photoUrl || "", "portfolio/portraits"));
+    body.appendChild(fieldCloudinaryImage("photoUrl", "Custom Hero Portrait Override (blank keeps default)", h.photoUrl || "", "portfolio/portraits"));
   }, async (fd) => {
     const metrics = fd.get("metrics").split("\n").map((l) => l.trim()).filter(Boolean).map((line) => {
       const [numRaw, label, sub] = line.split("|").map((s) => s.trim());
@@ -1020,15 +1084,11 @@ function editHeroModal() {
       return { value: m ? parseInt(m[1], 10) : 0, suffix: m ? m[2] : "", label: label || "", sub: sub || "" };
     });
     await saveSiteDoc("hero", {
-      ...state.site.hero,
-      firstName: fd.get("firstName").trim(),
-      lastName: fd.get("lastName").trim(),
-      roleTail: fd.get("roleTail").trim(),
-      lede: fd.get("lede").trim(),
+      ...state.site.hero, firstName: fd.get("firstName").trim(), lastName: fd.get("lastName").trim(),
+      roleTail: fd.get("roleTail").trim(), lede: fd.get("lede").trim(),
       metrics: metrics.length ? metrics : h.metrics,
-      resumeUrl: fd.get("resumeUrl").trim() || "RESUME.pdf",
-      photoUrl: fd.get("photoUrl").trim()
-    }, "Hero & Metrics updated live!");
+      resumeUrl: fd.get("resumeUrl").trim() || "RESUME.pdf", photoUrl: fd.get("photoUrl").trim()
+    }, "Hero updated live!");
   });
 }
 
@@ -1037,21 +1097,17 @@ function editAboutModal() {
   openModal("Edit About Section", (body) => {
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldInput("titleMain", "Title Main", a.titleMain),
-      fieldInput("titleAccent", "Title Italic Accent", a.titleAccent)
+      fieldInput("titleAccent", "Title Accent", a.titleAccent)
     ]));
     body.appendChild(fieldTextarea("lede", "Sub-Headline", a.lede, { rows: 2 }));
-    body.appendChild(fieldTextarea("quote", "Featured Quote", a.quote, { rows: 2 }));
-    body.appendChild(fieldTextarea("paragraphs", "Bio Paragraphs (blank line between paragraphs)", (a.paragraphs || []).join("\n\n"), { rows: 6 }));
-    body.appendChild(fieldCloudinaryImage("photoUrl", "Custom About Portrait Override (blank keeps default cutout)", a.photoUrl || "", "portfolio/portraits"));
+    body.appendChild(fieldTextarea("quote", "Pull Quote", a.quote, { rows: 2 }));
+    body.appendChild(fieldTextarea("paragraphs", "Bio Paragraphs (blank line between)", (a.paragraphs || []).join("\n\n"), { rows: 6 }));
+    body.appendChild(fieldCloudinaryImage("photoUrl", "Custom About Photo Override (blank keeps default)", a.photoUrl || "", "portfolio/portraits"));
   }, async (fd) => {
-    const paragraphs = fd.get("paragraphs").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
     await saveSiteDoc("about", {
-      kicker: a.kicker || "About",
-      titleMain: fd.get("titleMain").trim(),
-      titleAccent: fd.get("titleAccent").trim(),
-      lede: fd.get("lede").trim(),
-      quote: fd.get("quote").trim(),
-      paragraphs,
+      kicker: a.kicker || "About", titleMain: fd.get("titleMain").trim(), titleAccent: fd.get("titleAccent").trim(),
+      lede: fd.get("lede").trim(), quote: fd.get("quote").trim(),
+      paragraphs: fd.get("paragraphs").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
       photoUrl: fd.get("photoUrl").trim()
     }, "About section updated live!");
   });
@@ -1064,9 +1120,9 @@ function editContactModal() {
       fieldInput("titleMain", "Contact Headline", c.titleMain),
       fieldInput("titleAccent", "Headline Accent", c.titleAccent)
     ]));
-    body.appendChild(fieldTextarea("lede", "Contact Intro Copy", c.lede, { rows: 3 }));
+    body.appendChild(fieldTextarea("lede", "Contact Intro", c.lede, { rows: 3 }));
     body.appendChild(el("div", { class: "form-grid-2" }, [
-      fieldInput("email", "Direct Email", c.email, { type: "email", required: true }),
+      fieldInput("email", "Email", c.email, { type: "email", required: true }),
       fieldInput("phoneDisplay", "Phone / WhatsApp", c.phoneDisplay, { required: true })
     ]));
     body.appendChild(el("div", { class: "form-grid-2" }, [
@@ -1076,27 +1132,19 @@ function editContactModal() {
     body.appendChild(fieldInput("github", "GitHub URL", c.github));
     body.appendChild(fieldInput("linkedin", "LinkedIn URL", c.linkedin));
     body.appendChild(fieldInput("instagram", "Instagram URL", c.instagram));
-    body.appendChild(fieldInput("formspreeUrl", "Formspree Endpoint", c.formspreeUrl || "https://formspree.io/f/xnjaveww"));
+    body.appendChild(fieldInput("formspreeUrl", "Formspree URL", c.formspreeUrl || "https://formspree.io/f/xnjaveww"));
   }, async (fd) => {
     const disp = fd.get("phoneDisplay").trim();
     await saveSiteDoc("contact", {
-      titleMain: fd.get("titleMain").trim(),
-      titleAccent: fd.get("titleAccent").trim(),
-      lede: fd.get("lede").trim(),
-      email: fd.get("email").trim(),
-      phoneDisplay: disp,
-      phoneRaw: disp.replace(/[^\d]/g, ""),
-      location: fd.get("location").trim(),
-      github: fd.get("github").trim(),
-      linkedin: fd.get("linkedin").trim(),
-      linkedinLabel: fd.get("linkedinLabel").trim(),
-      instagram: fd.get("instagram").trim(),
+      titleMain: fd.get("titleMain").trim(), titleAccent: fd.get("titleAccent").trim(), lede: fd.get("lede").trim(),
+      email: fd.get("email").trim(), phoneDisplay: disp, phoneRaw: disp.replace(/[^\d]/g, ""),
+      location: fd.get("location").trim(), github: fd.get("github").trim(), linkedin: fd.get("linkedin").trim(),
+      linkedinLabel: fd.get("linkedinLabel").trim(), instagram: fd.get("instagram").trim(),
       formspreeUrl: fd.get("formspreeUrl").trim()
     }, "Contact & socials updated live!");
   });
 }
 
-/* ---------- Array Reorder & Section CRUD ---------- */
 function moveItem(arr, from, to) {
   const next = clone(arr);
   if (to < 0 || to >= next.length || from === to) return next;
@@ -1115,12 +1163,12 @@ function renderExperience() {
     list.appendChild(el("article", { class: "entity-row" }, [
       el("div", { class: "entity-row__main" }, [
         el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
-          el("span", { class: item.kind === "education" ? "pill pill--accent" : "pill pill--live", text: item.kind === "education" ? "Education" : "Experience" }),
+          el("span", { class: item.kind === "education" ? "pill" : "pill pill--live", text: item.kind === "education" ? "Education" : "Experience" }),
           el("span", { class: "pill", text: item.period || item.year }),
           item.tag ? el("span", { class: "pill pill--gold", text: item.tag }) : null
         ]),
         el("h3", { text: item.role }),
-        el("div", { style: { fontSize: "13px", fontWeight: "600", color: "var(--accent-bright)" }, text: item.org }),
+        el("div", { style: { fontSize: "13px", fontWeight: "600", color: "var(--accent)" }, text: item.org }),
         el("p", { text: item.description })
       ]),
       el("div", { class: "entity-row__actions" }, [
@@ -1144,21 +1192,21 @@ function openExpModal(item = null, editIdx = -1) {
   openModal(isNew ? "Add Experience / Education" : "Edit Experience / Education", (body) => {
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldSelect("kind", "Category", d.kind, [["experience", "Experience / Internship"], ["education", "Education / Degree"]]),
-      fieldInput("year", "Sticky Display Year", d.year, { required: true })
+      fieldInput("year", "Year", d.year, { required: true })
     ]));
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldInput("period", "Date Period", d.period, { required: true }),
       fieldInput("tag", "Tag", d.tag)
     ]));
     body.appendChild(fieldInput("role", "Role / Degree Title", d.role, { required: true }));
-    body.appendChild(fieldInput("org", "Company / Institution", d.org, { required: true }));
+    body.appendChild(fieldInput("org", "Organization / College", d.org, { required: true }));
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldInput("shortTitle", "Short Index Title", d.shortTitle),
-      fieldInput("sub", "Telemeter Subtitle", d.sub)
+      fieldInput("sub", "Subtitle", d.sub)
     ]));
     body.appendChild(el("div", { class: "form-grid-2" }, [
       fieldSelect("icon", "Icon", d.icon || "briefcase", [["brain", "AI / Brain"], ["code", "Code"], ["briefcase", "Briefcase"], ["graduation-cap", "Graduation"], ["award", "Award"]]),
-      fieldSelect("tagTone", "Tag Tone", d.tagTone || "accent", [["accent", "Accent"], ["default", "Neutral"], ["gold", "Gold"]])
+      fieldSelect("tagTone", "Tag Style", d.tagTone || "accent", [["accent", "Accent"], ["default", "Neutral"], ["gold", "Gold"]])
     ]));
     body.appendChild(fieldCheck("isCurrent", "Current Active Role", d.isCurrent));
     body.appendChild(fieldTextarea("description", "Description", d.description, { rows: 3, required: true }));
@@ -1221,7 +1269,7 @@ async function saveProjList(items, msg = "Projects updated live!") {
 
 function openProjModal(item = null, editIdx = -1) {
   const isNew = !item;
-  const d = item || { title: "", category: "web", subtitle: "", tint: "#14b8a6", description: "", features: [], tags: [], imageUrl: "", liveUrl: "", githubUrl: "" };
+  const d = item || { title: "", category: "web", subtitle: "", tint: "#0d9488", description: "", features: [], tags: [], imageUrl: "", liveUrl: "", githubUrl: "" };
   openModal(isNew ? "Add Project" : `Edit — ${d.title}`, (body) => {
     body.appendChild(fieldInput("title", "Project Name", d.title, { required: true }));
     body.appendChild(el("div", { class: "form-grid-2" }, [
@@ -1241,7 +1289,7 @@ function openProjModal(item = null, editIdx = -1) {
     const entry = {
       id: d.id || ("proj-" + Date.now()), title: fd.get("title").trim(), category: cat,
       categoryLabel: cat === "ai" ? "AI & ML" : "Web App", subtitle: fd.get("subtitle").trim(),
-      tint: d.tint || "#14b8a6", description: fd.get("description").trim(),
+      tint: d.tint || "#0d9488", description: fd.get("description").trim(),
       features: fd.get("features").split("\n").map((s) => s.trim()).filter(Boolean),
       tags: fd.get("tags").split(",").map((s) => s.trim()).filter(Boolean),
       imageUrl: fd.get("imageUrl").trim(), liveUrl: fd.get("liveUrl").trim(), githubUrl: fd.get("githubUrl").trim()
@@ -1261,7 +1309,7 @@ function renderSkills() {
   items.forEach((s, idx) => {
     const ico = s.iconUrl && !s.iconUrl.startsWith("icon:") && s.iconUrl !== "figma:svg"
       ? el("img", { src: previewSrc(s.iconUrl), alt: "" })
-      : el("span", { style: { fontSize: "11.5px", fontWeight: "800", color: "var(--accent-bright)" }, text: (s.name || "?").slice(0, 2).toUpperCase() });
+      : el("span", { style: { fontSize: "11.5px", fontWeight: "800", color: "var(--accent)" }, text: (s.name || "?").slice(0, 2).toUpperCase() });
     grid.appendChild(el("article", { class: "skill-admin-card" }, [
       el("div", { class: "skill-admin-card__head" }, [
         el("span", { class: "skill-admin-card__ico" }, [ico]),
@@ -1337,7 +1385,7 @@ function renderCerts() {
       ]),
       el("div", { class: "entity-card__body" }, [
         el("div", { style: { display: "flex", gap: "5px", flexWrap: "wrap" } }, [
-          el("span", { class: c.kickerTone === "gold" ? "pill pill--gold" : "pill pill--accent", text: c.kicker || c.category }),
+          el("span", { class: c.kickerTone === "gold" ? "pill pill--gold" : "pill pill--live", text: c.kicker || c.category }),
           el("span", { class: "pill", text: c.date || "" })
         ]),
         el("h3", { text: c.title }),
@@ -1479,14 +1527,22 @@ function renderAllCmsViews() {
   renderAchievements();
 }
 
-/* ---------- Visual Live Website Editor postMessage Bridge ---------- */
+/* ---------- 12. Visual Live Website Editor Controls ---------- */
 function initVisualEditorControls() {
   const frame = $("#live-editor-frame");
+  const shell = $("#live-editor-shell");
+
   $("#quick-edit-roles-btn").addEventListener("click", editPhotoRolesModal);
   $("#quick-edit-brand-btn").addEventListener("click", editBrandModal);
   $("#quick-edit-hero-btn").addEventListener("click", editHeroModal);
   $("#quick-edit-about-btn").addEventListener("click", editAboutModal);
   $("#quick-edit-contact-btn").addEventListener("click", editContactModal);
+
+  $("#editor-fullscreen-btn").addEventListener("click", () => {
+    const on = shell.classList.toggle("is-fullscreen");
+    $("#editor-fullscreen-btn").textContent = on ? "Exit Full" : "Expand";
+  });
+
   $("#reload-editor-frame").addEventListener("click", () => {
     if (frame) frame.src = "/?admin_edit=1&t=" + Date.now();
   });
@@ -1519,7 +1575,6 @@ function initVisualEditorControls() {
     });
   });
 
-  // Handle direct click-to-edit events from the live embedded portfolio!
   window.addEventListener("message", async (e) => {
     if (e.origin !== location.origin || !e.data) return;
     const msg = e.data;
@@ -1528,7 +1583,7 @@ function initVisualEditorControls() {
       const currentDoc = clone(state.site[msg.doc] || DEFAULT_SITE[msg.doc] || {});
       currentDoc[msg.field] = msg.value;
       try {
-        await saveSiteDoc(msg.doc, currentDoc, "Saved live directly on website!");
+        await saveSiteDoc(msg.doc, currentDoc, "Saved live on website!");
       } catch (err) {
         toast("Save failed: " + err.message, true);
       }
@@ -1551,7 +1606,7 @@ function initVisualEditorControls() {
   });
 }
 
-/* ---------- Fresh Firebase Diagnostics, Legacy Wipe & Setup ---------- */
+/* ---------- 13. Fresh Firebase Maintenance, Bulk Inbox & Visitor Bot Removal ---------- */
 function logDb(line, clear = false) {
   const box = $("#db-log");
   if (!box) return;
@@ -1561,7 +1616,7 @@ function logDb(line, clear = false) {
 
 async function scanCollections() {
   if (!db) return;
-  logDb("Scanning Firestore collections…", true);
+  logDb("Scanning Firestore…", true);
   const checks = [
     ["LEGACY: cms", collection(db, "cms")],
     ["LEGACY: analytics", collection(db, "analytics")],
@@ -1575,56 +1630,41 @@ async function scanCollections() {
     ["ACTIVE: messages", collection(db, "messages")]
   ];
   for (const [label, ref] of checks) {
-    try {
-      const snap = await getDocs(ref);
-      logDb(`• ${label}: ${snap.size} doc(s)`);
-    } catch (e) {
-      logDb(`• ${label}: (skipped — ${e.code || e.message})`);
-    }
+    try { const snap = await getDocs(ref); logDb(`• ${label}: ${snap.size} doc(s)`); }
+    catch (e) { logDb(`• ${label}: skipped`); }
   }
 }
 
 async function wipeLegacyOnly() {
   const paths = [
     collection(db, "analytics", "visitors", "list"),
-    collection(db, "analytics"),
-    collection(db, "cms"),
-    collection(db, "reviews"),
-    collection(db, "skills"),
-    collection(db, "projects"),
-    collection(db, "certificates")
+    collection(db, "analytics"), collection(db, "cms"), collection(db, "reviews"),
+    collection(db, "skills"), collection(db, "projects"), collection(db, "certificates")
   ];
   let total = 0;
   for (const colRef of paths) {
     try {
       const snap = await getDocs(colRef);
-      for (const d of snap.docs) {
-        await deleteDoc(d.ref);
-        total++;
-      }
+      for (const d of snap.docs) { await deleteDoc(d.ref); total++; }
       if (snap.size) logDb(`✓ Deleted ${snap.size} old doc(s) from ${colRef.path}`);
-    } catch (e) {
-      logDb(`! Could not clear ${colRef.path}: ${e.code || e.message}`);
-    }
+    } catch (e) {}
   }
   return total;
 }
 
 async function seedFreshSiteV2() {
-  const keys = Object.keys(DEFAULT_SITE);
-  for (const key of keys) {
+  for (const key of Object.keys(DEFAULT_SITE)) {
     await setDoc(doc(db, "site_v2", key), { ...clone(DEFAULT_SITE[key]), updatedAt: serverTimestamp() });
-    logDb(`✓ Seeded fresh site_v2/${key}`);
+    logDb(`✓ Seeded site_v2/${key}`);
   }
 }
 
 async function wipeOldAndSetupFresh() {
-  if (!confirm("Delete ALL old legacy Firebase collections (cms, analytics, reviews, skills, projects, certificates) and set up a spotless fresh site_v2 database now?")) return;
-  logDb("=== Starting Complete Fresh Firebase Setup ===", true);
+  if (!confirm("Delete ALL old legacy Firebase collections and set up a spotless fresh site_v2 database?")) return;
+  logDb("=== Starting Fresh Firebase Setup ===", true);
   const removed = await wipeLegacyOnly();
-  logDb(`Removed ${removed} legacy document(s).`);
   await seedFreshSiteV2();
-  logDb("=== COMPLETE! Your Firebase database is now 100% clean & live. ===");
+  logDb(`=== Done! Cleaned ${removed} old doc(s) & seeded fresh site_v2. ===`);
   toast(`Cleaned ${removed} old docs & seeded fresh Firebase!`);
 }
 
@@ -1638,15 +1678,12 @@ async function resetAnalyticsV2() {
   ];
   let cnt = 0;
   for (const c of cols) {
-    try {
-      const snap = await getDocs(c);
-      for (const d of snap.docs) { await deleteDoc(d.ref); cnt++; }
-    } catch (e) {}
+    try { const snap = await getDocs(c); for (const d of snap.docs) { await deleteDoc(d.ref); cnt++; } } catch (e) {}
   }
   try { await deleteDoc(doc(db, "analytics_v2", "summary")); cnt++; } catch (e) {}
   try { await deleteDoc(doc(db, "analytics_v2", "pages")); cnt++; } catch (e) {}
-  logDb(`✓ Reset analytics_v2 (${cnt} doc(s) cleared).`);
-  toast("Analytics reset to zero!");
+  logDb(`✓ Reset analytics_v2 (${cnt} cleared).`);
+  toast("Visitors reset to zero!");
 }
 
 function initSettingsAndActions() {
@@ -1685,34 +1722,29 @@ function initSettingsAndActions() {
     toast("Seeded fresh site_v2!");
   }));
   $("#clear-legacy-btn").addEventListener("click", async () => {
-    if (!confirm("Delete old legacy collections (cms, analytics, reviews, skills, projects, certificates)?")) return;
+    if (!confirm("Delete old legacy collections?")) return;
     logDb("Deleting legacy collections…", true);
     const n = await wipeLegacyOnly();
     toast(`Deleted ${n} old document(s)`);
   });
   $("#reset-analytics-btn").addEventListener("click", resetAnalyticsV2);
-
   $("#copy-rules-btn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(FIRESTORE_RULES_SNIPPET); toast("Rules copied!"); }
     catch (e) { toast("Copy from code block below", true); }
   });
 
-  $("#add-exp-btn").addEventListener("click", () => openExpModal(null, -1));
-  $("#add-proj-btn").addEventListener("click", () => openProjModal(null, -1));
-  $("#add-skill-btn").addEventListener("click", () => openSkillModal(null, -1));
-  $("#add-cert-btn").addEventListener("click", () => openCertModal(null, -1));
-  $("#add-ach-btn").addEventListener("click", () => openAchModal(null, -1));
-
-  $("#visitor-search").addEventListener("input", (e) => { state.visitorSearch = e.target.value; renderVisitorsTable(); });
-  $$("#visitor-filter-tabs .seg-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      $$("#visitor-filter-tabs .seg-tab").forEach((t) => t.classList.remove("is-active"));
-      tab.classList.add("is-active");
-      state.visitorFilter = tab.dataset.vfilter;
-      renderVisitorsTable();
-    });
+  // Remove automated bot/crawler entries (e.g. San Jose AWS 800x600)
+  $("#clean-bots-btn").addEventListener("click", async () => {
+    const bots = state.visitors.map(normVisitor).filter((v) => v.isBot);
+    if (!bots.length) { toast("No bot entries detected!"); return; }
+    for (const b of bots) {
+      await deleteDoc(doc(db, "analytics_v2", "visitors", "list", b.id));
+    }
+    toast(`Removed ${bots.length} automated bot entr${bots.length === 1 ? "y" : "ies"}!`);
   });
 
+  // Bulk Inbox Controls: Select All, Mark All Read, Delete Selected, Delete All, Search
+  $("#msg-search").addEventListener("input", (e) => { state.msgSearch = e.target.value; renderMessages(); });
   $$("#msg-filter-tabs .seg-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       $$("#msg-filter-tabs .seg-tab").forEach((t) => t.classList.remove("is-active"));
@@ -1721,9 +1753,63 @@ function initSettingsAndActions() {
       renderMessages();
     });
   });
+
+  $("#msg-select-all").addEventListener("change", (e) => {
+    const visible = getFilteredMessages();
+    if (e.target.checked) visible.forEach((m) => state.selectedMsgIds.add(m.id));
+    else visible.forEach((m) => state.selectedMsgIds.delete(m.id));
+    renderMessages();
+  });
+
+  $("#msg-mark-all-read").addEventListener("click", async () => {
+    const unread = state.messages.filter((m) => m.read !== true);
+    if (!unread.length) return;
+    for (const m of unread) {
+      await updateDoc(doc(db, "messages", m.id), { read: true });
+    }
+    toast(`Marked ${unread.length} message${unread.length === 1 ? "" : "s"} as read`);
+  });
+
+  $("#msg-delete-selected").addEventListener("click", async () => {
+    const ids = Array.from(state.selectedMsgIds);
+    if (!ids.length) return;
+    if (!confirm(`Delete ${ids.length} selected message${ids.length === 1 ? "" : "s"} permanently?`)) return;
+    for (const id of ids) {
+      await deleteDoc(doc(db, "messages", id));
+      state.selectedMsgIds.delete(id);
+    }
+    toast(`Deleted ${ids.length} message${ids.length === 1 ? "" : "s"}`);
+  });
+
+  $("#msg-delete-all").addEventListener("click", async () => {
+    if (!state.messages.length) return;
+    if (!confirm(`Permanently delete ALL ${state.messages.length} messages in your Inbox?`)) return;
+    const all = state.messages.map((m) => m.id);
+    for (const id of all) {
+      await deleteDoc(doc(db, "messages", id));
+    }
+    state.selectedMsgIds.clear();
+    toast(`Deleted all ${all.length} messages`);
+  });
+
+  $("#add-exp-btn").addEventListener("click", () => openExpModal(null, -1));
+  $("#add-proj-btn").addEventListener("click", () => openProjModal(null, -1));
+  $("#add-skill-btn").addEventListener("click", () => openSkillModal(null, -1));
+  $("#add-cert-btn").addEventListener("click", () => openCertModal(null, -1));
+  $("#add-ach-btn").addEventListener("click", () => openAchModal(null, -1));
+
+  $("#visitor-search").addEventListener("input", (e) => { state.visitorSearch = e.target.value; renderVisitors(); });
+  $$("#visitor-filter-tabs .seg-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      $$("#visitor-filter-tabs .seg-tab").forEach((t) => t.classList.remove("is-active"));
+      tab.classList.add("is-active");
+      state.visitorFilter = tab.dataset.vfilter;
+      renderVisitors();
+    });
+  });
 }
 
-/* ---------- Strict Firebase Auth Gate ---------- */
+/* ---------- 14. Strict Firebase Auth Gate ---------- */
 function initAuth() {
   const loginForm = $("#login-form");
   const emailInp = $("#login-email");
@@ -1733,9 +1819,7 @@ function initAuth() {
   const btnText = $("#login-btn-text");
   const vault = $("#auth-vault");
 
-  $("#pw-toggle").addEventListener("click", () => {
-    passInp.type = passInp.type === "password" ? "text" : "password";
-  });
+  $("#pw-toggle").addEventListener("click", () => { passInp.type = passInp.type === "password" ? "text" : "password"; });
 
   function showAuthError(msg) {
     errBox.textContent = msg;
@@ -1761,11 +1845,7 @@ function initAuth() {
       passInp.value = "";
     } catch (err) {
       const code = err && err.code;
-      showAuthError(
-        code === "auth/invalid-credential" || code === "auth/wrong-password"
-          ? "Invalid email or password."
-          : (err && err.message) || "Sign in failed."
-      );
+      showAuthError(code === "auth/invalid-credential" || code === "auth/wrong-password" ? "Invalid email or password." : (err && err.message) || "Sign in failed.");
     } finally {
       submitBtn.disabled = false;
       btnText.textContent = "Sign In";
@@ -1801,7 +1881,7 @@ function initAuth() {
 }
 
 /* ---------- Boot ---------- */
-initStudioThemes();
+initThemeToggle();
 initAuthCanvas();
 initNav();
 initModalEvents();
@@ -1812,6 +1892,6 @@ initAuth();
 setInterval(() => {
   if (state.user) {
     renderOverviewKPIs();
-    if (state.currentView === "visitors") renderVisitorsTable();
+    if (state.currentView === "visitors") renderVisitors();
   }
 }, 15000);

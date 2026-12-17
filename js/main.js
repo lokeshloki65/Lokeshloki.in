@@ -2620,7 +2620,7 @@
   var cmsPromise = null;
   function loadCms() {
     if (!cmsPromise) {
-      cmsPromise = import('./cms.js').then(function (mod) {
+      cmsPromise = import('./cms.js?v=5').then(function (mod) {
         mod.initCMS();
         return mod;
       }).catch(function (err) {
@@ -2639,11 +2639,11 @@
       started = true;
       loadCms();
       if (isAdminEdit) {
-        import('./live-editor.js').then(function (m) { m.initLiveEditor(); })
+        import('./live-editor.js?v=5').then(function (m) { m.initLiveEditor(); })
           .catch(function (err) { console.debug('[portfolio] live-editor:', err && err.message); });
         return;
       }
-      import('./tracking.js').then(function (m) { m.startTracking(); })
+      import('./tracking.js?v=5').then(function (m) { m.startTracking(); })
         .catch(function (err) { console.debug('[portfolio] tracking unavailable:', err && err.message); });
     }
     if (isAdminEdit) {

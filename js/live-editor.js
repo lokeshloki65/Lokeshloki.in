@@ -1,30 +1,24 @@
-// Visual Click-to-Edit Live Website Bridge (loaded ONLY when ?admin_edit=1 inside /admin Visual Editor)
-// Lets Lokesh hover & click directly on ANY element on his live portfolio — including
-// "Lokesh M" beside the logo, the "UI/UX / AI & FULL-STACK / WEB / SOFTWARE" roles below his Hero photo,
-// Hero bio, metrics, About, Achievements, Experience, Work, Skills, Certifications, Contact & Footer —
-// and edit inline or open the instant floating studio editor, saving straight to Firestore site_v2 in real time!
+// Visual Click-to-Edit Live Website Bridge (loaded ONLY inside /admin Visual Live Editor iframe)
+// Hover & click ANY element on the live portfolio — Header "Lokesh M", Hero roles below photo
+// ("Full Stack Developer"), Hero Bio, Metrics, About, Footer giant "LOKESH M" wordmark, Copyright,
+// Achievements, Experience, Projects, Skills, Certifications & Contact — edit directly and Save Live!
 
 export function initLiveEditor() {
-  if (!location.search.includes("admin_edit=1")) return;
+  if (!(location.search || "").includes("admin_edit=1")) return;
   if (window.__liveEditorReady) return;
   window.__liveEditorReady = true;
 
   const style = document.createElement("style");
   style.textContent = `
-    .le-target {
-      position: relative;
-      cursor: pointer !important;
-      transition: outline-color 160ms ease, box-shadow 160ms ease;
-    }
     .le-hover-box {
       position: fixed;
       z-index: 99990;
       pointer-events: none;
-      border: 2px solid #14b8a6;
+      border: 2px solid #0d9488;
       border-radius: 10px;
-      background: rgba(20, 184, 166, 0.08);
-      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.16);
-      transition: transform 120ms cubic-bezier(0.22,1,0.36,1), width 120ms ease, height 120ms ease, opacity 120ms ease;
+      background: rgba(13, 148, 136, 0.08);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+      transition: transform 110ms cubic-bezier(0.22,1,0.36,1), width 110ms ease, height 110ms ease, opacity 110ms ease;
       opacity: 0;
     }
     .le-hover-pill {
@@ -36,54 +30,62 @@ export function initLiveEditor() {
       background: #0d9488;
       color: #ffffff;
       font: 700 11px/1 Inter, system-ui, sans-serif;
-      letter-spacing: 0.02em;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     }
-    .le-inline-bar {
+    .le-inline-dock {
       position: fixed;
-      z-index: 99995;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 99999;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 12px;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
       background: #0b1220;
       color: #f8fafc;
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      font: 600 12px/1 Inter, system-ui, sans-serif;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      font: 600 12.5px/1 Inter, system-ui, sans-serif;
+      max-width: calc(100vw - 24px);
     }
-    .le-inline-bar button {
+    .le-inline-dock button {
       border: 0;
-      border-radius: 8px;
-      padding: 6px 11px;
+      border-radius: 999px;
+      padding: 8px 14px;
       font: 700 12px/1 Inter, system-ui, sans-serif;
       cursor: pointer;
+      transition: transform 150ms ease, opacity 150ms ease;
     }
-    .le-inline-bar .le-save {
-      background: linear-gradient(135deg, #0d9488, #14b8a6);
-      color: #fff;
-    }
-    .le-inline-bar .le-cancel {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-    }
+    .le-inline-dock button:active { transform: scale(0.96); }
+    .le-inline-dock .le-save { background: #0d9488; color: #fff; }
+    .le-inline-dock .le-cancel { background: rgba(255, 255, 255, 0.12); color: #e2e8f0; }
     [data-le-editing="true"] {
-      outline: 2px solid #34d399 !important;
-      outline-offset: 4px;
+      outline: 2px solid #0d9488 !important;
+      outline-offset: 6px;
       border-radius: 8px;
-      background: rgba(20, 184, 166, 0.12) !important;
+      background: rgba(13, 148, 136, 0.1) !important;
       cursor: text !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      caret-color: #0d9488;
     }
-    .portrait-roles {
+    .site-footer__wordmark[data-le-editing="true"],
+    .about__wordmark[data-le-editing="true"] {
+      color: var(--ink, #0d9488) !important;
+      -webkit-text-fill-color: currentColor !important;
+    }
+    .portrait-roles,
+    .site-footer__wordmark,
+    .about__wordmark {
       pointer-events: auto !important;
       cursor: pointer !important;
     }
   `;
   document.head.appendChild(style);
 
-  // Floating hover box
   const hoverBox = document.createElement("div");
   hoverBox.className = "le-hover-box";
   const hoverPill = document.createElement("span");
@@ -91,24 +93,27 @@ export function initLiveEditor() {
   hoverBox.appendChild(hoverPill);
   document.body.appendChild(hoverBox);
 
-  // Ordered mapping from clicked DOM target -> Admin Studio action (or direct inline text patch)
   const TARGETS = [
-    { sel: ".site-header .brand, .site-footer .brand", label: "Edit Brand Name & Tagline", action: "brand", inline: false },
-    { sel: "[data-portrait-roles], [data-role-flip]", label: "Edit Photo Roles (UI/UX · Full-Stack · Web · Software)", action: "hero-roles", inline: false },
-    { sel: '[data-cms="home-title"]', label: "Edit Hero Name", action: "brand", inline: false },
-    { sel: ".hero__role-tail", label: "Edit Role Tagline (Inline)", action: "inline", doc: "hero", field: "roleTail", inline: true },
-    { sel: '[data-cms="home-desc"]', label: "Edit Hero Bio (Inline)", action: "inline", doc: "hero", field: "lede", inline: true },
-    { sel: "#tech-stats", label: "Edit 4 Hero Metrics", action: "hero", inline: false },
-    { sel: "#about-title, #about .section-lede, .about__quote, #about-text, .about__photo", label: "Edit About Section & Portrait", action: "about", inline: false },
-    { sel: ".award-stack__item", label: "Edit Achievement Milestone", action: "achievement-item", inline: false },
-    { sel: ".timeline__item", label: "Edit Experience / Education", action: "experience-item", inline: false },
-    { sel: ".work-slide", label: "Edit Project Card & Image", action: "project-item", inline: false },
-    { sel: "#skills-grid .skill", label: "Edit Technical Skill", action: "skill-item", inline: false },
-    { sel: "#featured-certs-grid .cert", label: "Edit Certification & Position", action: "cert-item", inline: false },
-    { sel: "#contact-title", label: "Edit Contact Headline", action: "contact", inline: false },
-    { sel: ".contact__lede", label: "Edit Contact Intro (Inline)", action: "inline", doc: "contact", field: "lede", inline: true },
-    { sel: ".contact__dock, .contact__hire-bar, .socials, .site-footer__links--contact", label: "Edit Email, Phone & Social Links", action: "contact", inline: false },
-    { sel: ".site-footer__brand > p", label: "Edit Footer Bio (Inline)", action: "inline", doc: "brand", field: "footerBio", inline: true }
+    { sel: ".site-footer__wordmark", label: "Click to edit Footer Wordmark (LOKESH M)", action: "inline", doc: "brand", field: "footerWordmark", inline: true },
+    { sel: ".about__wordmark", label: "Click to edit About Wordmark (LOKESH M)", action: "inline", doc: "brand", field: "aboutWordmark", inline: true },
+    { sel: ".site-footer__bottom p", label: "Click to edit Copyright", action: "inline", doc: "brand", field: "copyright", inline: true },
+    { sel: ".site-footer__brand > p", label: "Click to edit Footer Bio", action: "inline", doc: "brand", field: "footerBio", inline: true },
+    { sel: ".site-header .brand, .site-footer .brand", label: "Click to edit Brand Name & Tagline", action: "brand", inline: false },
+    { sel: "[data-portrait-roles], [data-role-flip]", label: "Click to edit Roles Below Photo (Full Stack Developer)", action: "hero-roles", inline: false },
+    { sel: '[data-cms="home-title"]', label: "Click to edit Hero Name", action: "brand", inline: false },
+    { sel: ".hero__role-tail", label: "Click to edit Role Tagline", action: "inline", doc: "hero", field: "roleTail", inline: true },
+    { sel: '[data-cms="home-desc"]', label: "Click to edit Hero Bio", action: "inline", doc: "hero", field: "lede", inline: true },
+    { sel: "#tech-stats", label: "Click to edit 4 Hero Metrics", action: "hero", inline: false },
+    { sel: ".about__quote", label: "Click to edit About Quote", action: "inline", doc: "about", field: "quote", inline: true },
+    { sel: "#about-title, #about .section-lede, #about-text, .about__photo", label: "Click to edit About Section & Photo", action: "about", inline: false },
+    { sel: ".award-stack__item", label: "Click to edit Achievement Card", action: "achievement-item", inline: false },
+    { sel: ".timeline__item", label: "Click to edit Experience / Education", action: "experience-item", inline: false },
+    { sel: ".work-slide", label: "Click to edit Project Card & Image", action: "project-item", inline: false },
+    { sel: "#skills-grid .skill", label: "Click to edit Skill", action: "skill-item", inline: false },
+    { sel: "#featured-certs-grid .cert", label: "Click to edit Certification & Order", action: "cert-item", inline: false },
+    { sel: "#contact-title", label: "Click to edit Contact Headline", action: "contact", inline: false },
+    { sel: ".contact__lede", label: "Click to edit Contact Intro", action: "inline", doc: "contact", field: "lede", inline: true },
+    { sel: ".contact__dock, .contact__hire-bar, .socials, .site-footer__links--contact", label: "Click to edit Email, Phone & Socials", action: "contact", inline: false }
   ];
 
   function resolveTarget(node) {
@@ -124,29 +129,35 @@ export function initLiveEditor() {
 
   function closeInline(restore = true) {
     if (!activeInline) return;
-    const { el, origText, bar } = activeInline;
+    const { el, origHtml, bar, onKey } = activeInline;
+    if (onKey) el.removeEventListener("keydown", onKey);
     el.removeAttribute("contenteditable");
     el.removeAttribute("data-le-editing");
-    if (restore) el.textContent = origText;
+    if (restore) el.innerHTML = origHtml;
     bar.remove();
     activeInline = null;
   }
 
   function startInline(el, cfg) {
     closeInline(true);
-    const origText = el.textContent.trim();
+    const origHtml = el.innerHTML;
+    const plain = el.textContent.replace(/\s+/g, " ").trim().replace(/^©\s*\d{4}\s*/, "");
     el.setAttribute("contenteditable", "true");
     el.setAttribute("data-le-editing", "true");
+    if (cfg.field === "footerWordmark" || cfg.field === "aboutWordmark" || cfg.field === "copyright") {
+      el.textContent = plain;
+    }
     el.focus();
 
+    // Place a clean bottom-center floating dock so it NEVER covers the text you are typing!
     const bar = document.createElement("div");
-    bar.className = "le-inline-bar";
+    bar.className = "le-inline-dock";
     const info = document.createElement("span");
-    info.textContent = "Editing live";
+    info.textContent = "Editing live — type directly on page";
     const saveBtn = document.createElement("button");
     saveBtn.type = "button";
     saveBtn.className = "le-save";
-    saveBtn.textContent = "✓ Save Live";
+    saveBtn.textContent = "Save Live";
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
     cancelBtn.className = "le-cancel";
@@ -154,16 +165,8 @@ export function initLiveEditor() {
     bar.append(info, saveBtn, cancelBtn);
     document.body.appendChild(bar);
 
-    const place = () => {
-      const r = el.getBoundingClientRect();
-      bar.style.left = Math.max(12, Math.min(window.innerWidth - 230, r.left)) + "px";
-      bar.style.top = Math.max(12, r.top - 44) + "px";
-    };
-    place();
-
-    saveBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const val = el.textContent.trim();
+    const commit = () => {
+      const val = el.textContent.replace(/\s+/g, " ").trim();
       window.parent.postMessage({
         type: "portfolio-live-inline-save",
         doc: cfg.doc,
@@ -171,13 +174,30 @@ export function initLiveEditor() {
         value: val
       }, location.origin);
       closeInline(false);
+    };
+
+    const singleLine = ["footerWordmark", "aboutWordmark", "copyright", "roleTail"].includes(cfg.field);
+    const onKey = (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeInline(true);
+      } else if (ev.key === "Enter" && singleLine) {
+        ev.preventDefault();
+        commit();
+      }
+    };
+    el.addEventListener("keydown", onKey);
+
+    saveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      commit();
     });
     cancelBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeInline(true);
     });
 
-    activeInline = { el, origText, bar, cfg };
+    activeInline = { el, origHtml, bar, cfg, onKey };
   }
 
   function indexInParent(el, selector) {
@@ -186,36 +206,24 @@ export function initLiveEditor() {
     return Array.from(parent.querySelectorAll(":scope > " + selector)).indexOf(el);
   }
 
-  // Hover highlighter
   document.addEventListener("pointermove", (e) => {
-    if (activeInline) {
-      hoverBox.style.opacity = "0";
-      return;
-    }
+    if (activeInline) { hoverBox.style.opacity = "0"; return; }
     const found = resolveTarget(e.target);
-    if (!found) {
-      hoverBox.style.opacity = "0";
-      return;
-    }
+    if (!found) { hoverBox.style.opacity = "0"; return; }
     const r = found.el.getBoundingClientRect();
     hoverBox.style.opacity = "1";
     hoverBox.style.transform = `translate3d(${Math.round(r.left - 4)}px, ${Math.round(r.top - 4)}px, 0)`;
     hoverBox.style.width = Math.round(r.width + 8) + "px";
     hoverBox.style.height = Math.round(r.height + 8) + "px";
-    hoverPill.textContent = "✎ " + found.cfg.label;
+    hoverPill.textContent = found.cfg.label;
     hoverPill.style.top = r.top < 36 ? (Math.round(r.height + 10) + "px") : "-28px";
   }, { passive: true });
 
-  document.addEventListener("scroll", () => {
-    hoverBox.style.opacity = "0";
-  }, { passive: true });
+  document.addEventListener("scroll", () => { hoverBox.style.opacity = "0"; }, { passive: true });
 
-  // Intercept clicks in Live Edit Mode so clicking ANY element edits it immediately instead of navigating away!
   document.addEventListener("click", (e) => {
-    if (e.target.closest && e.target.closest(".le-inline-bar")) return;
+    if (e.target.closest && e.target.closest(".le-inline-dock")) return;
     if (activeInline && activeInline.el.contains(e.target)) return;
-
-    // Allow theme toggle & nav section jumps in preview if user clicks top nav links
     if (e.target.closest && (e.target.closest(".theme-toggle") || e.target.closest(".nav__link"))) return;
 
     const found = resolveTarget(e.target);
@@ -244,14 +252,15 @@ export function initLiveEditor() {
     }, location.origin);
   }, true);
 
-  // Sync theme commands from parent /admin studio
   window.addEventListener("message", (e) => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.type === "portfolio-set-theme" && (e.data.theme === "light" || e.data.theme === "dark")) {
       document.documentElement.setAttribute("data-theme", e.data.theme);
     }
     if (e.data.type === "portfolio-scroll-section" && e.data.sectionId) {
-      const target = document.getElementById(e.data.sectionId);
+      const target = e.data.sectionId === "footer"
+        ? document.querySelector(".site-footer")
+        : document.getElementById(e.data.sectionId);
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
