@@ -88,6 +88,7 @@
     var portrait = $('[data-tilt]', hero);
     var frame = portrait && $('.portrait__frame', portrait);
     var halo = $('.portrait-cutout__halo', hero);
+    var roleStage = $('[data-portrait-roles]', hero);
     var inView = true;
     var queued = false;
     var px = 0, py = 0;
@@ -117,6 +118,10 @@
         if (halo) {
           halo.style.transform = 'translate3d(' + (-nx * 10).toFixed(1) + 'px,' + (-ny * 7).toFixed(1) + 'px,0) scale(1.03)';
         }
+        if (roleStage) {
+          roleStage.style.setProperty('--prx', (nx * 7.5).toFixed(1) + 'px');
+          roleStage.style.setProperty('--pry', (ny * 2.5).toFixed(1) + 'px');
+        }
       }
     }
 
@@ -137,6 +142,10 @@
       }
       if (halo) {
         halo.style.transform = '';
+      }
+      if (roleStage) {
+        roleStage.style.setProperty('--prx', '0px');
+        roleStage.style.setProperty('--pry', '0px');
       }
     });
   }
@@ -871,37 +880,115 @@
     }, { passive: true });
   }
 
-  /* ---------- 3. Vertical GPU Role Flipper ---------- */
+  /* ---------- 3. Vertical GPU Role Flipper + Desktop Emerald Mist-Rise Portrait Wordmark ---------- */
   function initRoleFlip() {
     var wrap = $('[data-role-flip]');
-    if (!wrap || reduceMotion.matches) return;
-    var items = $$('.role-flip__item', wrap);
-    if (items.length < 2) return;
+    var pWrap = $('[data-portrait-roles]');
+    var items = wrap ? $$('.role-flip__item', wrap) : [];
+    var pItems = pWrap ? $$('.portrait-roles__item', pWrap) : [];
+
+    // Split each desktop mist-rise wordmark into per-character wave spans (zero innerHTML)
+    if (pItems.length && !reduceMotion.matches) {
+      pItems.forEach(function (item) {
+        var ci = 0;
+        $$('.portrait-roles__main, .portrait-roles__accent', item).forEach(function (part) {
+          var text = (part.textContent || '').trim();
+          if (!text) return;
+          part.textContent = '';
+          for (var i = 0; i < text.length; i++) {
+            var ch = el('span', { class: 'portrait-roles__ch' }, [text.charAt(i)]);
+            ch.style.setProperty('--ci', String(ci++));
+            part.appendChild(ch);
+          }
+        });
+      });
+      pWrap.classList.add('is-split');
+    }
+
+    if (reduceMotion.matches || (items.length < 2 && pItems.length < 2)) return;
+
+    var count = Math.max(items.length, pItems.length);
     var idx = 0;
     var timer = null;
+    var mistTimer = null;
+
+    function triggerMistSurge() {
+      if (!pWrap) return;
+      pWrap.classList.remove('is-rising');
+      void pWrap.offsetWidth;
+      pWrap.classList.add('is-rising');
+      clearTimeout(mistTimer);
+      mistTimer = setTimeout(function () {
+        pWrap.classList.remove('is-rising');
+      }, 940);
+    }
+
+    // Play a graceful initial emerald mist-rise reveal on Slide 0 right after first paint
+    if (pItems.length) {
+      pItems[0].setAttribute('data-state', 'hidden');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          pItems[0].setAttribute('data-state', 'active');
+          triggerMistSurge();
+        });
+      });
+    }
+
+    function showIndex(nextIdx) {
+      var prevIdx = idx;
+      idx = ((nextIdx % count) + count) % count;
+
+      if (items.length >= 2) {
+        var prev = items[prevIdx % items.length];
+        var next = items[idx % items.length];
+        prev.setAttribute('data-state', 'exit');
+        prev.setAttribute('aria-hidden', 'true');
+        next.setAttribute('data-state', 'active');
+        next.removeAttribute('aria-hidden');
+        setTimeout(function () {
+          if (prev.getAttribute('data-state') === 'exit') prev.setAttribute('data-state', 'hidden');
+        }, 560);
+      }
+
+      if (pItems.length >= 2) {
+        var pPrev = pItems[prevIdx % pItems.length];
+        var pNext = pItems[idx % pItems.length];
+        pPrev.setAttribute('data-state', 'exit');
+        pNext.setAttribute('data-state', 'hidden');
+        void pNext.offsetWidth;
+        triggerMistSurge();
+        requestAnimationFrame(function () {
+          pNext.setAttribute('data-state', 'active');
+        });
+        setTimeout(function () {
+          if (pPrev.getAttribute('data-state') === 'exit') pPrev.setAttribute('data-state', 'hidden');
+        }, 820);
+      }
+    }
 
     function cycle() {
-      var prev = items[idx];
-      idx = (idx + 1) % items.length;
-      var next = items[idx];
-      prev.setAttribute('data-state', 'exit');
-      prev.setAttribute('aria-hidden', 'true');
-      next.setAttribute('data-state', 'active');
-      next.removeAttribute('aria-hidden');
-      setTimeout(function () {
-        if (prev.getAttribute('data-state') === 'exit') prev.setAttribute('data-state', 'hidden');
-      }, 540);
+      showIndex(idx + 1);
     }
 
     function startFlip() {
       if (timer) return;
-      timer = setInterval(cycle, 3400);
+      timer = setInterval(cycle, 3600);
+    }
+
+    // Tactile desktop click on the mist-rise role display cycles smoothly on demand
+    if (pWrap && pItems.length >= 2) {
+      pWrap.addEventListener('click', function () {
+        clearInterval(timer);
+        timer = null;
+        cycle();
+        startFlip();
+      });
     }
 
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFlip, { once: true, passive: true });
     });
-    setTimeout(startFlip, 4200);
+    setTimeout(startFlip, 2600);
   }
 
   /* ---------- 4. Theme Toggle (dark default; View Transitions circular reveal) ---------- */
