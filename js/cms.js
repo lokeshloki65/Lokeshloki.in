@@ -426,7 +426,6 @@ function applyAchievements(d) {
     const articleChildren = [
       el("div", { class: "award__content" }, [
         el("div", { class: "award__deck-bar" }, [
-          el("span", { class: "award__deck-num", text: `${pad2(idx + 1)} / ${pad2(total)}` }),
           el("p", { class: "award__tag", text: item.tag || "" })
         ]),
         el("div", { class: "award__top" }, [
