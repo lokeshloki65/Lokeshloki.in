@@ -2163,6 +2163,8 @@ main {
   transform: rotateX(var(--arx, 0deg)) rotateY(var(--ary, 0deg)) translate3d(var(--afx, 0px), var(--afy, 0px), 0);
   transition: transform 280ms var(--ease-out);
   will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, rgb(0 0 0 / 0.58) 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, rgb(0 0 0 / 0.58) 93%, transparent 100%);
 }
 
 .about__cutout-wrap picture {
@@ -2184,7 +2186,7 @@ main {
   filter: drop-shadow(0 20px 30px rgb(6 28 36 / 0.16));
 }
 
-/* Monumental Fading Magazine Wordmark (LOKESH M) proportionally locked to portrait width */
+/* Monumental Two-Tone Fading Wordmark (LOKESH M) kissing the soft lower shirt fade */
 .about__wordmark {
   position: relative;
   z-index: 5;
@@ -2193,10 +2195,10 @@ main {
   justify-content: center;
   gap: 0.2em;
   inline-size: 94%;
-  margin-block-start: -0.95rem;
+  margin-block-start: -1.05rem;
   margin-inline: auto;
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 18.2cqi, 5.4rem);
+  font-size: clamp(2.85rem, 18.4cqi, 5.45rem);
   font-weight: 700;
   line-height: 0.86;
   letter-spacing: -0.048em;
@@ -2210,28 +2212,28 @@ main {
 }
 
 .about__wordmark-main {
-  background: linear-gradient(180deg, rgb(243 246 250 / 0.92) 0%, rgb(94 234 212 / 0.42) 52%, transparent 92%);
+  background: linear-gradient(180deg, rgb(243 246 250 / 0.92) 0%, rgb(94 234 212 / 0.46) 56%, transparent 98%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .about__wordmark-accent {
-  background: linear-gradient(180deg, #2dd4bf 0%, rgb(20 184 166 / 0.44) 52%, transparent 92%);
+  background: linear-gradient(180deg, #2dd4bf 0%, rgb(20 184 166 / 0.48) 56%, transparent 98%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 :root[data-theme="light"] .about__wordmark-main {
-  background: linear-gradient(180deg, rgb(6 28 36 / 0.86) 0%, rgb(13 122 114 / 0.34) 50%, transparent 92%);
+  background: linear-gradient(180deg, rgb(6 28 36 / 0.86) 0%, rgb(13 122 114 / 0.36) 56%, transparent 98%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 :root[data-theme="light"] .about__wordmark-accent {
-  background: linear-gradient(180deg, #0b8a72 0%, rgb(13 122 114 / 0.38) 50%, transparent 92%);
+  background: linear-gradient(180deg, #0b8a72 0%, rgb(13 122 114 / 0.4) 56%, transparent 98%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2367,8 +2369,8 @@ main {
   .about__wordmark {
     inline-size: 94%;
     max-inline-size: 30.5rem;
-    font-size: clamp(3.15rem, 18.2cqi, 5.45rem);
-    margin-block-start: -1.1rem;
+    font-size: clamp(3.15rem, 18.4cqi, 5.5rem);
+    margin-block-start: -1.2rem;
   }
 }
 
