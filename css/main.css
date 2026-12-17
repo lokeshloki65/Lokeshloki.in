@@ -1017,8 +1017,8 @@ html {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 2.6rem;
-  block-size: 2.6rem;
+  inline-size: 2.85rem;
+  block-size: 2.85rem;
   flex: none;
 }
 
@@ -1026,14 +1026,13 @@ html {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 2.48rem;
-  block-size: 2.48rem;
-  padding: 0.24rem;
+  inline-size: 2.85rem;
+  block-size: 2.85rem;
+  padding: 0;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  /* Always rich obsidian lens so the bright blue + silver LM monogram pops razor-sharp in Dark & Light modes */
-  background: radial-gradient(circle at 30% 24%, #18273f 0%, #080d16 100%);
-  box-shadow: 0 8px 20px -8px rgb(13 122 114 / 0.45), inset 0 1px 1px rgb(255 255 255 / 0.2);
+  border: 2px solid #06090f;
+  background: #080d16;
+  box-shadow: 0 8px 20px -8px rgb(8 13 22 / 0.55);
   overflow: hidden;
   flex: none;
   transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out);
@@ -1041,7 +1040,7 @@ html {
 
 .brand:hover .brand__mark {
   transform: scale(1.06);
-  box-shadow: 0 10px 24px -8px rgb(20 184 166 / 0.7), inset 0 1px 1px rgb(255 255 255 / 0.26);
+  box-shadow: 0 10px 24px -8px rgb(13 148 136 / 0.55);
 }
 
 .brand__glint {
@@ -1066,7 +1065,8 @@ html {
 .brand__logo {
   inline-size: 100%;
   block-size: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .brand__meta {

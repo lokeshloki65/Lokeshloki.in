@@ -304,7 +304,7 @@ function fieldCloudinaryImage(name, label, currentUrl = "", folder = "portfolio"
   });
   const imgPrev = el("img", {
     class: "cloud-upload__preview",
-    src: previewSrc(currentUrl) || "/image/optimized/logo-128.png?v=4",
+    src: previewSrc(currentUrl) || "/image/optimized/logo-128.png?v=5",
     alt: "Preview"
   });
   const statusEl = el("span", { class: "f-hint", text: "Paste an image URL or upload directly to Cloudinary." });
@@ -898,7 +898,7 @@ function renderMirror() {
       el("button", { class: "btn btn--primary btn--sm", type: "button", text: "✎ Edit Brand Name & Tagline", onClick: editBrandModal })
     ]),
     el("div", { class: "mirror-brand-preview" }, [
-      el("img", { src: "/image/optimized/logo-128.png?v=4", alt: "LM Logo" }),
+      el("img", { src: "/image/optimized/logo-128.png?v=5", alt: "LM Logo" }),
       el("div", null, [
         el("strong", { text: `${brand.firstName || "Lokesh"} ${brand.lastName || "M"}` }),
         el("small", { text: brand.tagline || "" })
@@ -1243,7 +1243,7 @@ function renderProjects() {
   items.forEach((p, idx) => {
     grid.appendChild(el("article", { class: "entity-card" }, [
       el("div", { class: "entity-card__media" }, [
-        el("img", { src: previewSrc(p.imageUrl) || "/image/optimized/logo-128.png?v=4", alt: p.title }),
+        el("img", { src: previewSrc(p.imageUrl) || "/image/optimized/logo-128.png?v=5", alt: p.title }),
         el("span", { class: "entity-card__pos", text: `#${String(idx + 1).padStart(2, "0")} · ${p.categoryLabel || p.category}` })
       ]),
       el("div", { class: "entity-card__body" }, [
@@ -1429,7 +1429,7 @@ function renderCerts() {
 
     grid.appendChild(el("article", { class: "entity-card" }, [
       el("div", { class: "entity-card__media" }, [
-        el("img", { src: previewSrc(c.thumbUrl || c.imageUrl) || "/image/optimized/logo-128.png?v=4", alt: c.title }),
+        el("img", { src: previewSrc(c.thumbUrl || c.imageUrl) || "/image/optimized/logo-128.png?v=5", alt: c.title }),
         el("span", { class: "entity-card__pos", text: slotLabel })
       ]),
       el("div", { class: "entity-card__body" }, [
