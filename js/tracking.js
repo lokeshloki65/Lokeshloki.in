@@ -1,24 +1,37 @@
 // Real-time Visitor Intelligence & Analytics → Firestore (analytics_v2)
-// Loaded lazily by js/main.js after first paint / interaction so it NEVER lags rendering.
-// Captures: Live online presence, Daily & Monthly visitor counts, Section views & dwell time,
-// Device type + detected Device Model/Name, OS, Browser, Screen, Referrer, IP + City + State + Country + Lat/Lon,
-// and links Contact Name/Email if the visitor submits a message.
+// Unified schema shared 1:1 with /admin Command Studio.
+// Captures: Real IP, City, Indian State, Country, ISP, Lat/Lon (Vercel Edge /api/geo + fallbacks),
+// Mobile/Desktop/Tablet + Exact Hardware Model, OS, Browser, Screen, Referrer,
+// Real-time Pages Visited (/home, /about, /work, ...), Section Dwell Seconds, Live Online Heartbeat,
+// and automatic Contact Name/Email linking when a visitor submits the Contact form.
+
 import { db } from "./firebase-config.js";
 import {
-  doc, setDoc, updateDoc, serverTimestamp, increment
+  doc, setDoc, updateDoc, serverTimestamp, increment, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-const HEARTBEAT_MS = 15000;
+const HEARTBEAT_MS = 10000;
 let visitorRef = null;
 let disabled = false;
 let heartbeat = null;
 let started = false;
 
+const SECTION_PATH_MAP = {
+  home: "/home",
+  about: "/about",
+  achievements: "/achievements",
+  "timeline-section": "/experience",
+  projects: "/work",
+  skill: "/skills",
+  certifications: "/certifications",
+  contact: "/contact"
+};
+
 function store(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
     localStorage.setItem(key, value);
-  } catch (e) { /* storage blocked */ }
+  } catch (e) {}
   return null;
 }
 
@@ -67,7 +80,6 @@ async function detectSystem() {
   else if (/CrOS/i.test(ua)) os = "ChromeOS";
   else if (/Linux/i.test(ua)) os = "Linux";
 
-  // High-entropy UA Client Hints (Chrome/Edge/Android expose exact hardware model e.g. SM-S918B, Pixel 8, OnePlus)
   try {
     if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
       const hints = await navigator.userAgentData.getHighEntropyValues([
@@ -81,9 +93,8 @@ async function detectSystem() {
         else if (major >= 1) os = "Windows 10";
       }
     }
-  } catch (e) { }
+  } catch (e) {}
 
-  // Parse common mobile device models from UA string if Client Hints did not provide one
   if (!deviceModel) {
     if (/iPhone/i.test(ua)) deviceModel = "Apple iPhone";
     else if (/iPad/i.test(ua)) deviceModel = "Apple iPad";
@@ -91,9 +102,9 @@ async function detectSystem() {
     else if (/Android/i.test(ua)) {
       const m = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build\/|[;)])/i);
       if (m && m[1] && !/^K$/i.test(m[1].trim())) deviceModel = m[1].trim();
-      else deviceModel = "Android Device";
+      else deviceModel = "Android Mobile";
     } else if (/Windows/i.test(ua)) deviceModel = "Windows PC";
-    else if (/Linux/i.test(ua)) deviceModel = "Linux Workstation";
+    else if (/Linux/i.test(ua)) deviceModel = "Linux PC";
     else deviceModel = device;
   }
 
@@ -105,7 +116,6 @@ async function detectSystem() {
   else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = "Chrome";
   else if (/Safari\//i.test(ua)) browser = "Safari";
 
-  // Parse clean referrer source
   let referrer = "Direct";
   if (document.referrer) {
     try {
@@ -113,7 +123,7 @@ async function detectSystem() {
       if (u.hostname && u.hostname !== location.hostname) {
         referrer = u.hostname.replace(/^www\./, "");
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   const tz = (() => {
@@ -148,33 +158,56 @@ async function fetchJsonTimeout(url, ms) {
 
 async function resolveGeo() {
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) {
-    return { ip: "Local Preview", city: "Localhost", state: "Dev", country: "Local", isp: "Local Dev", lat: 12.9165, lon: 79.1325 };
+    return {
+      ip: "127.0.0.1 (Local)", city: "Vellore", state: "Tamil Nadu",
+      country: "India", countryCode: "IN", isp: "Local Dev", lat: 12.9165, lon: 79.1325
+    };
   }
   try {
-    const cached = sessionStorage.getItem("portfolio_geo_v2");
-    if (cached) return JSON.parse(cached);
-  } catch (e) { }
+    const cached = sessionStorage.getItem("portfolio_geo_v3");
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.ip && parsed.ip !== "Unknown") return parsed;
+    }
+  } catch (e) {}
 
   let geo = null;
 
-  // Provider 1: ipwho.is (high-accuracy City + Indian State/Region + ISP, generous free CORS API)
-  const p1 = await fetchJsonTimeout("https://ipwho.is/", 4200);
-  if (p1 && p1.success !== false && p1.ip) {
+  // 1. Same-origin Vercel Edge Geo (/api/geo) — NEVER blocked by ad-blockers, instant, zero rate limits!
+  const edge = await fetchJsonTimeout("/api/geo", 2600);
+  if (edge && edge.ip && edge.ip !== "Unknown") {
     geo = {
-      ip: p1.ip,
-      city: p1.city || "Unknown",
-      state: p1.region || "",
-      country: p1.country || "Unknown",
-      countryCode: p1.country_code || "",
-      isp: (p1.connection && p1.connection.isp) || "",
-      lat: Number(p1.latitude) || 0,
-      lon: Number(p1.longitude) || 0
+      ip: edge.ip,
+      city: edge.city || "Unknown",
+      state: edge.state || "",
+      country: edge.country || "Unknown",
+      countryCode: edge.countryCode || "",
+      isp: edge.isp || "",
+      lat: Number(edge.lat) || 0,
+      lon: Number(edge.lon) || 0
     };
   }
 
-  // Provider 2 fallback: get.geojs.io
-  if (!geo) {
-    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 4000);
+  // 2. Enrich ISP / fallback via ipwho.is
+  if (!geo || !geo.isp || geo.city === "Unknown") {
+    const p1 = await fetchJsonTimeout("https://ipwho.is/", 3500);
+    if (p1 && p1.success !== false && p1.ip) {
+      geo = {
+        ip: (geo && geo.ip !== "Unknown" ? geo.ip : p1.ip),
+        city: (geo && geo.city !== "Unknown" ? geo.city : (p1.city || "Unknown")),
+        state: (geo && geo.state ? geo.state : (p1.region || "")),
+        country: (geo && geo.country !== "Unknown" ? geo.country : (p1.country || "Unknown")),
+        countryCode: (geo && geo.countryCode ? geo.countryCode : (p1.country_code || "")),
+        isp: (p1.connection && p1.connection.isp) || (geo && geo.isp) || "",
+        lat: (geo && geo.lat ? geo.lat : (Number(p1.latitude) || 0)),
+        lon: (geo && geo.lon ? geo.lon : (Number(p1.longitude) || 0))
+      };
+    }
+  }
+
+  // 3. Fallback: get.geojs.io
+  if (!geo || geo.ip === "Unknown") {
+    const p2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 3500);
     if (p2 && p2.ip) {
       geo = {
         ip: p2.ip,
@@ -189,9 +222,9 @@ async function resolveGeo() {
     }
   }
 
-  // Provider 3 fallback: ipapi.co
-  if (!geo) {
-    const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 4000);
+  // 4. Fallback: ipapi.co
+  if (!geo || geo.ip === "Unknown") {
+    const p3 = await fetchJsonTimeout("https://ipapi.co/json/", 3500);
     if (p3 && p3.ip) {
       geo = {
         ip: p3.ip,
@@ -209,7 +242,7 @@ async function resolveGeo() {
   if (!geo) {
     geo = { ip: "Unknown", city: "Unknown", state: "", country: "Unknown", countryCode: "", isp: "", lat: 0, lon: 0 };
   }
-  try { sessionStorage.setItem("portfolio_geo_v2", JSON.stringify(geo)); } catch (e) { }
+  try { sessionStorage.setItem("portfolio_geo_v3", JSON.stringify(geo)); } catch (e) {}
   return geo;
 }
 
@@ -230,7 +263,6 @@ function trackSections() {
   let since = Date.now();
   const seen = { home: true };
 
-  // Record initial home view once
   const pagesRef = doc(db, "analytics_v2", "pages");
   safeWrite(() => setDoc(pagesRef, { home_views: increment(1) }, { merge: true }));
 
@@ -239,10 +271,14 @@ function trackSections() {
     since = Date.now();
     if (seconds < 1 || disabled || !visitorRef) return;
     const sec = current;
+    const path = SECTION_PATH_MAP[sec] || ("/" + sec);
     safeWrite(() => setDoc(visitorRef, {
       [`pageTimes.${sec}`]: increment(seconds),
-      lastSection: sec,
-      lastActive: serverTimestamp()
+      dwellSec: increment(seconds),
+      currentSection: sec,
+      currentPath: path,
+      lastActive: serverTimestamp(),
+      lastActiveMs: Date.now()
     }, { merge: true }));
     safeWrite(() => setDoc(pagesRef, {
       [`${sec}_sec`]: increment(seconds)
@@ -254,6 +290,14 @@ function trackSections() {
       if (entry.isIntersecting && entry.target.id && entry.target.id !== current) {
         flush();
         current = entry.target.id;
+        const path = SECTION_PATH_MAP[current] || ("/" + current);
+        safeWrite(() => setDoc(visitorRef, {
+          currentSection: current,
+          currentPath: path,
+          pagesVisited: arrayUnion(path),
+          lastActive: serverTimestamp(),
+          lastActiveMs: Date.now()
+        }, { merge: true }));
         if (!seen[current]) {
           seen[current] = true;
           safeWrite(() => setDoc(pagesRef, { [`${current}_views`]: increment(1) }, { merge: true }));
@@ -277,12 +321,17 @@ export async function linkVisitorIdentity(name, email) {
   await safeWrite(() => setDoc(visitorRef, {
     visitorName: cleanName,
     visitorEmail: cleanEmail,
-    lastActive: serverTimestamp()
+    lastActive: serverTimestamp(),
+    lastActiveMs: Date.now()
   }, { merge: true }));
 }
 
 export async function startTracking() {
+  // Never track Admin Visual Editor iframe preview sessions
   if (started || !db) return;
+  if (location.search.includes("admin_edit=1")) return;
+  try { if (window.self !== window.top) return; } catch (e) {}
+
   started = true;
 
   let visitorId = store("v2_vid");
@@ -301,6 +350,8 @@ export async function startTracking() {
   const locationLabel = [geo.city, geo.state, geo.country]
     .filter((v) => v && v !== "Unknown")
     .join(", ") || "Unknown";
+
+  const initialPath = location.pathname && location.pathname !== "/" ? location.pathname : "/home";
 
   const payload = {
     visitorId,
@@ -322,7 +373,9 @@ export async function startTracking() {
     language: sys.language,
     timezone: sys.timezone,
     referrer: sys.referrer,
-    lastPath: location.pathname || "/home",
+    currentSection: "home",
+    currentPath: initialPath,
+    pagesVisited: arrayUnion(initialPath),
     visitCount: increment(1),
     lastDay: day,
     lastMonth: month,
@@ -335,41 +388,41 @@ export async function startTracking() {
   await safeWrite(() => setDoc(visitorRef, payload, { merge: true }));
   if (disabled) return;
 
-  // Increment Summary + Daily + Monthly analytics counters cleanly
-  const devField = sys.device.toLowerCase(); // mobile | desktop | tablet
+  const devKey = sys.device.toLowerCase(); // mobile | desktop | tablet
+  const summaryDevKey = devKey + "Visits"; // mobileVisits | desktopVisits | tabletVisits
   const summaryRef = doc(db, "analytics_v2", "summary");
   const dayRef = doc(db, "analytics_v2", "daily", "days", day);
   const monthRef = doc(db, "analytics_v2", "monthly", "months", month);
 
   safeWrite(() => setDoc(summaryRef, {
     totalVisits: increment(1),
-    totalUnique: increment(isNewUnique ? 1 : 0),
-    [devField]: increment(1),
+    uniqueVisitors: increment(isNewUnique ? 1 : 0),
+    [summaryDevKey]: increment(1),
     updatedAt: serverTimestamp()
   }, { merge: true }));
 
   safeWrite(() => setDoc(dayRef, {
     date: day,
     visits: increment(1),
-    uniqueVisits: increment(isNewSessionToday ? 1 : 0),
-    [devField]: increment(1),
+    unique: increment(isNewSessionToday ? 1 : 0),
+    [devKey]: increment(1),
     updatedAt: serverTimestamp()
   }, { merge: true }));
 
   safeWrite(() => setDoc(monthRef, {
     month,
     visits: increment(1),
-    uniqueVisits: increment(isNewUnique ? 1 : 0),
+    unique: increment(isNewUnique ? 1 : 0),
     updatedAt: serverTimestamp()
   }, { merge: true }));
 
-  // Live online heartbeat
+  // Live 10s presence heartbeat
   heartbeat = setInterval(() => {
     if (document.visibilityState === "visible" && !disabled) {
       safeWrite(() => updateDoc(visitorRef, {
         lastActive: serverTimestamp(),
         lastActiveMs: Date.now(),
-        lastPath: location.pathname || "/home",
+        currentPath: location.pathname && location.pathname !== "/" ? location.pathname : "/home",
         online: true
       }));
     }

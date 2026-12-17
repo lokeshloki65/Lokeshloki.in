@@ -1764,6 +1764,7 @@
   /* ---------- 7. Clean Extensionless Section Routing (/home, /about, /work, etc.) ---------- */
   function initCleanRouting() {
     if (!$('#home') || !$('#contact')) return;
+    if ((location.search || '').indexOf('admin_edit=1') !== -1) return;
     var SECTION_TO_PATH = {
       home: '/home',
       about: '/about',
@@ -1846,6 +1847,7 @@
 
   /* ---------- 7b. Copy-Safe Source Code Deterrent (Text Copy Stays Allowed) ---------- */
   function initContentShield() {
+    if ((location.search || '').indexOf('admin_edit=1') !== -1) return;
     // Allow right-click inside form fields so visitors/recruiters can paste naturally
     doc.addEventListener('contextmenu', function (e) {
       var t = e.target;
@@ -2631,20 +2633,29 @@
 
   function initLazyFirebase() {
     var started = false;
+    var isAdminEdit = (location.search || '').indexOf('admin_edit=1') !== -1;
     function start() {
       if (started) return;
       started = true;
       loadCms();
+      if (isAdminEdit) {
+        import('./live-editor.js').then(function (m) { m.initLiveEditor(); })
+          .catch(function (err) { console.debug('[portfolio] live-editor:', err && err.message); });
+        return;
+      }
       import('./tracking.js').then(function (m) { m.startTracking(); })
         .catch(function (err) { console.debug('[portfolio] tracking unavailable:', err && err.message); });
+    }
+    if (isAdminEdit) {
+      start();
+      return;
     }
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, start, { once: true, passive: true });
     });
-    window.addEventListener('scroll', function () { onIdle(start, 900); }, { once: true, passive: true });
-    window.addEventListener('load', function () {
-      setTimeout(function () { onIdle(start, 1500); }, 1200);
-    });
+    window.addEventListener('scroll', function () { onIdle(start, 400); }, { once: true, passive: true });
+    // Start real-time CMS + visitor tracking immediately after first paint so EVERY visitor is tracked reliably!
+    setTimeout(function () { onIdle(start, 600); }, 350);
   }
 
   /* ---------- 14. Quick Topic Selector, Hire Me CTA & Rocket-Delivery Contact Form ---------- */
