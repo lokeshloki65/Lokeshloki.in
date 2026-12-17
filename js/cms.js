@@ -578,7 +578,11 @@ function applyProjects(d) {
   d.items.forEach((p, idx) => {
     const num = pad2(idx + 1);
     const cat = p.category === "ai" ? "ai" : "web";
-    const imgUrl = safeMediaUrl(p.imageUrl);
+    const rawImg = safeMediaUrl(p.imageUrl);
+    // Auto-upgrade legacy v2 local project paths to new photorealistic 3D studio renders (v3)
+    const imgUrl = rawImg && /^image\/optimized\/projects\/([a-z0-9-]+)-(?:480|800)\.(?:jpg|webp)(?:\?v=[12])?$/i.test(rawImg)
+      ? rawImg.replace(/-(?:480|800)\.(?:jpg|webp)(?:\?v=[12])?$/i, "-1280.webp?v=3")
+      : rawImg;
     const live = safeHref(p.liveUrl);
     const gh = safeHref(p.githubUrl);
     const features = Array.isArray(p.features) ? p.features.filter(Boolean) : [];

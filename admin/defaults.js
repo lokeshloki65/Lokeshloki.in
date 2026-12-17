@@ -224,7 +224,7 @@ export const DEFAULT_SITE = {
         description: "Smart AI agriculture system providing crop suggestions, plant disease detection, and real-time weather reports for farmers.",
         features: ["AI-driven crop suggestions", "Plant disease detection", "Real-time weather reports for farmers"],
         tags: ["Applied AI", "AgriTech", "Production Web"],
-        imageUrl: "image/optimized/projects/ai-agro-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/ai-agro-1280.webp?v=3",
         liveUrl: "https://ai-agro-assistant-1.onrender.com/",
         githubUrl: ""
       },
@@ -238,7 +238,7 @@ export const DEFAULT_SITE = {
         description: "Official academic portal managing student admissions, gallery, and digital notices for a smart campus experience.",
         features: ["Student admissions management", "Campus gallery", "Digital notice board"],
         tags: ["Web Portal", "EdTech"],
-        imageUrl: "image/optimized/projects/sv-academy-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/sv-academy-1280.webp?v=3",
         liveUrl: "https://quiz.lokeshloki.in/",
         githubUrl: ""
       },
@@ -252,7 +252,7 @@ export const DEFAULT_SITE = {
         description: "Digital health assistant to track prescriptions, configure pill reminders, and manage medical inventory efficiently.",
         features: ["Prescription tracking", "Configurable pill reminders", "Medical inventory management"],
         tags: ["HealthTech", "UI/UX"],
-        imageUrl: "image/optimized/projects/medicine-tracker-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/medicine-tracker-1280.webp?v=3",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/medicine-tracker-"
       },
@@ -266,7 +266,7 @@ export const DEFAULT_SITE = {
         description: "Full-featured real-time chat app built with Flask & Firebase supporting messaging, status stories, call history, file sharing, dark mode, and encryption indicators.",
         features: ["Real-time messaging", "Status stories & call history", "File sharing, dark mode & encryption indicators"],
         tags: ["Flask", "Firebase"],
-        imageUrl: "image/optimized/projects/whatsapp-clone-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/whatsapp-clone-1280.webp?v=3",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/whatsapp--Clone-chat-Application-"
       },
@@ -280,7 +280,7 @@ export const DEFAULT_SITE = {
         description: "Automated attendance system built with Python & OpenCV to detect and verify student faces accurately in real time.",
         features: ["Real-time face detection", "Student face verification", "Automated attendance marking"],
         tags: ["Python", "OpenCV"],
-        imageUrl: "image/optimized/projects/ai-face-attendance-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/ai-face-attendance-1280.webp?v=3",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/face-attendance-system"
       },
@@ -294,7 +294,7 @@ export const DEFAULT_SITE = {
         description: "E-learning platform with Firebase Authentication, structured course progress tracking, and a responsive interface.",
         features: ["Firebase Authentication", "Structured course progress tracking", "Responsive learning interface"],
         tags: ["Firebase Auth", "EdTech"],
-        imageUrl: "image/optimized/projects/learnpro-800.jpg?v=2",
+        imageUrl: "image/optimized/projects/learnpro-1280.webp?v=3",
         liveUrl: "",
         githubUrl: "https://github.com/lokeshloki65/e-learning-platform"
       }
