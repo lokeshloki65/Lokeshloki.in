@@ -1017,8 +1017,8 @@ html {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 2.85rem;
-  block-size: 2.85rem;
+  inline-size: 2.9rem;
+  block-size: 2.9rem;
   flex: none;
 }
 
@@ -1026,34 +1026,25 @@ html {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 2.85rem;
-  block-size: 2.85rem;
+  inline-size: 2.9rem;
+  block-size: 2.9rem;
   padding: 0;
-  border-radius: 50%;
-  border: 2px solid #06090f;
-  background: #080d16;
-  box-shadow: 0 8px 20px -8px rgb(8 13 22 / 0.55);
-  overflow: hidden;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
   flex: none;
-  transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-spring), filter var(--dur-base) var(--ease-out);
 }
 
 .brand:hover .brand__mark {
-  transform: scale(1.06);
-  box-shadow: 0 10px 24px -8px rgb(13 148 136 / 0.55);
+  transform: scale(1.07);
+  filter: drop-shadow(0 6px 14px rgb(13 148 136 / 0.28));
 }
 
 .brand__glint {
-  position: absolute;
-  inset: -20%;
-  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.34) 50%, transparent 65%);
-  transform: translateX(-125%);
-  transition: transform 680ms var(--ease-out);
-  pointer-events: none;
-}
-
-.brand:hover .brand__glint {
-  transform: translateX(125%);
+  display: none;
 }
 
 .brand__mark picture {
@@ -1065,8 +1056,19 @@ html {
 .brand__logo {
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
-  border-radius: 50%;
+  object-fit: contain;
+}
+
+.brand__logo--dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand__logo--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand__logo--dark {
+  display: block;
 }
 
 .brand__meta {

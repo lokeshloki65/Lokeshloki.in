@@ -49,20 +49,20 @@
     <meta name="twitter:image:alt" content="Lokesh M — AI and Web Developer from Vellore, Tamil Nadu">
 
     <!-- Icons & manifest (48/96/192px multiples for crisp browser tabs & Google Search favicon) -->
-    <link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
-    <link rel="icon" type="image/png" sizes="96x96" href="/image/favicon/favicon-96.png?v=5">
-    <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon/favicon-48.png?v=5">
-    <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png?v=5">
-    <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon/favicon-16.png?v=5">
-    <link rel="apple-touch-icon" sizes="180x180" href="/image/favicon/apple-touch-icon.png?v=5">
-    <link rel="manifest" href="/site.webmanifest?v=5">
+    <link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="96x96" href="/image/favicon/favicon-96.png?v=6">
+    <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon/favicon-48.png?v=6">
+    <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png?v=6">
+    <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon/favicon-16.png?v=6">
+    <link rel="apple-touch-icon" sizes="180x180" href="/image/favicon/apple-touch-icon.png?v=6">
+    <link rel="manifest" href="/site.webmanifest?v=6">
 
     <!-- Critical resources -->
     <link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" type="image/webp"
         imagesrcset="image/optimized/lokeshm2026-640.webp?v=2 640w, image/optimized/lokeshm2026-1080.webp?v=2 1080w"
         imagesizes="(min-width: 80em) 39rem, (min-width: 60em) 47vw, 96vw" fetchpriority="high">
-    <link rel="stylesheet" href="css/main.min.css?v=6.2.35">
+    <link rel="stylesheet" href="css/main.min.css?v=6.2.36">
     <script src="js/main.min.js?v=6.2.34" defer></script>
 
     <!-- Structured Data Graph (WebSite, ProfilePage, ImageObject, Person, Projects ItemList) -->
@@ -194,10 +194,15 @@
             <a href="#home" class="brand">
                 <span class="brand__medallion" aria-hidden="true">
                     <span class="brand__mark">
-                        <picture>
+                        <picture class="brand__logo--light">
                             <source type="image/webp"
-                                srcset="image/optimized/logo-64.webp?v=5 1x, image/optimized/logo-128.webp?v=5 2x">
-                            <img class="brand__logo" src="image/optimized/logo-128.png?v=5" alt="" width="46" height="46">
+                                srcset="image/optimized/logo-64.webp?v=6 1x, image/optimized/logo-128.webp?v=6 2x">
+                            <img class="brand__logo" src="image/optimized/logo-128.png?v=6" alt="" width="46" height="46">
+                        </picture>
+                        <picture class="brand__logo--dark">
+                            <source type="image/webp"
+                                srcset="image/optimized/logo-dark-64.webp?v=6 1x, image/optimized/logo-dark-128.webp?v=6 2x">
+                            <img class="brand__logo" src="image/optimized/logo-dark-128.png?v=6" alt="" width="46" height="46">
                         </picture>
                         <span class="brand__glint"></span>
                     </span>
@@ -2545,7 +2550,9 @@
                 <a href="#home" class="brand">
                     <span class="brand__medallion" aria-hidden="true">
                         <span class="brand__mark">
-                            <img class="brand__logo" src="image/optimized/logo-128.png?v=5" alt="" width="46" height="46"
+                            <img class="brand__logo brand__logo--light" src="image/optimized/logo-128.png?v=6" alt="" width="46" height="46"
+                                loading="lazy">
+                            <img class="brand__logo brand__logo--dark" src="image/optimized/logo-dark-128.png?v=6" alt="" width="46" height="46"
                                 loading="lazy">
                             <span class="brand__glint"></span>
                         </span>

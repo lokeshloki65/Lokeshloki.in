@@ -15,16 +15,16 @@
     })();
   </script>
 
-  <link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="96x96" href="/image/favicon/favicon-96.png?v=5">
-  <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon/favicon-48.png?v=5">
-  <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png?v=5">
-  <link rel="apple-touch-icon" sizes="180x180" href="/image/favicon/apple-touch-icon.png?v=5">
+  <link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/image/favicon/favicon-96.png?v=6">
+  <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon/favicon-48.png?v=6">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon/favicon-32.png?v=6">
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/favicon/apple-touch-icon.png?v=6">
   <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Leaflet Map & Chart.js (strictly whitelisted in vercel.json /admin CSP) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=2">
+  <link rel="stylesheet" href="/admin/admin.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 </head>
@@ -50,7 +50,8 @@
       <div class="auth-showcase">
         <div class="auth-brand-row">
           <span class="auth-medallion">
-            <img src="/image/optimized/logo-128.png?v=5" alt="Lokesh M" width="56" height="56">
+            <img class="logo-for-dark" src="/image/optimized/logo-dark-128.png?v=6" alt="Lokesh M" width="56" height="56">
+            <img class="logo-for-light" src="/image/optimized/logo-128.png?v=6" alt="Lokesh M" width="56" height="56">
           </span>
           <div>
             <span class="auth-brand-kicker"><span class="dot-live"></span> lokeshloki.in · Live Control</span>
@@ -150,7 +151,8 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Studio navigation">
       <div class="sidebar__head">
-        <img class="sidebar__logo" src="/image/optimized/logo-128.png?v=5" alt="Lokesh M" width="34" height="34">
+        <img class="sidebar__logo logo-for-dark" src="/image/optimized/logo-dark-128.png?v=6" alt="Lokesh M" width="36" height="36">
+        <img class="sidebar__logo logo-for-light" src="/image/optimized/logo-128.png?v=6" alt="Lokesh M" width="36" height="36">
         <div class="sidebar__brand">
           <strong id="sb-brand-name">Lokesh M</strong>
           <small>Command Studio v2</small>
