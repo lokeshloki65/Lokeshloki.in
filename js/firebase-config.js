@@ -1,8 +1,8 @@
-// Firebase initialisation shared by the public site (index, review) — loaded lazily.
-// NOTE: a Firebase web apiKey is not a secret; access is controlled by Firestore
-// security rules + API-key HTTP-referrer restrictions (see REPORT.md -> Security).
+// Firebase initialisation shared by the public site & /admin.
+// Uses experimentalAutoDetectLongPolling so real-time Firestore sync works reliably
+// across Indian mobile networks (Jio/Airtel/Vi), Cloudflare proxies, and corporate Wi-Fi.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { initializeFirestore, getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCOBCwwbE7xjtVDEJQxSkX7pLZdInN8ggs",
@@ -19,13 +19,15 @@ let db = null;
 try {
   setLogLevel("silent");
   app = initializeApp(firebaseConfig);
-  db = getFirestore(app);
+  try {
+    db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  } catch (e) {
+    db = getFirestore(app);
+  }
 } catch (error) {
   console.debug("[portfolio] Firebase init failed:", error && error.message);
 }
 
-// Only load Firebase Analytics (GA4) when a measurementId is configured, avoiding
-// wasted gtag/js?id=undefined requests and ad-blocker fetch errors.
 const analytics = firebaseConfig.measurementId
   ? import("https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js")
     .then(async (mod) => ((app && (await mod.isSupported())) ? mod.getAnalytics(app) : null))

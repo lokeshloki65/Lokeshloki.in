@@ -2,12 +2,12 @@
 // Bot-filtered, same-origin /api/geo + multi-provider ISP/city enrichment,
 // unified schema 1:1 with /admin Command Studio.
 
-import { db } from "./firebase-config.js";
+import { db } from "./firebase-config.js?v=8";
 import {
   doc, setDoc, updateDoc, serverTimestamp, increment, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-const HEARTBEAT_MS = 10000;
+const HEARTBEAT_MS = 12000;
 let visitorRef = null;
 let disabled = false;
 let heartbeat = null;
@@ -174,7 +174,7 @@ async function resolveEdgeGeoFast() {
       country: "India", countryCode: "IN", isp: "Local Dev", lat: 12.9165, lon: 79.1325
     };
   }
-  const edge = await fetchJsonTimeout("/api/geo", 1600);
+  const edge = await fetchJsonTimeout("/api/geo", 2800);
   if (edge && edge.ip && edge.ip !== "Unknown") {
     return {
       ip: edge.ip,
@@ -333,36 +333,27 @@ export async function startTracking() {
   }
   visitorRef = doc(db, "analytics_v2", "visitors", "list", visitorId);
 
-  // Fast first write using same-origin /api/geo (~40ms!) so mobile & multi-tab visits appear INSTANTLY in Admin!
-  const [geo, sys] = await Promise.all([resolveEdgeGeoFast(), detectSystem()]);
-
-  // Extra datacenter bot guard (e.g., AWS / Google Cloud headless scrapers reporting UTC + Linux desktop)
-  if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(geo.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
-    return;
-  }
-
+  // Fast first write using Cloudflare-aware /api/geo so phone & desktop visits appear INSTANTLY in Admin!
+  const sys = await detectSystem();
   const { day, month } = dateKeys();
   const isNewSessionToday = store("v2_last_day") !== day;
   if (isNewSessionToday) store("v2_last_day", day);
 
-  const locationLabel = [geo.city, geo.state, geo.country]
-    .filter((v) => v && v !== "Unknown")
-    .join(", ") || "Unknown";
-
   const initialPath = location.pathname && location.pathname !== "/" ? location.pathname : "/home";
 
-  const payload = {
+  // 1) Immediate presence write (<150ms) so even a quick 2-second phone visit appears LIVE right away!
+  const basePayload = {
     visitorId,
     handle: shortHandle(visitorId),
-    ip: geo.ip,
-    city: geo.city,
-    state: geo.state,
-    country: geo.country,
-    countryCode: geo.countryCode || "",
-    locationLabel,
-    isp: geo.isp,
-    lat: geo.lat,
-    lon: geo.lon,
+    ip: "Resolving…",
+    city: "Locating…",
+    state: "",
+    country: "",
+    countryCode: "",
+    locationLabel: "Locating…",
+    isp: "",
+    lat: 0,
+    lon: 0,
     device: sys.device,
     deviceModel: sys.deviceModel,
     os: sys.os,
@@ -381,31 +372,56 @@ export async function startTracking() {
     lastActiveMs: Date.now(),
     online: true
   };
-  if (isNewUnique) payload.firstVisit = serverTimestamp();
+  if (isNewUnique) basePayload.firstVisit = serverTimestamp();
 
-  await safeWrite(() => setDoc(visitorRef, payload, { merge: true }));
+  await safeWrite(() => setDoc(visitorRef, basePayload, { merge: true }));
   if (disabled) return;
 
-  // Enrich ISP & local Indian city/coordinates asynchronously in the background without blocking initial live detection!
-  enrichGeoFromProviders(geo).then((rich) => {
-    if (!rich || disabled) return;
-    if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(rich.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
-      return;
-    }
-    const richLabel = [rich.city, rich.state, rich.country].filter((v) => v && v !== "Unknown").join(", ") || locationLabel;
+  // 2) Immediately resolve real IP, exact Indian city/state, ISP & coordinates via Cloudflare-aware /api/geo
+  const geo = await resolveEdgeGeoFast();
+  if (geo && geo.ip && geo.ip !== "Unknown") {
+    const locationLabel = [geo.city, geo.state, geo.country]
+      .filter((v) => v && v !== "Unknown")
+      .join(", ") || "Unknown";
     safeWrite(() => setDoc(visitorRef, {
-      ip: rich.ip,
-      city: rich.city,
-      state: rich.state,
-      country: rich.country,
-      countryCode: rich.countryCode || geo.countryCode || "",
-      locationLabel: richLabel,
-      isp: rich.isp,
-      lat: rich.lat || geo.lat || 0,
-      lon: rich.lon || geo.lon || 0,
-      lastActiveMs: Date.now()
+      ip: geo.ip,
+      city: geo.city,
+      state: geo.state,
+      country: geo.country,
+      countryCode: geo.countryCode || "",
+      locationLabel,
+      isp: geo.isp || "",
+      lat: geo.lat || 0,
+      lon: geo.lon || 0,
+      lastActive: serverTimestamp(),
+      lastActiveMs: Date.now(),
+      online: true
     }, { merge: true }));
-  }).catch(() => {});
+  }
+
+  // 3) Fallback client-side enrichment only if server-side /api/geo missed city/ISP
+  if (!geo || !geo.city || geo.city === "Unknown" || !geo.isp) {
+    enrichGeoFromProviders(geo || {}).then((rich) => {
+      if (!rich || disabled) return;
+      if (/Amazon\.com|AWS|DigitalOcean|Hetzner|OVH/i.test(rich.isp || "") && (sys.timezone === "UTC" || sys.timezone === "Etc/UTC")) {
+        return;
+      }
+      const richLabel = [rich.city, rich.state, rich.country].filter((v) => v && v !== "Unknown").join(", ") || "Unknown";
+      safeWrite(() => setDoc(visitorRef, {
+        ip: rich.ip,
+        city: rich.city,
+        state: rich.state,
+        country: rich.country,
+        countryCode: rich.countryCode || (geo && geo.countryCode) || "",
+        locationLabel: richLabel,
+        isp: rich.isp || (geo && geo.isp) || "",
+        lat: rich.lat || (geo && geo.lat) || 0,
+        lon: rich.lon || (geo && geo.lon) || 0,
+        lastActiveMs: Date.now(),
+        online: true
+      }, { merge: true }));
+    }).catch(() => {});
+  }
 
   const devKey = sys.device.toLowerCase();
   const summaryDevKey = devKey + "Visits";
@@ -436,27 +452,29 @@ export async function startTracking() {
   }, { merge: true }));
 
   heartbeat = setInterval(() => {
-    if (document.visibilityState === "visible" && !disabled) {
-      safeWrite(() => updateDoc(visitorRef, {
+    if (!disabled) {
+      safeWrite(() => setDoc(visitorRef, {
         lastActive: serverTimestamp(),
         lastActiveMs: Date.now(),
         currentPath: location.pathname && location.pathname !== "/" ? location.pathname : "/home",
         online: true
-      }));
+      }, { merge: true }));
     }
   }, HEARTBEAT_MS);
 
   const setOffline = () => {
-    safeWrite(() => updateDoc(visitorRef, {
+    safeWrite(() => setDoc(visitorRef, {
       online: false,
       lastActive: serverTimestamp(),
       lastActiveMs: Date.now()
-    }));
+    }, { merge: true }));
   };
+  // Only mark offline when the tab/page is actually closed — NOT when simply switching to another browser tab!
   window.addEventListener("pagehide", setOffline);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") setOffline();
-    else safeWrite(() => updateDoc(visitorRef, { online: true, lastActive: serverTimestamp(), lastActiveMs: Date.now() }));
+    if (document.visibilityState === "visible") {
+      safeWrite(() => setDoc(visitorRef, { online: true, lastActive: serverTimestamp(), lastActiveMs: Date.now() }, { merge: true }));
+    }
   });
 
   if (window.__portfolio) {

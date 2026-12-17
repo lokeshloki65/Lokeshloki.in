@@ -2,9 +2,9 @@
 // Loaded asynchronously by js/main.js so initial FCP/LCP stays instant.
 // Static HTML is the zero-latency baseline; whenever a document exists in
 // Firestore `site_v2/*`, it patches the corresponding section live in real time.
-import { db } from "./firebase-config.js";
+import { db } from "./firebase-config.js?v=8";
 import {
-  collection, onSnapshot, addDoc, serverTimestamp
+  doc, collection, onSnapshot, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const P = window.__portfolio || {};
@@ -816,6 +816,11 @@ const APPLIERS = {
   certifications: applyCertifications
 };
 
+const PUBLIC_SITE_DOCS = [
+  "brand", "hero", "about", "contact",
+  "achievements", "experience", "projects", "skills", "certifications"
+];
+
 let started = false;
 export function initCMS() {
   if (started || !db) {
@@ -824,17 +829,17 @@ export function initCMS() {
   }
   started = true;
 
-  // Single lightweight real-time subscription to `site_v2` collection
-  onSnapshot(collection(db, "site_v2"), (snap) => {
-    snap.docChanges().forEach((change) => {
-      if (change.type === "removed") return;
-      const fn = APPLIERS[change.doc.id];
-      if (fn) {
-        try { fn(change.doc.data()); } catch (e) { console.debug("[portfolio] cms apply:", change.doc.id, e && e.message); }
-      }
+  // Subscribe to each public `site_v2/{docId}` directly (never querying private `settings`),
+  // so Firestore security rule `docId != "settings" || isAdmin()` ALWAYS allows public real-time reads!
+  PUBLIC_SITE_DOCS.forEach((docId) => {
+    const fn = APPLIERS[docId];
+    if (!fn) return;
+    onSnapshot(doc(db, "site_v2", docId), (snap) => {
+      if (!snap.exists()) return;
+      try { fn(snap.data()); } catch (e) { console.debug("[portfolio] cms apply:", docId, e && e.message); }
+    }, (err) => {
+      console.debug("[portfolio] site_v2/" + docId + ":", err && err.message);
     });
-  }, (err) => {
-    console.debug("[portfolio] site_v2:", err && err.message);
   });
 }
 

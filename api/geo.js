@@ -1,6 +1,7 @@
 // Vercel Serverless Function: /api/geo
-// Zero-dependency same-origin visitor IP + City + Indian State + Country + Lat/Lon resolver.
-// Never blocked by ad-blockers, zero external rate limits, <30ms latency.
+// Cloudflare-aware real visitor IP + City + Indian State + Country + ISP + Lat/Lon resolver.
+// Correctly extracts `cf-connecting-ip` when proxied through Cloudflare so visitors in
+// India (Vellore / Tiruchirappalli / Chennai etc.) never show Cloudflare's Amsterdam/Singapore IP!
 
 const IN_STATES = {
   AN: "Andaman & Nicobar Islands", AP: "Andhra Pradesh", AR: "Arunachal Pradesh",
@@ -27,23 +28,78 @@ function decodeHeader(val) {
   try { return decodeURIComponent(String(val)); } catch (e) { return String(val); }
 }
 
-module.exports = function handler(req, res) {
+async function fetchJsonTimeout(url, ms) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   const h = req.headers || {};
-  const rawFwd = String(h["x-forwarded-for"] || h["x-real-ip"] || "").split(",")[0].trim();
-  const ip = rawFwd || "Unknown";
-  const countryCode = String(h["x-vercel-ip-country"] || "").toUpperCase();
-  const regionCode = decodeHeader(h["x-vercel-ip-country-region"] || "").toUpperCase();
-  const city = decodeHeader(h["x-vercel-ip-city"] || "");
-  const lat = parseFloat(h["x-vercel-ip-latitude"] || "0") || 0;
-  const lon = parseFloat(h["x-vercel-ip-longitude"] || "0") || 0;
-  const timezone = decodeHeader(h["x-vercel-ip-timezone"] || "");
+  const cfIp = String(h["cf-connecting-ip"] || h["true-client-ip"] || "").split(",")[0].trim();
+  const fwdIp = String(h["x-forwarded-for"] || h["x-real-ip"] || "").split(",")[0].trim();
+  const ip = cfIp || fwdIp || "Unknown";
 
+  const cfCountry = String(h["cf-ipcountry"] || "").toUpperCase();
+  const cfCity = decodeHeader(h["cf-ipcity"] || "");
+  const cfRegion = decodeHeader(h["cf-region"] || "");
+  const cfLat = parseFloat(h["cf-iplatitude"] || "0") || 0;
+  const cfLon = parseFloat(h["cf-iplongitude"] || "0") || 0;
+
+  // When behind Cloudflare, Vercel's x-vercel-ip-* headers belong to Cloudflare's edge node, NOT the visitor!
+  const behindCloudflare = !!(cfIp || h["cf-ray"]);
+
+  let countryCode = cfCountry || (!behindCloudflare ? String(h["x-vercel-ip-country"] || "").toUpperCase() : "");
+  let regionRaw = cfRegion || (!behindCloudflare ? decodeHeader(h["x-vercel-ip-country-region"] || "") : "");
+  let city = cfCity || (!behindCloudflare ? decodeHeader(h["x-vercel-ip-city"] || "") : "");
+  let lat = cfLat || (!behindCloudflare ? (parseFloat(h["x-vercel-ip-latitude"] || "0") || 0) : 0);
+  let lon = cfLon || (!behindCloudflare ? (parseFloat(h["x-vercel-ip-longitude"] || "0") || 0) : 0);
+  let timezone = !behindCloudflare ? decodeHeader(h["x-vercel-ip-timezone"] || "") : "";
+  let isp = "";
+  let source = behindCloudflare ? "cloudflare-ip" : "vercel-edge";
+
+  // Server-side IP lookup on the REAL visitor IP (never blocked by browser ad-blockers!)
+  if (ip && ip !== "Unknown" && !/^(127\.|10\.|192\.168\.|::1)/.test(ip)) {
+    const p1 = await fetchJsonTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`, 2200);
+    if (p1 && p1.success !== false && p1.ip) {
+      city = p1.city || city;
+      regionRaw = p1.region || regionRaw;
+      countryCode = String(p1.country_code || countryCode || "").toUpperCase();
+      isp = (p1.connection && (p1.connection.isp || p1.connection.org)) || isp;
+      lat = Number(p1.latitude) || lat;
+      lon = Number(p1.longitude) || lon;
+      timezone = (p1.timezone && p1.timezone.id) || timezone;
+      source = "ipwhois-server";
+    } else if (!city) {
+      const p2 = await fetchJsonTimeout(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, 2200);
+      if (p2 && p2.ip) {
+        city = p2.city || city;
+        regionRaw = p2.region || regionRaw;
+        countryCode = String(p2.country_code || countryCode || "").toUpperCase();
+        isp = p2.organization_name || isp;
+        lat = Number(p2.latitude) || lat;
+        lon = Number(p2.longitude) || lon;
+        timezone = p2.timezone || timezone;
+        source = "geojs-server";
+      }
+    }
+  }
+
+  const regionUpper = regionRaw.toUpperCase();
   const state = countryCode === "IN"
-    ? (IN_STATES[regionCode] || regionCode)
-    : regionCode;
+    ? (IN_STATES[regionUpper] || regionRaw)
+    : regionRaw;
 
   let country = COUNTRIES[countryCode] || countryCode || "Unknown";
   if (countryCode && !COUNTRIES[countryCode] && typeof Intl !== "undefined" && Intl.DisplayNames) {
@@ -54,7 +110,7 @@ module.exports = function handler(req, res) {
   }
 
   return res.status(200).json({
-    ok: !!(ip && ip !== "Unknown" && (city || state || countryCode)),
+    ok: !!(ip && ip !== "Unknown"),
     ip,
     city: city || "Unknown",
     state: state || "",
@@ -63,7 +119,7 @@ module.exports = function handler(req, res) {
     lat,
     lon,
     timezone,
-    isp: "",
-    source: "vercel-edge"
+    isp,
+    source
   });
 };

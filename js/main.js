@@ -2858,7 +2858,7 @@
   var cmsPromise = null;
   function loadCms() {
     if (!cmsPromise) {
-      cmsPromise = import('/js/cms.js?v=7').then(function (mod) {
+      cmsPromise = import('/js/cms.js?v=8').then(function (mod) {
         mod.initCMS();
         return mod;
       }).catch(function (err) {
@@ -2881,18 +2881,11 @@
           .catch(function (err) { console.debug('[portfolio] live-editor:', err && err.message); });
         return;
       }
-      import('/js/tracking.js?v=7').then(function (m) { m.startTracking(); })
+      import('/js/tracking.js?v=8').then(function (m) { m.startTracking(); })
         .catch(function (err) { console.debug('[portfolio] tracking unavailable:', err && err.message); });
     }
-    if (isAdminEdit) {
-      start();
-      return;
-    }
-    ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
-      window.addEventListener(type, start, { once: true, passive: true });
-    });
-    // Start real-time CMS + visitor tracking immediately after first paint so EVERY phone/desktop visit & live edit syncs instantly!
-    setTimeout(start, 180);
+    // Start immediately (async non-blocking) so live CMS edits and phone/desktop visits sync instantaneously!
+    start();
   }
 
   /* ---------- 14. Quick Topic Selector, Hire Me CTA & Rocket-Delivery Contact Form ---------- */

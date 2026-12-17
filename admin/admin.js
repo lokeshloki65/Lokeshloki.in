@@ -4,7 +4,7 @@
 // Visual Click-to-Edit Live Website Editor (including Footer LOKESH M & Photo Roles),
 // Cloudinary Signed Upload & Fresh Firebase Setup.
 
-import { app, db } from "/js/firebase-config.js";
+import { app, db } from "/js/firebase-config.js?v=8";
 import {
   getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -561,20 +561,24 @@ function attachListeners() {
     renderCharts();
   }, () => {}));
 
-  // 4. Analytics v2 Visitors
+  // 4. Analytics v2 Visitors (direct collection listener so NO visitor row is ever excluded!)
   const handleVisSnap = (snap) => {
     state.visitors = [];
     snap.forEach((d) => state.visitors.push({ id: d.id, ...d.data() }));
-    state.visitors.sort((a, b) => (b.lastActiveMs || 0) - (a.lastActiveMs || 0));
+    state.visitors.sort((a, b) => {
+      const ta = a.lastActiveMs || (a.lastActive && a.lastActive.toMillis ? a.lastActive.toMillis() : 0);
+      const tb = b.lastActiveMs || (b.lastActive && b.lastActive.toMillis ? b.lastActive.toMillis() : 0);
+      return tb - ta;
+    });
+    if (state.visitors.length > 300) state.visitors = state.visitors.slice(0, 300);
     renderOverviewKPIs();
     renderVisitors();
     renderStatesLeaderboard();
     renderVisitorMap();
     renderCharts();
   };
-  const visQ = query(collection(db, "analytics_v2", "visitors", "list"), orderBy("lastActiveMs", "desc"), limit(250));
-  state.unsubs.push(onSnapshot(visQ, handleVisSnap, () => {
-    state.unsubs.push(onSnapshot(collection(db, "analytics_v2", "visitors", "list"), handleVisSnap));
+  state.unsubs.push(onSnapshot(collection(db, "analytics_v2", "visitors", "list"), handleVisSnap, (err) => {
+    toast("Visitors sync: " + err.message, true);
   }));
 
   // 5. Daily, Monthly, Pages
@@ -608,7 +612,7 @@ function isBotVisitorRecord(v) {
 }
 
 function normVisitor(v) {
-  const cutoff = Date.now() - 95 * 1000;
+  const cutoff = Date.now() - 125 * 1000;
   const lastMs = v.lastActiveMs || (v.lastActive && v.lastActive.toMillis ? v.lastActive.toMillis() : 0);
   const online = lastMs >= cutoff && v.online !== false;
   const deviceType = v.device || v.deviceType || "Desktop";
