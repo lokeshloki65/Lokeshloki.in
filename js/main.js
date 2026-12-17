@@ -392,10 +392,12 @@
   }
 
   /* ---------- 1c. Interactive Architectural Chronicle (Scroll Spine + Live Year Telemeter + Filter Tabs) ---------- */
+  var chronicleApi = null;
   function initTimelineProgress() {
     var sec = $('#timeline-section');
     var wrap = sec ? $('.timeline', sec) : $('.timeline');
     if (!wrap) return;
+    if (chronicleApi && chronicleApi.destroy) chronicleApi.destroy();
     var rail = $('.timeline__progress', wrap);
     var beacon = $('.timeline__beacon', wrap);
     var items = $$('.timeline__item', wrap);
@@ -414,6 +416,7 @@
 
     var activeIdx = 0;
     var swapTimer = null;
+    var scrollIo = null;
 
     function getVisibleItems() {
       return items.filter(function (it) { return !it.hidden; });
@@ -482,44 +485,52 @@
       moveIndexRail(idx);
     }
 
-    // Filter tabs (All / Experience / Education) with smooth card entrance
-    tabs.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var filter = btn.getAttribute('data-chronicle-filter') || 'all';
-        tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === btn)); });
-        placeTabInk();
+    function applyChronicleTab(btn) {
+      var filter = btn.getAttribute('data-chronicle-filter') || 'all';
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === btn)); });
+      placeTabInk();
 
-        var firstVisible = -1;
-        var visCount = 0;
-        items.forEach(function (it, i) {
-          var match = filter === 'all' || it.getAttribute('data-kind') === filter;
-          it.hidden = !match;
-          if (idxLis[i]) idxLis[i].hidden = !match;
-          if (match) {
-            if (firstVisible === -1) firstVisible = i;
-            visCount++;
-            if (!reduceMotion.matches) {
-              it.classList.remove('is-filter-enter');
-              void it.offsetWidth;
-              it.style.animationDelay = (visCount - 1) * 55 + 'ms';
-              it.classList.add('is-filter-enter');
-            }
+      var firstVisible = -1;
+      var visCount = 0;
+      items.forEach(function (it, i) {
+        var match = filter === 'all' || it.getAttribute('data-kind') === filter;
+        it.hidden = !match;
+        if (idxLis[i]) idxLis[i].hidden = !match;
+        if (match) {
+          if (firstVisible === -1) firstVisible = i;
+          visCount++;
+          if (!reduceMotion.matches) {
+            it.classList.remove('is-filter-enter');
+            void it.offsetWidth;
+            it.style.animationDelay = (visCount - 1) * 55 + 'ms';
+            it.classList.add('is-filter-enter');
           }
-        });
-
-        if (firstVisible !== -1) setActiveChapter(firstVisible, true);
-        requestAnimationFrame(updateScroll);
+        }
       });
 
-      btn.addEventListener('keydown', function (e) {
+      if (firstVisible !== -1) setActiveChapter(firstVisible, true);
+      requestAnimationFrame(updateScroll);
+    }
+
+    // Bind filter tabs once via delegation on tabsWrap
+    if (tabsWrap && !tabsWrap.dataset.chronicleBound) {
+      tabsWrap.dataset.chronicleBound = '1';
+      tabsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.chronicle-tab');
+        if (btn && chronicleApi && chronicleApi.onTab) chronicleApi.onTab(btn);
+      });
+      tabsWrap.addEventListener('keydown', function (e) {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var btn = e.target.closest && e.target.closest('.chronicle-tab');
+        if (!btn) return;
         e.preventDefault();
-        var cur = tabs.indexOf(btn);
-        var next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-        tabs[next].focus();
-        tabs[next].click();
+        var curTabs = $$('.chronicle-tab', tabsWrap);
+        var cur = curTabs.indexOf(btn);
+        var next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + curTabs.length) % curTabs.length;
+        curTabs[next].focus();
+        if (chronicleApi && chronicleApi.onTab) chronicleApi.onTab(curTabs[next]);
       });
-    });
+    }
 
     // Quick-jump stepper buttons (desktop sticky aside)
     idxBtns.forEach(function (btn) {
@@ -567,7 +578,6 @@
       if (rail) rail.style.setProperty('--tp', pStr);
       if (beacon) beacon.style.setProperty('--tp', pStr);
 
-      // Illuminate reached nodes & determine best centered chapter (locks last chapter stably through bottom scroll)
       var focalY = vh * 0.42;
       var bestIdx = -1;
       var bestDist = Infinity;
@@ -598,22 +608,36 @@
       if (beacon) beacon.style.setProperty('--tp', '1');
       items.forEach(function (it) { it.classList.add('is-reached'); });
     } else {
-      new IntersectionObserver(function (entries) {
+      scrollIo = new IntersectionObserver(function (entries) {
         inView = entries[0].isIntersecting;
         if (inView) onScroll();
-      }, { rootMargin: '25% 0px 25% 0px' }).observe(wrap);
+      }, { rootMargin: '25% 0px 25% 0px' });
+      scrollIo.observe(wrap);
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 
     var rTimer = null;
-    window.addEventListener('resize', function () {
+    function onResize() {
       clearTimeout(rTimer);
       rTimer = setTimeout(function () {
         placeTabInk();
         moveIndexRail(activeIdx);
         updateScroll();
       }, 100);
-    }, { passive: true });
+    }
+    window.addEventListener('resize', onResize, { passive: true });
+
+    chronicleApi = {
+      onTab: applyChronicleTab,
+      destroy: function () {
+        clearTimeout(swapTimer);
+        clearTimeout(rTimer);
+        if (scrollIo) scrollIo.disconnect();
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+      }
+    };
+    window.__portfolio.rebindChronicle = initTimelineProgress;
 
     if (doc.fonts && doc.fonts.ready) {
       doc.fonts.ready.then(function () {
@@ -634,7 +658,10 @@
      card overlaps it. Works scrolling both down and up, adapts to mobile/tablet/
      desktop sticky offsets, pauses offscreen, and disables cleanly below 560px
      viewport height or when prefers-reduced-motion is enabled. */
+  var stickyStackCleanups = [];
   function initStickyCardStack() {
+    stickyStackCleanups.forEach(function (fn) { fn(); });
+    stickyStackCleanups = [];
     var stacks = $$('[data-sticky-stack]');
     if (!stacks.length) return;
     var shortViewport = window.matchMedia('(max-height: 559.98px)');
@@ -646,6 +673,7 @@
       var stickyTops = items.map(function (_, idx) { return 96 + idx * 14; });
       var active = true;
       var queued = false;
+      var stackIo = null;
 
       function measure() {
         items.forEach(function (it, idx) {
@@ -719,10 +747,11 @@
       }
 
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
+        stackIo = new IntersectionObserver(function (entries) {
           active = entries[0].isIntersecting;
           if (active) schedule();
-        }, { rootMargin: '25% 0px 25% 0px' }).observe(stack);
+        }, { rootMargin: '25% 0px 25% 0px' });
+        stackIo.observe(stack);
       }
 
       measure();
@@ -732,7 +761,13 @@
       window.addEventListener('resize', onViewportChange, { passive: true });
       if (shortViewport.addEventListener) shortViewport.addEventListener('change', onViewportChange);
       if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onViewportChange);
+      stickyStackCleanups.push(function () {
+        if (stackIo) stackIo.disconnect();
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', onViewportChange);
+      });
     });
+    window.__portfolio.rebindStickyStack = initStickyCardStack;
   }
 
   /* ---------- 1d. Enlarged Work Showcase Modal (Click Any Card to Inspect + Launch Links) ---------- */
@@ -1346,7 +1381,9 @@
   }
 
   /* ---------- 3. Vertical GPU Role Flipper + Desktop Emerald Mist-Rise Portrait Wordmark ---------- */
+  var roleFlipCleanup = null;
   function initRoleFlip() {
+    if (roleFlipCleanup) { roleFlipCleanup(); roleFlipCleanup = null; }
     var wrap = $('[data-role-flip]');
     var pWrap = $('[data-portrait-roles]');
     var items = wrap ? $$('.role-flip__item', wrap) : [];
@@ -1447,7 +1484,6 @@
         }, 480);
       }
 
-      // Strictly sequential exit-then-enter so exiting glyphs fully vanish BEFORE the next word rises (zero overlap!)
       if (pItems.length >= 2) {
         var prevP = prevIdx % pItems.length;
         var nextP = idx % pItems.length;
@@ -1485,28 +1521,41 @@
       timer = setInterval(cycle, 3400);
     }
 
-    doc.addEventListener('visibilitychange', function () {
+    function onVis() {
       if (doc.hidden) {
         stopFlip();
       } else {
         snapClean(idx);
         startFlip();
       }
-    });
+    }
+    doc.addEventListener('visibilitychange', onVis);
 
-    // Tactile desktop click on the mist-rise role display cycles smoothly on demand
+    function onPortraitClick() {
+      stopFlip();
+      cycle();
+      startFlip();
+    }
     if (pWrap && pItems.length >= 2) {
-      pWrap.addEventListener('click', function () {
-        stopFlip();
-        cycle();
-        startFlip();
-      });
+      pWrap.addEventListener('click', onPortraitClick);
     }
 
+    var bootTimer = setTimeout(startFlip, 2600);
     ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, startFlip, { once: true, passive: true });
     });
-    setTimeout(startFlip, 2600);
+
+    roleFlipCleanup = function () {
+      stopFlip();
+      clearTimeout(bootTimer);
+      clearTimeout(mistTimer);
+      clearTimeout(topExitTimer);
+      clearTimeout(pEnterTimer);
+      clearTimeout(pExitTimer);
+      doc.removeEventListener('visibilitychange', onVis);
+      if (pWrap) pWrap.removeEventListener('click', onPortraitClick);
+    };
+    window.__portfolio.rebindRoleFlip = initRoleFlip;
   }
 
   /* ---------- 4. Theme Toggle (dark default; View Transitions circular reveal) ---------- */
@@ -1646,9 +1695,9 @@
         ? 0
         : target.getBoundingClientRect().top + (window.scrollY || root.scrollTop || 0) - headerOffset;
       smoothScrollTo(dest);
-      try {
-        if (location.hash !== hash) history.pushState(null, '', hash);
-      } catch (err) { }
+      if (window.__portfolio.setRouteForSection) {
+        window.__portfolio.setRouteForSection(target.id, true);
+      }
     });
 
     if (toTop) {
@@ -1712,7 +1761,120 @@
     if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
   }
 
-  /* ---------- 7. Active Nav Link Highlight ---------- */
+  /* ---------- 7. Clean Extensionless Section Routing (/home, /about, /work, etc.) ---------- */
+  function initCleanRouting() {
+    if (!$('#home') || !$('#contact')) return;
+    var SECTION_TO_PATH = {
+      home: '/home',
+      about: '/about',
+      achievements: '/achievements',
+      'timeline-section': '/experience',
+      projects: '/work',
+      skill: '/skills',
+      certifications: '/certifications',
+      contact: '/contact'
+    };
+    var PATH_TO_SECTION = {};
+    Object.keys(SECTION_TO_PATH).forEach(function (id) {
+      PATH_TO_SECTION[SECTION_TO_PATH[id]] = id;
+    });
+    PATH_TO_SECTION['/projects'] = 'projects';
+    PATH_TO_SECTION['/timeline'] = 'timeline-section';
+    PATH_TO_SECTION['/timeline-section'] = 'timeline-section';
+
+    // Use real clean paths on production / Vercel / standard HTTP hosts (avoid mutating pathname on VS Code Live Server :5500 or file:)
+    var canCleanPath = location.protocol.indexOf('http') === 0 && !/:5500$/.test(location.host || '');
+
+    function setRouteForSection(sectionId, push) {
+      var slug = SECTION_TO_PATH[sectionId];
+      if (!slug) return;
+      try {
+        if (canCleanPath) {
+          var targetPath = slug + (location.search || '');
+          if (location.pathname !== slug || location.hash) {
+            if (push) history.pushState({ section: sectionId }, '', targetPath);
+            else history.replaceState({ section: sectionId }, '', targetPath);
+          }
+        } else {
+          var h = '#' + sectionId;
+          if (location.hash !== h) {
+            if (push) history.pushState({ section: sectionId }, '', h);
+            else history.replaceState({ section: sectionId }, '', h);
+          }
+        }
+      } catch (err) { }
+    }
+
+    function scrollToSectionId(sectionId, instant) {
+      var elTarget = doc.getElementById(sectionId);
+      if (!elTarget) return;
+      var header = $('.site-header');
+      var offset = header ? header.getBoundingClientRect().height + 16 : 84;
+      var dest = sectionId === 'home'
+        ? 0
+        : Math.max(0, elTarget.getBoundingClientRect().top + (window.scrollY || root.scrollTop || 0) - offset);
+      if (instant || reduceMotion.matches) {
+        window.scrollTo(0, dest);
+      } else if (window.__portfolio.smoothScrollTo) {
+        window.__portfolio.smoothScrollTo(dest);
+      } else {
+        window.scrollTo({ top: dest, behavior: 'smooth' });
+      }
+    }
+
+    window.__portfolio.setRouteForSection = setRouteForSection;
+
+    // Resolve initial deep link (/about, /work, /contact, or legacy #hash) & replace / or /index.html with /home
+    var cleanPath = (location.pathname || '/').replace(/\/+$/, '') || '/';
+    var hashId = (location.hash || '').replace(/^#/, '');
+    var initialSection = PATH_TO_SECTION[cleanPath] || (hashId && SECTION_TO_PATH[hashId] ? hashId : '');
+
+    if (initialSection && initialSection !== 'home') {
+      setRouteForSection(initialSection, false);
+      setTimeout(function () { scrollToSectionId(initialSection, false); }, 90);
+    } else if (canCleanPath && (cleanPath === '/' || cleanPath === '/index.html' || cleanPath === '/home')) {
+      setRouteForSection('home', false);
+    }
+
+    window.addEventListener('popstate', function () {
+      var p = (location.pathname || '/').replace(/\/+$/, '') || '/';
+      var h = (location.hash || '').replace(/^#/, '');
+      var sec = PATH_TO_SECTION[p] || (h && SECTION_TO_PATH[h] ? h : 'home');
+      scrollToSectionId(sec, false);
+    });
+  }
+
+  /* ---------- 7b. Copy-Safe Source Code Deterrent (Text Copy Stays Allowed) ---------- */
+  function initContentShield() {
+    // Allow right-click inside form fields so visitors/recruiters can paste naturally
+    doc.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+      e.preventDefault();
+    });
+
+    // Block DevTools / View-Source / Save shortcuts while keeping Ctrl+C / Cmd+C text copy working!
+    doc.addEventListener('keydown', function (e) {
+      var key = String(e.key || '').toUpperCase();
+      var ctrl = e.ctrlKey || e.metaKey;
+      var block =
+        key === 'F12' ||
+        (ctrl && e.shiftKey && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) ||
+        (e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'C' || key === 'U')) ||
+        (ctrl && !e.shiftKey && !e.altKey && (key === 'U' || key === 'S'));
+      if (block) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
+    // Prevent dragging images off the canvas
+    doc.addEventListener('dragstart', function (e) {
+      if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+    });
+  }
+
+  /* ---------- 7c. Active Nav Link Highlight + Live Clean Path Sync ---------- */
   function initActiveNav() {
     var links = $$('.nav__link, .mobile-menu__link');
     if (!links.length || !('IntersectionObserver' in window)) return;
@@ -1732,6 +1894,9 @@
       certifications: 'Certifications',
       contact: 'Contact'
     };
+    window.__portfolio.setDefaultBrandSub = function (txt) {
+      if (txt) chapterNames.home = txt;
+    };
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -1739,6 +1904,9 @@
         (byId[entry.target.id] || []).forEach(function (a) { a.setAttribute('aria-current', 'true'); });
         if (window.__portfolio.setBrandSection) {
           window.__portfolio.setBrandSection(chapterNames[entry.target.id] || '');
+        }
+        if (window.__portfolio.setRouteForSection) {
+          window.__portfolio.setRouteForSection(entry.target.id, false);
         }
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
@@ -2473,9 +2641,9 @@
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, start, { once: true, passive: true });
     });
-    window.addEventListener('scroll', function () { onIdle(start, 1800); }, { once: true, passive: true });
+    window.addEventListener('scroll', function () { onIdle(start, 900); }, { once: true, passive: true });
     window.addEventListener('load', function () {
-      setTimeout(function () { onIdle(start, 4000); }, 9000);
+      setTimeout(function () { onIdle(start, 1500); }, 1200);
     });
   }
 
@@ -2628,9 +2796,9 @@
       : Math.max(0, formDocTop - headerOffset - 16);
     var destScrollY = Math.max(0, Math.min(maxScroll, rawDest));
 
-    try {
-      if (location.hash !== '#contact') history.pushState(null, '', '#contact');
-    } catch (err) { }
+    if (window.__portfolio.setRouteForSection) {
+      window.__portfolio.setRouteForSection('contact', true);
+    }
 
     if (reduceMotion.matches) {
       window.scrollTo(0, destScrollY);
@@ -2889,10 +3057,9 @@
     var maxScroll = Math.max(0, root.scrollHeight - vh);
     var destScrollY = Math.max(0, Math.min(maxScroll, sectionEl.getBoundingClientRect().top + startScrollY - headerOffset));
 
-    try {
-      var h = '#' + sectionId;
-      if (location.hash !== h) history.pushState(null, '', h);
-    } catch (err) { }
+    if (window.__portfolio.setRouteForSection) {
+      window.__portfolio.setRouteForSection(sectionId, true);
+    }
 
     if (reduceMotion.matches) {
       window.scrollTo(0, destScrollY);
@@ -4006,8 +4173,10 @@
   /* ---------- Boot ---------- */
   function boot() {
     initTheme();
+    initContentShield();
     initIstClock();
     initScrollUI();
+    initCleanRouting();
     initMobileMenu();
     initActiveNav();
     initReveal();
